@@ -872,7 +872,18 @@ body.ed.m-edit .phone{cursor:default}
   // ---------- navigation ----------
   var head = document.getElementById('head'), stage = document.getElementById('stage'), nextB = document.getElementById('next'), backB = document.getElementById('back'), bar = document.getElementById('bar');
   var cur = 0, beat = 0, api = {}, leadEl = null, fromSid = '';
-  S.forEach(function (s, i) { var d = el('div', 'sl', bar); el('div', 'sq', d, s.quiz ? '?' : ''); el('div', 'sg', d); d.addEventListener('click', function () { go(i); }); });
+  function buildBar() { bar.innerHTML = ''; S.forEach(function (s, i) { var d = el('div', 'sl', bar); el('div', 'sq', d, s.quiz ? '?' : ''); el('div', 'sg', d); d.addEventListener('click', function () { go(i); }); }); }
+  // ---------- slide order: the editor can rearrange slides; the order is saved in the edits as _order.list.ids ----------
+  // Slides missing from the saved list (e.g. added in code later) stay right after the slide they followed originally.
+  var ORIG = S.slice();
+  function applyOrder() {
+    var ids = getE('_order', 'list').ids, byId = {}; ORIG.forEach(function (x) { byId[x.id] = x; });
+    var out = (Array.isArray(ids) ? ids : []).filter(function (id, q, a) { return byId[id] && a.indexOf(id) === q; }).map(function (id) { return byId[id]; });
+    ORIG.forEach(function (x, q) { if (out.indexOf(x) >= 0) return; var prev = q ? out.indexOf(ORIG[q - 1]) : -1; out.splice(prev + 1, 0, x); });
+    var curId = S[cur] && S[cur].id; S.length = 0; out.forEach(function (x) { S.push(x); });
+    var c2 = S.map(function (x) { return x.id; }).indexOf(curId); if (c2 >= 0) cur = c2;
+    buildBar(); setBar();
+  }
   function setBar() { Array.prototype.forEach.call(bar.children, function (d, k) { d.className = 'sl' + (k < cur ? ' done' : '') + (k === cur ? ' cur' : ''); }); }
   function render(quiet) {
     var s = S[cur]; fromSid = SID; SID = s.id; head.innerHTML = ''; stage.innerHTML = ''; stage.style.gap = ''; stage.style.justifyContent = ''; stage.style.paddingTop = ''; beat = 0; api = {};
@@ -975,8 +986,11 @@ body.ed.m-edit .phone{cursor:default}
     applyAll: applyAll, refreshTexts: refreshTexts, getE: getE,
     edits: function () { return EDITS; }, setEdits: function (e) { EDITS = e || {}; },
     setDraft: function (d) { DRAFT = d || {}; }, setInstant: function (v) { INSTANT = !!v; },
+    // re-read the slide order from the edits (and draft) and redraw the progress bar; returns the slide ids in order
+    reorder: function () { applyOrder(); return S.map(function (x) { return x.id; }); }, origIds: function () { return ORIG.map(function (x) { return x.id; }); },
     onRender: null, onBeat: null, trackForTesting: function () { TRACK.set(true); }
   };
+  applyOrder();
   var h = parseInt((location.hash || '').slice(1), 10); cur = h >= 1 && h <= S.length ? h - 1 : 0;
   if (/[?&]edit\b/.test(location.search)) INSTANT = true;
   render();
@@ -1068,7 +1082,7 @@ body.ed.m-edit .phone{cursor:default}
     if (!Object.keys(d).length) delete DRAFT[s][k]; if (!Object.keys(DRAFT[s]).length) delete DRAFT[s];
     persist();
   }
-  function persist() { lsSet(LS.draft, DRAFT); A.setDraft(DRAFT); A.refreshTexts(); A.applyAll(); renderInsp(); renderSide(); status(); }
+  function persist() { lsSet(LS.draft, DRAFT); A.setDraft(DRAFT); A.reorder(); fillSlideSel(); A.refreshTexts(); A.applyAll(); renderInsp(); renderSide(); status(); }
   function undo() { if (!undoS.length) return toast('Nothing to undo'); redoS.push(JSON.stringify(DRAFT)); DRAFT = JSON.parse(undoS.pop()); persist(); }
   function redo() { if (!redoS.length) return toast('Nothing to redo'); undoS.push(JSON.stringify(DRAFT)); DRAFT = JSON.parse(redoS.pop()); persist(); }
   function changes() {
@@ -1083,6 +1097,7 @@ body.ed.m-edit .phone{cursor:default}
     return out;
   }
   function describe(c) {
+    if (c.s === '_order') return 'Slide order: ' + (c.v === null ? 'reset' : 'changed');
     var what = c.f === 'html' ? (c.v === null ? 'text reset' : 'text') : c.f === 'hidden' ? (c.v ? 'deleted' : 'restored') : (c.v === null ? 'position reset' : 'moved');
     var sl = A.slides.filter(function (x) { return x.id === c.s; })[0];
     return (sl ? sl.name : c.s === '_sections' ? 'All slides' : c.s) + ' › ' + c.k + ': ' + what;
@@ -1370,22 +1385,43 @@ body.ed.m-edit .phone{cursor:default}
   });
   document.getElementById('ed-zoom').addEventListener('change', function (e) { setZoom(parseFloat(e.target.value)); });
   var slideSel = document.getElementById('ed-slide');
-  slideSel.innerHTML = A.slides.map(function (s, i) { return '<option value="' + i + '">' + (i + 1) + '. ' + esc(s.name) + '</option>'; }).join('');
+  function fillSlideSel() { slideSel.innerHTML = A.slides.map(function (s, i) { return '<option value="' + i + '">' + (i + 1) + '. ' + esc(s.name) + '</option>'; }).join(''); slideSel.value = String(A.cur); }
+  fillSlideSel();
+  // ---------- slide order ----------
+  function orderIds() { return A.slides.map(function (s) { return s.id; }); }
+  function setOrder(ids) { var same = JSON.stringify(ids) === JSON.stringify(A.origIds()); setFields('_order', 'list', { ids: same ? undefined : ids }); }
+  function moveSlide(from, to) {
+    var ids = orderIds(); if (from === to || to < 0 || to >= ids.length) return;
+    var id = ids.splice(from, 1)[0]; ids.splice(to, 0, id); setOrder(ids);
+    var at = A.slides.map(function (s) { return s.id; }).indexOf(id); if (at >= 0 && at !== A.cur) A.go(at); else A.rerender(); // re-render: updates the URL number and the progress bar
+  }
   slideSel.addEventListener('change', function () { A.go(+slideSel.value); });
 
   // ---------- slide list ----------
   function renderSide() {
     side.innerHTML = '<h4 style="font-size:11px;color:var(--em);margin:4px 8px 8px;font-weight:600">Slides</h4>' + A.slides.map(function (s, i) {
-      return '<div class="it' + (i === A.cur ? ' on' : '') + '" data-i="' + i + '"><span class="n">' + (i + 1) + '</span><span>' + esc(s.name) + '</span>' + (DRAFT[s.id] ? '<span class="dot" title="Unsaved changes"></span>' : '') + '</div>';
+      return '<div class="it' + (i === A.cur ? ' on' : '') + '" draggable="true" data-i="' + i + '"><span class="n">' + (i + 1) + '</span><span>' + esc(s.name) + '</span>' + (DRAFT[s.id] ? '<span class="dot" title="Unsaved changes"></span>' : '') + '</div>';
     }).join('');
     slideSel.value = String(A.cur);
   }
   side.addEventListener('click', function (e) { var it = e.target.closest('.it'); if (it) A.go(+it.getAttribute('data-i')); });
+  // drag a slide in the list to move it (wide screens; the inspector has Move earlier / later for touch)
+  var dragFrom = -1;
+  side.addEventListener('dragstart', function (e) { var it = e.target.closest('.it'); if (!it) return; dragFrom = +it.getAttribute('data-i'); try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragFrom)); } catch (er) {} });
+  side.addEventListener('dragover', function (e) { var it = e.target.closest('.it'); if (!it || dragFrom < 0) return; e.preventDefault(); Array.prototype.forEach.call(side.querySelectorAll('.it'), function (x) { x.style.boxShadow = ''; }); var r = it.getBoundingClientRect(), below = e.clientY > r.top + r.height / 2; it.style.boxShadow = below ? 'inset 0 -2px 0 var(--eb)' : 'inset 0 2px 0 var(--eb)'; });
+  side.addEventListener('drop', function (e) {
+    var it = e.target.closest('.it'); if (!it || dragFrom < 0) return; e.preventDefault();
+    var r = it.getBoundingClientRect(), to = +it.getAttribute('data-i') + (e.clientY > r.top + r.height / 2 ? 1 : 0); if (to > dragFrom) to--;
+    var f = dragFrom; dragFrom = -1; moveSlide(f, to);
+  });
+  side.addEventListener('dragend', function () { dragFrom = -1; Array.prototype.forEach.call(side.querySelectorAll('.it'), function (x) { x.style.boxShadow = ''; }); });
 
   // ---------- inspector ----------
   function renderInsp() {
     var s = A.slides[A.cur], h = [];
     h.push('<div class="sec"><h4>Slide ' + (A.cur + 1) + ' of ' + A.slides.length + '</h4><div class="big">' + esc(s.name) + '</div>');
+    var reordered = JSON.stringify(orderIds()) !== JSON.stringify(A.origIds());
+    h.push('<div class="row" style="margin-top:8px"><button class="edb" style="background:var(--eh)" id="ei-up"' + (A.cur ? '' : ' disabled') + '>↑ Move earlier</button><button class="edb" style="background:var(--eh)" id="ei-down"' + (A.cur < A.slides.length - 1 ? '' : ' disabled') + '>↓ Move later</button>' + (reordered ? '<button class="edb" id="ei-reset-order">Reset order</button>' : '') + '</div>');
     if (s.beats) { h.push('<div style="margin-top:10px"><h4>Steps</h4><div class="steps">'); for (var b = 0; b <= s.beats.length; b++) h.push('<button class="edb' + (A.beat === b ? ' on' : '') + '" data-beat="' + b + '">' + (b ? b : 'Start') + '</button>'); h.push('</div></div>'); }
     h.push('</div>');
     if (sel && sel.isConnected) {
@@ -1421,6 +1457,9 @@ body.ed.m-edit .phone{cursor:default}
     if (b.id === 'ei-reset-pos' && sel) { var k = posKey(sel); setFields(k.s, k.k, { dx: undefined, dy: undefined }); }
     else if (b.id === 'ei-edit' && sel) startText(sel);
     else if (b.id === 'ei-reset-text' && sel) { var t = txtKey(sel); setFields(t.s, t.k, { html: undefined }); }
+    else if (b.id === 'ei-up') moveSlide(A.cur, A.cur - 1);
+    else if (b.id === 'ei-down') moveSlide(A.cur, A.cur + 1);
+    else if (b.id === 'ei-reset-order') { var id = A.slides[A.cur].id; setFields('_order', 'list', { ids: undefined }); var at = orderIds().indexOf(id); if (at >= 0 && at !== A.cur) A.go(at); }
     else if (b.id === 'ei-del') del();
     else if (b.id === 'ei-save') openSave();
     else if (b.id === 'ei-discard') { if (!discardArm) { discardArm = true; renderInsp(); setTimeout(function () { discardArm = false; renderInsp(); }, 3000); } else { discardArm = false; pushUndo(); DRAFT = {}; persist(); toast('Discarded. Undo brings them back.'); } }
@@ -1455,9 +1494,9 @@ body.ed.m-edit .phone{cursor:default}
     return 'GitHub returned an error (' + status + '). Try again in a moment.';
   }
   function summary() {
-    var c = changes(), t = c.filter(function (x) { return x.f === 'html'; }).length, p = c.filter(function (x) { return x.f === 'pos'; }).length, d = c.filter(function (x) { return x.f === 'hidden'; }).length, parts = [];
-    if (t) parts.push(t + ' text'); if (p) parts.push(p + ' position'); if (d) parts.push(d + ' delete/restore');
-    var slides = []; c.forEach(function (x) { var sl = A.slides.filter(function (s) { return s.id === x.s; })[0]; var nm = sl ? sl.name : 'all slides'; if (slides.indexOf(nm) < 0) slides.push(nm); });
+    var c = changes(), t = c.filter(function (x) { return x.f === 'html'; }).length, p = c.filter(function (x) { return x.f === 'pos'; }).length, d = c.filter(function (x) { return x.f === 'hidden'; }).length, o = c.filter(function (x) { return x.s === '_order'; }).length, parts = [];
+    if (t) parts.push(t + ' text'); if (p) parts.push(p + ' position'); if (d) parts.push(d + ' delete/restore'); if (o) parts.push('slide order');
+    var slides = []; c.forEach(function (x) { var sl = A.slides.filter(function (s) { return s.id === x.s; })[0]; var nm = sl ? sl.name : x.s === '_order' ? 'slide order' : 'all slides'; if (slides.indexOf(nm) < 0) slides.push(nm); });
     return 'Edit SVD part 2: ' + slides.join(', ') + '\n\n' + parts.join(', ') + ' change' + (c.length > 1 ? 's' : '') + ', made in the lesson editor.';
   }
   async function saveToGitHub(message) {
