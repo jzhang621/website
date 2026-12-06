@@ -2242,5 +2242,40 @@ window.__beat=function(root,fn){
 };
 })();
 </script>
+<script src="/lesson-track.js"></script>
+<script>
+/* anonymous learner tracking (see /lesson-track.js): which section people reach, and which puzzles they solve or miss */
+(function () {
+  if (!window.LessonTrack || typeof show !== 'function' || typeof R === 'undefined') return;
+  var TRK = LessonTrack('basis-vectors');
+  var FLOW = [0, 8, 9, 10, 1, 2, 3, 4, 5, 6, 7];
+  var NAMES = { 0: 'Home: Linear transformations and matrices', 8: 'What we\u2019ll learn (1 of 3)', 9: 'What we\u2019ll learn (2 of 3)', 10: 'What we\u2019ll learn (3 of 3)', 1: 'Lesson 1: Green and orange vectors', 2: 'Lesson 2: Coordinates', 3: 'Lesson 3: Linear transformations', 4: 'Lesson 4: Different transformations', 5: 'Lesson 5: Recording a transformation', 6: 'Lesson 6: Which matrix?', 7: 'Lesson 7: Putting it together' };
+  function view(n) { var i = FLOW.indexOf(n); if (i >= 0) TRK.view(i, 'l' + n, NAMES[n] || 'Section ' + n, FLOW.length); }
+  var show0 = show;
+  window.show = show = function (n) { var r = show0.apply(this, arguments); view(n); return r; };
+  var lessonOf = function (root) { for (var n = 0; n <= 10; n++) if (R[n] === root) return n; return -1; };
+  var pageOf = function (n) { var c = R[n].getElementById('count'), m = c && /^\s*(\d+)/.exec(c.textContent); return m ? +m[1] : 1; };
+  var misses = {}, solved = {};
+  function key(n) { return 'l' + n + 'p' + pageOf(n); }
+  function nm(n) { return NAMES[n] + ' \u00b7 page ' + pageOf(n); }
+  function sendMiss(n) { var k = key(n); misses[k] = (misses[k] || 0) + 1; TRK.answer(FLOW.indexOf(n), k, nm(n), 1, 'Missed attempt', false, misses[k], ['Completed', 'Missed attempt']); }
+  for (var n = 1; n <= 7; n++) (function (n) {
+    var h = R[n].getElementById('hint'); if (!h) return;
+    new MutationObserver(function () { if (h.classList.contains('on')) sendMiss(n); }).observe(h, { attributes: true, attributeFilter: ['class'], childList: true });
+  })(n);
+  var win0 = window.__win;
+  if (typeof win0 === 'function') window.__win = function (root, reset) {
+    var out = win0.apply(this, arguments), n = lessonOf(root);
+    if (n >= 1 && n <= 7) {
+      if (reset) { delete solved[key(n)]; } else setTimeout(function () {
+        var k = key(n); if (solved[k]) return; solved[k] = 1;
+        TRK.answer(FLOW.indexOf(n), k, nm(n), 0, 'Completed', true, (misses[k] || 0) + 1, ['Completed', 'Missed attempt']);
+      }, 0);
+    }
+    return out;
+  };
+  view(0);
+})();
+</script>
 </body>
 </html>
