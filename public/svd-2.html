@@ -657,7 +657,7 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'hidden-genres', name: 'SVD found the genres', sec: 4, badge: 2, lead: 'SVD only sees the numbers. No movie titles, no genres.',
+    id: 'hidden-genres', name: 'SVD found the genres', sec: 4, badge: 2, lead: 'It’s important to note that SVD found these 2 layers by only looking at the numbers in the matrix. It had no concept of movie titles and genres, but it was able to pick apart preferences for a particular genre based on patterns in the data.',
     beats: ['Yet Layer 2’s <span class="ct">row</span> splits the movies into two groups: positive and negative.', 'Those groups are action and romance. SVD found the genres on its own. That’s the hidden pattern.'],
     build: function (st, api) {
       // the bare ratings, then Layer 2's row under them, then the titles and genres the row turned out to match
@@ -725,7 +725,7 @@ body.ed.m-edit .phone{cursor:default}
   }
 
   S.push({
-    id: 'taste-two', name: 'Taste is two numbers', sec: 4, badge: 2, lead: 'Each person’s taste comes down to two numbers: their Layer 1 value and their Layer 2 value.',
+    id: 'taste-two', name: 'Taste is two numbers', sec: 4, badge: 2, lead: 'Think of Layer 1 and Layer 2 as containing values that describe your taste in movies.',
     build: function (st) {
       // everyone's two numbers side by side (Layer 2 glides in from the checks before)
       var g = K(el('div', 'g', st), 'nums'); g.style.cssText = 'grid-template-columns:48px 46px 46px;row-gap:4px;column-gap:10px;justify-items:center';
