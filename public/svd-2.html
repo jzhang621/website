@@ -178,7 +178,7 @@ body.ed.m-edit .phone{cursor:default}
  },
  "layer2": {
   "lead": {
-   "html": "Layer 2 corrects for layer 1 by taking an individual’s preferences for genre into account."
+   "html": "Layer 2 corrects for layer 1 by taking an individual\u2019s preferences for genre into account."
   }
  },
  "check2": {
@@ -208,7 +208,7 @@ body.ed.m-edit .phone{cursor:default}
  },
  "check-l1col": {
   "lead": {
-   "html": "Let’s focus on the values in Layer 1’s \u003cspan class=\"cp\">column\u003c/span>. What best describes what they capture about each person?"
+   "html": "Let\u2019s focus on the values in Layer 1\u2019s \u003cspan class=\"cp\">column\u003c/span>. What best describes what they capture about each person?"
   },
   "opts": {
    "dy": 16
@@ -223,7 +223,7 @@ body.ed.m-edit .phone{cursor:default}
   },
   "lead": {
    "dy": 12,
-   "html": "Here, each movie gets the user’s typical rating, regardless of genre."
+   "html": "Here, each movie gets the user\u2019s typical rating, regardless of genre."
   }
  },
  "layer1-product": {
@@ -238,10 +238,15 @@ body.ed.m-edit .phone{cursor:default}
  "layer1-residual": {
   "lead": {
    "dy": 2,
-   "html": "Here’s the residual, which is obtained by subtracting Layer 1 from the original. What do you notice?"
+   "html": "Here\u2019s the residual, which is obtained by subtracting Layer 1 from the original. What do you notice?"
   },
   "matrix": {
    "dy": 30
+  }
+ },
+ "layer2-factors": {
+  "matrix": {
+   "dy": 20
   }
  }
 }</script>
@@ -603,6 +608,17 @@ body.ed.m-edit .phone{cursor:default}
         O(el('div', 'nm', g, PEOPLE[i]), 'n' + i);
         for (var j = 0; j < N; j++) { var v = r1d(R[i][j] - lay(0, i, j)), d = O(cell(g, cw, ch, 'plain', sfmt(v)), 'l0.' + i + '.' + j); paint(d, div(v)); }
       }
+    }
+  });
+
+  S.push({
+    id: 'layer2-factors', name: 'Layer 2', sec: 2, badge: 1, lead: '',
+    build: function (st) {
+      // shown the same way as Layer 1 on slide 6: just its column and row, with the sentence between the title and the matrix
+      var top = el('div', '', st); top.style.cssText = 'flex:1;display:flex;align-items:center;justify-content:center;min-height:0';
+      var mid = TX(el('div', '', top), 'middle', 'Here’s Layer 2, which best approximates the residual.'); K(mid, 'middle'); mid.style.cssText = 'font-size:16px;line-height:1.4;color:var(--ink);text-align:center;max-width:300px';
+      var v = layerView(st, 1, GENRES, true); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200);
+      el('div', '', st).style.cssText = 'flex:1;min-height:0';
     }
   });
 
