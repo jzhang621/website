@@ -542,6 +542,12 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
+    id: 'layer1-meaning', name: 'What Layer 1 says', sec: 2, badge: 1, lead: 'Layer 1 assigns each movie the user’s typical rating, regardless of genre.',
+    // same matrix as the slide before, so nothing moves; only the sentence changes
+    build: function (st) { var v = layerView(st, 0, GENRES); K(v.g, 'matrix'); }
+  });
+
+  S.push({
     id: 'layer1-residual', name: 'What Layer 1 leaves', sec: 2, badge: 1, lead: 'The residual is what’s left: the original minus Layer 1.',
     build: function (st) {
       // Part 1's three-tab view: one matrix, switched between Original, Layer 1 and Residual.
