@@ -212,7 +212,7 @@ body.ed.m-edit .phone{cursor:default}
   function div(v) { var a = 0.55 * Math.min(1, Math.abs(v) / 2.2); return (v < 0 ? 'rgba(209,69,59,' : 'rgba(59,115,196,') + a.toFixed(3) + ')'; }
   function paint(d, c) { if (!c) return; d.style.background = 'linear-gradient(' + c + ',' + c + '), var(--card)'; }
   function fmt(v) { return (Math.abs(v) < 0.05 ? 0 : v).toFixed(1); }
-  function sfmt(v) { if (Math.abs(v) < 0.05) return '0.0'; return (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1); }
+  function sfmt(v) { if (Math.abs(v) < 0.05) return '0.0'; return (v < 0 ? '−' : '') + Math.abs(v).toFixed(1); }
   function rfmt(v) { if (Math.abs(v) < 0.005) return '0.00'; return (v < 0 ? '−' : '') + Math.abs(v).toFixed(2); }
 
   // ---------- edits: text and position changes made in the editor ----------
