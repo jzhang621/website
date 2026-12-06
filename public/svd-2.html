@@ -31,8 +31,8 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
 .tc{border:1.5px solid var(--teal);background:var(--tbg);color:var(--ink)}
 .q{border:1.5px dashed var(--dash);color:var(--muted);background:transparent}
 .ask{border:1.5px solid var(--ink);color:var(--ink);background:transparent}
-.pr{border:1.5px dashed var(--ink);font-style:italic}
-.mine{outline:2px solid var(--ink);outline-offset:-1px}
+.cl.pr{border:1.5px dashed var(--ink);font-style:italic}
+.cl.mine{border:2px solid var(--ink);font-weight:700}
 .cap{font-size:12px;color:var(--muted);min-height:16px;text-align:center;transition:opacity .4s}
 .pick{display:flex;gap:12px;width:100%;justify-content:center}
 .pk{display:flex;flex-direction:column;gap:6px;align-items:center}
@@ -130,8 +130,8 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
   var SEQ = [[0, '#0c0a24'], [.25, '#3b1f6b'], [.5, '#a3366f'], [.75, '#f08a4b'], [1, '#fff0b8']];
   var DIV = [[0, '#d1453b'], [.5, '#cfc9ba'], [1, '#3b73c4']];
   function rgb(c) { return 'rgb(' + c.join(',') + ')'; }
-  function seq(v) { var t = v / 5; return { bg: rgb(ramp(SEQ, t)), fg: t < 0.62 ? '#fff' : '#1b1a14' }; }
-  function div(v) { var x = Math.max(-1, Math.min(1, v / 2.4)); x = (x < 0 ? -1 : 1) * Math.pow(Math.abs(x), .6); return { bg: rgb(ramp(DIV, (x + 1) / 2)), fg: Math.abs(x) > 0.6 ? '#fff' : '#1b1a14' }; }
+  function seq(v) { return null; }
+  function div(v) { return null; }
   function fmt(v) { return (Math.abs(v) < 0.05 ? 0 : v).toFixed(1); }
   function sfmt(v) { if (Math.abs(v) < 0.05) return '0.0'; return (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1); }
   function rfmt(v) { if (Math.abs(v) < 0.005) return '0.00'; return (v < 0 ? '−' : '') + Math.abs(v).toFixed(2); }
@@ -139,7 +139,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
   // ---------- dom helpers ----------
   function el(tag, cls, parent, text) { var d = document.createElement(tag); if (cls) d.className = cls; if (text != null) d.textContent = text; if (parent) parent.appendChild(d); return d; }
   function cell(parent, w, h, cls, text) { var d = el('div', 'cl ' + (cls || ''), parent, text); d.style.width = w + 'px'; d.style.height = h + 'px'; return d; }
-  function paint(d, c) { d.style.background = c.bg; d.style.color = c.fg; d.style.borderColor = 'transparent'; }
+  function paint(d, c) { if (!c) return; d.style.background = c.bg; d.style.color = c.fg; d.style.borderColor = 'transparent'; }
   function colsCss(nameW, extra, cw) { return nameW + 'px ' + (extra || '') + 'repeat(6,' + cw + 'px)'; }
 
   // ratings table: header, 6 people, optional "You" row. returns cell refs
@@ -158,11 +158,11 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
   }
   function setYou(you, obs, c, ask) {
     for (var j = 0; j < N; j++) {
-      var d = you[j]; d.className = 'cl'; d.style.background = ''; d.style.color = ''; d.style.borderColor = '';
+      var d = you[j]; d.className = 'cl plain'; d.style.background = ''; d.style.color = ''; d.style.borderColor = '';
       if (obs[j] != null) { d.classList.add('mine'); paint(d, seq(obs[j])); d.textContent = obs[j]; }
-      else if (c) { var v = predict(c, j); d.classList.add('pr'); paint(d, seq(Math.max(0, Math.min(5, v)))); d.style.borderColor = 'var(--ink)'; d.textContent = fmt(v); }
-      else if (ask && ask.indexOf(j) >= 0) { d.classList.add('ask'); d.textContent = '?'; }
-      else { d.classList.add('q'); d.textContent = '?'; }
+      else if (c) { var v = predict(c, j); d.classList.add('pr'); d.textContent = fmt(v); }
+      else if (ask && ask.indexOf(j) >= 0) { d.className = 'cl ask'; d.textContent = '?'; }
+      else { d.className = 'cl q'; d.textContent = '?'; }
     }
   }
   function picker(parent, j, obs, onPick) {
@@ -182,6 +182,13 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
       var row = []; for (var j = 0; j < N; j++) { var v = lay(k, i, j), d = cell(g, cw, ch, 'plain', k ? sfmt(v) : fmt(v)); paint(d, k ? div(v) : seq(v)); row.push(d); } cells.push(row);
     }
     return { g: g, rowC: rowC, colC: colC, cells: cells };
+  }
+  function numGrid(parent, title, fn, cw, signed, raw) {
+    var w = el('div', '', parent); w.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:6px'; var lb = el('div', 'hd', w, title);
+    var g = el('div', 'g', w); g.style.gridTemplateColumns = 'repeat(6,' + cw + 'px)'; g.style.gap = '2px 1px'; var cs = [];
+    for (var q = 0; q < M * N; q++) { var d = cell(g, cw, 23, 'plain', ''); d.style.fontSize = '9.5px'; d.style.letterSpacing = '-.2px'; cs.push(d); }
+    function set(fn2, raw2) { cs.forEach(function (d, q) { var v = fn2((q / N) | 0, q % N); d.textContent = raw2 ? v : signed ? sfmt(v) : fmt(v); }); }
+    set(fn, raw); return { set: set, lb: lb, w: w };
   }
   function check(parent) { var b = el('div', 'ok', parent); b.innerHTML = '<svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5l3.2 3.2L14 5.5"/></svg>'; try { b.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.25)', offset: .6 }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' }); } catch (e) {} }
   function quiz(parent, options, success) {
@@ -217,7 +224,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
   S.push({
     big: 'Predicting music taste with SVD', lead: 'Rate the two artists below.',
     build: function (st) {
-      var t = table(st, { color: true, you: true, ch: 27 });
+      var t = table(st, { you: true, ch: 27 });
       var cap = el('div', 'cap', st);
       var pk = el('div', 'pick', st);
       function upd() { var r = rated(you), full = Object.keys(r).length === 2; setYou(t.you, r, full ? fit(r) : null, HERO); cap.textContent = full ? 'Filled in by SVD' : ''; if (full) stagger(t.you.filter(function (d, j) { return r[j] == null; }), 110); }
@@ -229,25 +236,19 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
   // 2. ratings are a matrix
   S.push({
     sec: 1, lead: 'Each person is a row and each artist is a column, so the ratings are a matrix.',
-    beats: ['Map each number to a color, like the image in part 1.', 'Now the ratings look like a tiny image.'],
-    build: function (st, api) {
-      var t = table(st, { cw: 42, ch: 32 });
-      api.beat = function (b) {
-        if (b === 1) t.cells.forEach(function (row, i) { row.forEach(function (d, j) { setTimeout(function () { paint(d, seq(R[i][j])); }, (i + j) * 60); }); });
-        if (b === 2) { t.cells.forEach(function (row) { row.forEach(function (d) { d.style.color = 'transparent'; d.style.borderRadius = '0'; }); }); t.g.style.gap = '0'; }
-      };
-    }
+    build: function (st) { table(st, { cw: 42, ch: 32 }); }
   });
 
   // 3. SVD splits it into layers
   S.push({
     sec: 1, lead: 'Just like the image, SVD decomposes the ratings into a sequence of layers.',
     build: function (st) {
-      miniImg(st, 120, function (i, j) { return seq(R[i][j]); });
+      numGrid(st, 'Ratings', function (i, j) { return R[i][j]; }, 24, false, true);
       var ar = el('div', 'hd', st, '↓  SVD'); ar.style.fontSize = '13px';
-      var row = el('div', '', st); row.style.cssText = 'display:grid;grid-template-columns:repeat(6,44px);gap:8px'; var its = [];
-      for (var k = 0; k < N; k++) (function (k) { var it = el('div', '', row); it.style.cssText = 'display:flex;flex-direction:column;align-items:center'; miniImg(it, 44, function (i, j) { var v = k === 0 ? lay(0, i, j) : k === 1 ? lay(1, i, j) : exact(k, i, j); return k === 0 ? seq(v) : div(v); }); el('div', 'lbl', it, 'Layer ' + (k + 1)); its.push(it); })(k);
-      stagger(its, 220, 300);
+      var duo = el('div', '', st); duo.style.cssText = 'display:flex;gap:8px';
+      var a = numGrid(duo, 'Layer 1', function (i, j) { return lay(0, i, j); }, 25), b = numGrid(duo, 'Layer 2', function (i, j) { return lay(1, i, j); }, 25, true);
+      var more = el('div', 'cap', st, '+ 4 more layers');
+      stagger([a.w, b.w, more], 350, 300);
     }
   });
 
@@ -255,13 +256,12 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
   S.push({
     sec: 1, lead: 'Adding the layers together gets closer to the original.',
     build: function (st) {
-      var duo = el('div', '', st); duo.style.cssText = 'display:flex;gap:10px';
-      function grid(parent, title, fn) { var w = el('div', '', parent); w.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:6px'; var lb = el('div', 'hd', w, title); var g = el('div', 'g', w); g.style.gridTemplateColumns = 'repeat(6,24px)'; var cs = []; for (var i = 0; i < M; i++) for (var j = 0; j < N; j++) { var d = cell(g, 24, 24, 'plain', ''); d.style.fontSize = '10.5px'; cs.push(d); } function set(fn2) { cs.forEach(function (d, q) { var v = fn2((q / N) | 0, q % N); paint(d, seq(Math.max(0, Math.min(5, v)))); d.textContent = Number.isInteger(v) ? v : fmt(v); }); } set(fn); return { set: set, lb: lb }; }
-      grid(duo, 'Original', function (i, j) { return R[i][j]; });
-      var rb = grid(duo, '1 layer', function (i, j) { return rebuilt(1, i, j); });
-      var stops = el('div', '', st); stops.style.cssText = 'display:flex;gap:8px'; var tiles = [];
-      [1, 2, 3, 6].forEach(function (k) { var tl = el('div', 'tile' + (k === 1 ? ' on' : ''), stops); miniImg(tl, 40, function (i, j) { return seq(Math.max(0, Math.min(5, rebuilt(k, i, j)))); }); el('div', 'lbl', tl, k + (k === 1 ? ' layer' : ' layers')); tiles.push(tl);
-        tl.addEventListener('click', function () { tiles.forEach(function (x) { x.classList.toggle('on', x === tl); }); rb.lb.textContent = k + (k === 1 ? ' layer' : ' layers'); rb.set(function (i, j) { return rebuilt(k, i, j); }); }); });
+      var duo = el('div', '', st); duo.style.cssText = 'display:flex;gap:8px';
+      numGrid(duo, 'Original', function (i, j) { return R[i][j]; }, 25, false, true);
+      var rb = numGrid(duo, '1 layer', function (i, j) { return rebuilt(1, i, j); }, 25);
+      var stops = el('div', 'pre', st), tiles = [];
+      [1, 2, 3, 6].forEach(function (k) { var nm = k === 6 ? 'All 6 layers' : k + (k === 1 ? ' layer' : ' layers'), tl = el('button', k === 1 ? 'on' : '', stops, nm); tl.type = 'button'; tiles.push(tl);
+        tl.addEventListener('click', function () { tiles.forEach(function (x) { x.className = x === tl ? 'on' : ''; }); rb.lb.textContent = nm; rb.set(function (i, j) { return rebuilt(k, i, j); }, k === 6); }); });
     }
   });
 
@@ -344,7 +344,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
     build: function (st) {
       var PRE = [['Hip-hop fan', { 1: 5, 4: 1 }], ['Country fan', { 1: 1, 4: 5 }], ['Likes it all', { 1: 5, 4: 5 }], ['Two country artists', { 3: 5, 4: 5 }]];
       var pre = el('div', 'pre', st), obs = {}, bs = [];
-      var t = table(st, { color: true, you: true, ch: 24, cw: 40 });
+      var t = table(st, { you: true, ch: 24, cw: 40 });
       var chips = el('div', '', st); chips.style.cssText = 'display:flex;gap:18px;justify-content:center;min-height:28px';
       var cc = [0, 1].map(function (k) { var c2 = el('div', 'chip', chips, 'Layer ' + (k + 1)); return cell(c2, 44, 26, 'pc', ''); });
       function upd() { var c = fit(obs); setYou(t.you, obs, c); t.you.forEach(function (d) { d.style.cursor = 'pointer'; }); cc[0].textContent = c ? fmt(c[0]) : '?'; cc[1].textContent = c ? sfmt(c[1]) : '?'; }
@@ -362,7 +362,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
       var box = el('div', '', st); box.style.cssText = 'display:flex;flex-direction:column;gap:16px;width:100%;max-width:300px';
       L.forEach(function (r) {
         var row = el('div', '', box); row.style.cssText = 'display:flex;align-items:center;gap:12px';
-        var ic = el('div', '', row); ic.style.cssText = 'display:grid;grid-template-columns:repeat(4,8px);gap:1px;flex:none'; for (var q = 0; q < 12; q++) { var d = el('div', '', ic); d.style.cssText = 'width:8px;height:8px;border-radius:1px;background:' + rgb(ramp(SEQ, .2 + ((q * 7) % 11) / 14)); }
+        var ic = el('div', '', row); ic.style.cssText = 'display:grid;grid-template-columns:repeat(4,10px);gap:1px;flex:none;border:1px solid var(--line);background:var(--line);border-radius:3px;overflow:hidden'; for (var q = 0; q < 12; q++) { var d = el('div', '', ic, (q * 7) % 5 + 1); d.style.cssText = 'width:10px;height:9px;background:var(--card);display:flex;align-items:center;justify-content:center;font:600 6px "IBM Plex Mono",ui-monospace,monospace;color:var(--muted)'; }
         var tx = el('div', '', row); tx.style.cssText = 'font-size:14px;line-height:1.35'; tx.innerHTML = r[0] + ' × ' + r[1] + '<br><span style="color:var(--muted)">→ ' + r[2] + '</span>';
       });
     }
