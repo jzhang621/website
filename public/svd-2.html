@@ -490,11 +490,11 @@ body.ed.m-edit .phone{cursor:default}
   S.push({
     id: 'layer1', name: 'Layer 1', sec: 2, badge: 1, lead: 'Layer 1 is a <span class="cp">column</span> times a <span class="ct">row</span>: a number for each person and a number for each movie.',
     build: function (st) {
+      // "Here's Layer 1" sits halfway between the title and the matrix: equal flexible space above and below the matrix
+      var top = el('div', '', st); top.style.cssText = 'flex:1;display:flex;align-items:center;justify-content:center;min-height:0';
+      var mid = TX(el('div', '', top), 'middle', 'Here’s Layer 1'); K(mid, 'middle'); mid.style.cssText = 'font-size:16px;color:var(--ink)';
       var v = layerView(st, 0, GENRES, true); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200);
-      // a label in the empty middle, where the product cells would be (grid lines 5-11 = the six people rows)
-      v.g.style.position = 'relative';
-      var mid = TX(el('div', '', v.g), 'middle', 'Here’s Layer 1'); mid.style.cssText = 'position:absolute;inset:0;grid-row:5/11;grid-column:4/-1;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--muted)';
-      stagger([mid], 0, 600);
+      el('div', '', st).style.cssText = 'flex:1;min-height:0';
     }
   });
 
