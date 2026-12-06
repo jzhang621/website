@@ -137,21 +137,6 @@ body.ed.m-edit .phone{cursor:default}
 @media (max-width:760px){#edbar .wide{display:none}}
 </style></head><body><div class="wrap"><div class="phone"><div class="head" id="head"></div><div class="stage" id="stage"></div><div class="foot"><button type="button" class="back" id="back">Back</button><button type="button" class="next" id="next">Next</button></div></div><div class="slbar" id="bar"></div></div>
 <script id="svd2-edits" type="application/json">{
- "check1": {
-  "opts": {
-   "dy": 18
-  },
-  "fb": {
-   "dy": 1,
-   "hidden": true
-  },
-  "rows": {
-   "dy": -9
-  },
-  "lead": {
-   "html": "Erin has the biggest value in layer 1’s column, while Frank has the smallest. What does layer 1 measure?"
-  }
- },
  "hero": {
   "lead": {
    "dx": 7,
@@ -190,7 +175,7 @@ body.ed.m-edit .phone{cursor:default}
  },
  "layer2": {
   "lead": {
-   "html": "Values in layer 2’s \u003cspan class=\"cp\">column\u003c/span> are positive for some people (Alice, Bob) and negative for others. Values in its \u003cspan class=\"ct\">row\u003c/span> are also split between positive and negatives.",
+   "html": "Values in layer 2\u2019s \u003cspan class=\"cp\">column\u003c/span> are positive for some people (Alice, Bob) and negative for others. Values in its \u003cspan class=\"ct\">row\u003c/span> are also split between positive and negatives.",
    "dy": 12
   }
  },
@@ -435,12 +420,22 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'check1', name: 'Check: layer 1', quiz: true, title: 'Check your understanding', lead: 'Erin has the biggest number in layer 1’s <span class="cp">column</span> and Frank the smallest. What does layer 1 measure?',
+    id: 'check1', name: 'Check: layer 1', quiz: true, title: 'Check your understanding', lead: 'What is layer 1\u2019s column closest to?',
     build: function (st) {
-      var g = K(el('div', 'g', st), 'rows'); g.style.gridTemplateColumns = '36px 34px 3px repeat(6,38px)';
-      el('div', '', g); el('div', '', g); el('div', '', g); MOVIES.forEach(function (a) { el('div', 'hd mv', g, a); });
-      [4, 5].forEach(function (i) { el('div', 'nm', g, PEOPLE[i]); cell(g, 34, 26, 'pc', fmt(COL[0][i])); el('div', '', g); for (var j = 0; j < N; j++) paint(cell(g, 38, 26, 'plain', R[i][j]), seq(R[i][j])); });
-      quiz(st, [{ t: 'Whether someone likes action movies' }, { t: 'How much someone likes movies overall', ok: true }, { t: 'How many movies someone has seen' }], 'Layer 1 measures enthusiasm: how much someone likes movies in general.');
+      // exact values to two decimals: close to each average, but not the same thing
+      var g = K(el('div', 'g', st), 'rows'); g.style.gridTemplateColumns = '34px repeat(6,29px) 4px 42px 42px';
+      el('div', '', g); GENRES.forEach(function (gr, q) { var d = TX(el('div', 'gh', g), 'genre' + q, gr[0]); d.style.gridColumn = 'span ' + gr[1]; });
+      el('div', '', g); TX(el('div', 'hd', g), 'avg.label', 'Average'); TX(el('div', 'hd', g), 'col.label', 'Layer 1');
+      for (var i = 0; i < M; i++) {
+        el('div', 'nm', g, PEOPLE[i]);
+        for (var j = 0; j < N; j++) paint(cell(g, 29, 22, 'plain', R[i][j]), seq(R[i][j]));
+        el('div', '', g);
+        var avg = R[i].reduce(function (a, b) { return a + b; }, 0) / N;
+        cell(g, 42, 22, 'plain', avg.toFixed(2));
+        cell(g, 42, 22, 'pc', (F[0].u[i] * F[0].s * m1).toFixed(2));
+      }
+      quiz(st, [{ t: 'Each person\u2019s average rating', ok: true }, { t: 'How many action movies they gave a 5' }, { t: 'Their rating for Titanic' }], 'Layer 1 captures each person\u2019s typical rating: how generous or harsh they are.');
+      st.style.gap = '12px'; Array.prototype.forEach.call(st.querySelectorAll('.opt'), function (b) { b.style.padding = '9px 14px'; }); st.querySelector('.opts').style.gap = '6px';
     }
   });
 
