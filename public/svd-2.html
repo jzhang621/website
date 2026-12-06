@@ -542,22 +542,34 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'layer1-residual', name: 'What Layer 1 leaves', sec: 2, badge: 1, lead: 'What’s left over? Subtract Layer 1 from the original ratings.',
+    id: 'layer1-residual', name: 'What Layer 1 leaves', sec: 2, badge: 1, lead: 'The residual is what’s left: the original minus Layer 1.',
     build: function (st) {
-      // Layer 1's products glide into the small Layer 1 grid (same object ids), the original sits beside it,
-      // and the residual fills in below once the glide settles
-      st.style.gap = '8px';
-      var top = K(el('div', '', st), 'pair'); top.style.cssText = 'display:flex;align-items:center;gap:6px';
-      numGrid(top, 'original', 'Original', function (i, j) { return R[i][j]; }, 23, false, true, 18);
-      var mn = el('div', 'hd', top, '−'); mn.style.cssText = 'font-size:16px;color:var(--muted);padding-top:14px';
-      numGrid(top, 'layer1', 'Layer 1', function (i, j) { return lay(0, i, j); }, 23, false, false, 18);
-      var eq = TX(el('div', 'hd', st), 'equals', '='); eq.style.fontSize = '16px';
-      var res = numGrid(st, 'residual', 'Residual', function (i, j) { return r1d(R[i][j] - lay(0, i, j)); }, 30, true, false, 22);
-      var cells = [].slice.call(res.w.querySelectorAll('.cl'));
-      if (!INSTANT) {
-        eq.style.opacity = 0; res.lb.style.opacity = 0; cells.forEach(function (d) { d.style.opacity = 0; });
-        setTimeout(function () { if (!res.w.isConnected) return; stagger([eq, res.lb], 80, 0); stagger(cells, 16, 250); }, MORPH ? DUR + 60 : 300);
+      // Part 1's three-tab view: one matrix, switched between Original, Layer 1 and Residual.
+      // It opens on Layer 1, so arriving from the previous slide nothing moves.
+      st.style.gap = '10px';
+      var tabs = K(el('div', '', st), 'tabs'); tabs.style.cssText = 'display:grid;grid-template-columns:1fr 1fr 1fr;width:100%;max-width:300px;border-bottom:1.5px solid var(--line);position:relative';
+      var ind = el('div', '', tabs); ind.style.cssText = 'position:absolute;bottom:-1.5px;height:3px;border-radius:2px;background:var(--ink);left:0;width:0;transition:left .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1)';
+      var v = layerView(st, 0, GENRES); K(v.g, 'matrix');
+      var lg = K(el('div', '', st), 'legend'); lg.style.cssText = 'display:flex;gap:14px;justify-content:center;font-size:11px;color:var(--muted);min-height:14px;transition:opacity .3s';
+      lg.innerHTML = '<span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:' + div(2.2) + '"></i>rated higher than Layer 1</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:' + div(-2.2) + '"></i>rated lower</span>';
+      var bs = [], cur = -1;
+      function setMode(k) {
+        if (k === cur) return; cur = k;
+        bs.forEach(function (b, q) { b.style.color = q === k ? 'var(--ink)' : 'var(--muted)'; });
+        if (bs[k].offsetWidth) { ind.style.left = bs[k].offsetLeft + 'px'; ind.style.width = bs[k].offsetWidth + 'px'; }
+        v.cells.forEach(function (d, q) {
+          var i = (q / N) | 0, j = q % N, val = k === 0 ? R[i][j] : k === 1 ? lay(0, i, j) : r1d(R[i][j] - lay(0, i, j));
+          d.textContent = k === 0 ? val : k === 2 ? sfmt(val) : fmt(val); paint(d, k === 2 ? div(val) : seq(val));
+        });
+        v.rowC.concat(v.colC).forEach(function (d) { d.style.transition = 'opacity .3s'; d.style.opacity = k === 1 ? 1 : 0; });
+        lg.style.opacity = k === 2 ? 1 : 0;
       }
+      [['Original', 0], ['Layer 1', 1], ['Residual', 2]].forEach(function (md) {
+        var b = TX(el('button', '', tabs), 'tab' + md[1], md[0]); b.type = 'button';
+        b.style.cssText = 'font:600 13px/1 Figtree,system-ui,sans-serif;white-space:nowrap;padding:10px 4px 11px;border:0;background:transparent;color:var(--muted);cursor:pointer;transition:color .2s';
+        b.addEventListener('click', function () { setMode(md[1]); }); bs.push(b);
+      });
+      setMode(1); requestAnimationFrame(function () { var b = bs[cur]; if (b && b.offsetWidth) { ind.style.transition = 'none'; ind.style.left = b.offsetLeft + 'px'; ind.style.width = b.offsetWidth + 'px'; void ind.offsetWidth; ind.style.transition = ''; } });
     }
   });
 
