@@ -542,6 +542,26 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
+    id: 'layer1-residual', name: 'What Layer 1 leaves', sec: 2, badge: 1, lead: 'What’s left over? Subtract Layer 1 from the original ratings.',
+    build: function (st) {
+      // Layer 1's products glide into the small Layer 1 grid (same object ids), the original sits beside it,
+      // and the residual fills in below once the glide settles
+      st.style.gap = '8px';
+      var top = K(el('div', '', st), 'pair'); top.style.cssText = 'display:flex;align-items:center;gap:6px';
+      numGrid(top, 'original', 'Original', function (i, j) { return R[i][j]; }, 23, false, true, 18);
+      var mn = el('div', 'hd', top, '−'); mn.style.cssText = 'font-size:16px;color:var(--muted);padding-top:14px';
+      numGrid(top, 'layer1', 'Layer 1', function (i, j) { return lay(0, i, j); }, 23, false, false, 18);
+      var eq = TX(el('div', 'hd', st), 'equals', '='); eq.style.fontSize = '16px';
+      var res = numGrid(st, 'residual', 'Residual', function (i, j) { return r1d(R[i][j] - lay(0, i, j)); }, 30, true, false, 22);
+      var cells = [].slice.call(res.w.querySelectorAll('.cl'));
+      if (!INSTANT) {
+        eq.style.opacity = 0; res.lb.style.opacity = 0; cells.forEach(function (d) { d.style.opacity = 0; });
+        setTimeout(function () { if (!res.w.isConnected) return; stagger([eq, res.lb], 80, 0); stagger(cells, 16, 250); }, MORPH ? DUR + 60 : 300);
+      }
+    }
+  });
+
+  S.push({
     id: 'layer2', name: 'Layer 2', sec: 2, badge: 1, lead: 'Layer 2’s <span class="cp">column</span> is positive for some people and negative for others. Its <span class="ct">row</span> splits the movies the same way.',
     build: function (st) { var v = layerView(st, 1, GENRES); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200); stagger(v.cells, 18, 700); }
   });
