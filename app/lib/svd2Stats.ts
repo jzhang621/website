@@ -27,6 +27,7 @@ export const K = {
   log: "svd2:log",
   furthest: "svd2:furthest",
   lastSeen: "svd2:lastseen",
+  total: "svd2:total",
   firstBy: (q: string) => `svd2:quiz:${q}:firstby`,
 };
 

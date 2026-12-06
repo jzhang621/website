@@ -7,12 +7,13 @@ export const metadata: Metadata = { title: "SVD part 2 · learner stats", robots
 
 type Quiz = { id: string; name: string; order: number; options: { o: number; label: string; picks: number; correct: boolean }[]; firstOk: number; firstWrong: number; solvers: number; firstBy: Record<string, number> };
 type Learner = { v: string; furthest: number; last: number };
-type Stats = { visitors: number; slides: { i: number; name: string; count: number }[]; quizzes: Quiz[]; log: LogEntry[]; learners: Learner[] };
+type Stats = { total: number; visitors: number; slides: { i: number; name: string; count: number }[]; quizzes: Quiz[]; log: LogEntry[]; learners: Learner[] };
 
 async function load(): Promise<Stats | null> {
   const r = statsRedis();
   if (!r) return null;
-  const [visitors, slideNames, quizIds, quizNames, quizOrder, rawLog, furthest, lastSeen] = await Promise.all([
+  const [total, visitors, slideNames, quizIds, quizNames, quizOrder, rawLog, furthest, lastSeen] = await Promise.all([
+    r.get<number>(K.total),
     r.scard(K.visitors),
     r.hgetall<Record<string, string>>(K.slideNames),
     r.smembers(K.quizzes),
@@ -53,7 +54,7 @@ async function load(): Promise<Stats | null> {
   const learners = Object.keys(furthest || {})
     .map((v) => ({ v, furthest: Number((furthest || {})[v]), last: Number((lastSeen || {})[v] || 0) }))
     .sort((a, b) => b.last - a.last);
-  return { visitors, slides, quizzes, log, learners };
+  return { total: Number(total || 0), visitors, slides, quizzes, log, learners };
 }
 
 function pct(n: number, d: number) {
@@ -82,11 +83,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
   if (failed) return <Shell><p className="text-[var(--muted)]">Couldn&rsquo;t reach the stats database. Refresh in a moment.</p></Shell>;
   if (!stats) return <Shell><Setup /></Shell>;
 
-  const { visitors, slides, quizzes, learners } = stats;
-  const lastIdx = slides.length ? slides[slides.length - 1].i : -1;
+  const { total, visitors, slides, quizzes, learners } = stats;
+  const lastIdx = total > 0 ? total - 1 : -1;
   const slideName = (i: number) => slides.find((s) => s.i === i)?.name || `Slide ${i + 1}`;
   const log = stats.log.filter((e) => e.t === "answer" || e.i === lastIdx).slice(0, 40);
-  const last = slides.length ? slides[slides.length - 1] : null;
+  const last = lastIdx >= 0 ? slides.find((s) => s.i === lastIdx) || { i: lastIdx, name: "", count: 0 } : null;
   const answered = quizzes.reduce((m, q) => Math.max(m, q.firstOk + q.firstWrong), 0);
 
   return (

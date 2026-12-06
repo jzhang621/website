@@ -25,6 +25,8 @@ export async function POST(req: Request) {
 
   try {
     if (b.t === "view") {
+      const z = int(b.z, 1, 60);
+      if (z !== null) await redis.set(K.total, z);
       await redis.sadd(K.visitors, v);
       await redis.hsetnx(K.firstSeen, v, now);
       await redis.hset(K.lastSeen, { [v]: now });

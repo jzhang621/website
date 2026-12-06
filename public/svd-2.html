@@ -308,7 +308,7 @@ body.ed.m-edit .phone{cursor:default}
       try { fetch('/api/svd2/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }).catch(function () {}); } catch (e) {}
     }
     return {
-      view: function (i, sl) { send({ t: 'view', i: i, s: sl.id, n: sl.name }); },
+      view: function (i, sl) { send({ t: 'view', i: i, s: sl.id, n: sl.name, z: S.length }); },
       answer: function (i, sl, o, label, ok, a, all) { send({ t: 'answer', i: i, s: sl.id, n: sl.name, o: o, l: String(label).slice(0, 120), ok: !!ok, a: a, L: (all || []).map(function (x) { return String(x).slice(0, 120); }) }); },
       set: function (v) { on = v; }
     };
