@@ -499,15 +499,6 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'layer1-product', name: 'Layer 1’s matrix', sec: 2, badge: 1, lead: 'Recall that we multiply the <span class="ct">row</span> and <span class="cp">column</span> together to get our rank-one matrix.',
-    build: function (st) {
-      // same row and column as the slide before; the products fill in once the glide has settled
-      var v = layerView(st, 0, GENRES); K(v.g, 'matrix');
-      if (!INSTANT) { v.cells.forEach(function (d) { d.style.opacity = 0; }); setTimeout(function () { if (v.g.isConnected) stagger(v.cells, 18, 0); }, MORPH ? DUR + 60 : 400); }
-    }
-  });
-
-  S.push({
     id: 'check-l1col', name: 'Check: layer 1 column', quiz: true, title: 'Check your understanding', lead: 'Let’s focus on the values in Layer 1’s <span class="cp">column</span>. What do they most closely represent?',
     build: function (st) {
       // layer 1's column (glides in from the left of the matrix) beside each person's raw ratings, no movie headers
@@ -531,6 +522,22 @@ body.ed.m-edit .phone{cursor:default}
       st.style.gap = '10px'; Array.prototype.forEach.call(st.querySelectorAll('.opt'), function (b) { b.style.padding = '7px 12px'; b.style.fontSize = '13.5px'; b.style.borderRadius = '10px'; }); st.querySelector('.opts').style.gap = '5px';
       var fb = st.querySelector('.fb'); fb.style.fontSize = '13px'; fb.style.minHeight = '18px'; fb.style.alignSelf = 'center';
       st.style.justifyContent = 'flex-start'; st.style.paddingTop = '18px';
+    }
+  });
+
+  S.push({
+    id: 'layer1-product', name: 'Layer 1’s matrix', sec: 2, badge: 1, lead: 'Recall that we multiply the <span class="ct">row</span> and <span class="cp">column</span> together to get our full Layer 1 matrix values.',
+    build: function (st) {
+      // after the check: Layer 1's column glides back into the matrix (Carol and Dave rejoin),
+      // then the row comes back in, then the products fill in
+      var v = layerView(st, 0, GENRES); K(v.g, 'matrix');
+      if (!INSTANT) {
+        v.rowC.concat(v.cells).forEach(function (d) { d.style.opacity = 0; });
+        setTimeout(function () {
+          if (!v.g.isConnected) return; stagger(v.rowC, 50, 0);
+          setTimeout(function () { if (v.g.isConnected) stagger(v.cells, 18, 0); }, 700);
+        }, MORPH ? DUR + 60 : 300);
+      }
     }
   });
 
