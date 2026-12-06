@@ -669,6 +669,21 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
+    id: 'check-l2one', name: 'Check: one layer 2 value', quiz: true, title: 'Check your understanding', lead: 'Dave’s Layer 2 value is −2.1. What does it say about his taste?',
+    build: function (st) {
+      // one person's Layer 2 value beside Layer 2's movie values; his ratings are left out so the sign has to be read
+      var g = K(el('div', 'g', st), 'grid'); g.style.cssText = 'grid-template-columns:40px 36px 8px repeat(6,34px);row-gap:3px;column-gap:2px';
+      genreRow(g, 3);
+      el('div', '', g); var lb = TX(el('div', 'hd', g), 'l2.label', 'Layer 2'); lb.style.cssText = 'align-self:end;font-size:9.5px'; el('div', '', g);
+      MOVIES.forEach(function (m, j) { O(el('div', 'hd mv', g, m), 'h' + j); });
+      el('div', '', g); el('div', '', g); el('div', '', g); ROW[1].forEach(function (v, j) { O(cell(g, 34, 24, 'tc', rfmt(v)), 't1.' + j); });
+      var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:4px';
+      O(el('div', 'nm', g, PEOPLE[3]), 'n3'); O(cell(g, 36, 24, 'pc', sfmt(COL[1][3])), 'p1.3');
+      quiz(st, [{ t: 'He prefers action' }, { t: 'He prefers romance', ok: true }, { t: 'He has no genre preference' }, { t: 'He rates every movie low' }], 'Negative times romance’s negative values is positive, so Layer 2 raises romance for Dave.');
+    }
+  });
+
+  S.push({
     id: 'predict', name: 'Predicting', sec: 3, badge: 2, lead: 'Here are your two ratings from the start.',
     beats: ['They set <span class="cp">your number</span> in each layer’s column.', 'Multiply your layer 1 number by layer 1’s <span class="ct">row</span>.', 'Do the same for layer 2.', 'Add the two layers: these are SVD’s predictions.'],
     build: function (st, api) {
