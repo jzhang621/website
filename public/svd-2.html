@@ -130,8 +130,8 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
   var SEQ = [[0, '#0c0a24'], [.25, '#3b1f6b'], [.5, '#a3366f'], [.75, '#f08a4b'], [1, '#fff0b8']];
   var DIV = [[0, '#d1453b'], [.5, '#cfc9ba'], [1, '#3b73c4']];
   function rgb(c) { return 'rgb(' + c.join(',') + ')'; }
-  function seq(v) { return null; }
-  function div(v) { return null; }
+  function seq(v) { var a = 0.06 + 0.5 * Math.max(0, Math.min(1, (v - 1) / 4)); return 'rgba(240,138,75,' + a.toFixed(3) + ')'; }
+  function div(v) { var a = 0.55 * Math.min(1, Math.abs(v) / 2.2); return (v < 0 ? 'rgba(209,69,59,' : 'rgba(59,115,196,') + a.toFixed(3) + ')'; }
   function fmt(v) { return (Math.abs(v) < 0.05 ? 0 : v).toFixed(1); }
   function sfmt(v) { if (Math.abs(v) < 0.05) return '0.0'; return (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1); }
   function rfmt(v) { if (Math.abs(v) < 0.005) return '0.00'; return (v < 0 ? '−' : '') + Math.abs(v).toFixed(2); }
@@ -139,7 +139,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
   // ---------- dom helpers ----------
   function el(tag, cls, parent, text) { var d = document.createElement(tag); if (cls) d.className = cls; if (text != null) d.textContent = text; if (parent) parent.appendChild(d); return d; }
   function cell(parent, w, h, cls, text) { var d = el('div', 'cl ' + (cls || ''), parent, text); d.style.width = w + 'px'; d.style.height = h + 'px'; return d; }
-  function paint(d, c) { if (!c) return; d.style.background = c.bg; d.style.color = c.fg; d.style.borderColor = 'transparent'; }
+  function paint(d, c) { if (!c) return; d.style.background = 'linear-gradient(' + c + ',' + c + '), var(--card)'; }
   function colsCss(nameW, extra, cw) { return nameW + 'px ' + (extra || '') + 'repeat(6,' + cw + 'px)'; }
 
   // ratings table: header, 6 people, optional "You" row. returns cell refs
@@ -158,9 +158,9 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
   }
   function setYou(you, obs, c, ask) {
     for (var j = 0; j < N; j++) {
-      var d = you[j]; d.className = 'cl plain'; d.style.background = ''; d.style.color = ''; d.style.borderColor = '';
+      var d = you[j]; d.className = 'cl plain'; d.style.background = '';
       if (obs[j] != null) { d.classList.add('mine'); paint(d, seq(obs[j])); d.textContent = obs[j]; }
-      else if (c) { var v = predict(c, j); d.classList.add('pr'); d.textContent = fmt(v); }
+      else if (c) { var v = predict(c, j); d.classList.add('pr'); paint(d, seq(v)); d.textContent = fmt(v); }
       else if (ask && ask.indexOf(j) >= 0) { d.className = 'cl ask'; d.textContent = '?'; }
       else { d.className = 'cl q'; d.textContent = '?'; }
     }
@@ -187,7 +187,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
     var w = el('div', '', parent); w.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:6px'; var lb = el('div', 'hd', w, title);
     var g = el('div', 'g', w); g.style.gridTemplateColumns = 'repeat(6,' + cw + 'px)'; g.style.gap = '2px 1px'; var cs = [];
     for (var q = 0; q < M * N; q++) { var d = cell(g, cw, 23, 'plain', ''); d.style.fontSize = '9.5px'; d.style.letterSpacing = '-.2px'; cs.push(d); }
-    function set(fn2, raw2) { cs.forEach(function (d, q) { var v = fn2((q / N) | 0, q % N); d.textContent = raw2 ? v : signed ? sfmt(v) : fmt(v); }); }
+    function set(fn2, raw2) { cs.forEach(function (d, q) { var v = fn2((q / N) | 0, q % N); paint(d, signed ? div(v) : seq(v)); d.textContent = raw2 ? v : signed ? sfmt(v) : fmt(v); }); }
     set(fn, raw); return { set: set, lb: lb, w: w };
   }
   function check(parent) { var b = el('div', 'ok', parent); b.innerHTML = '<svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5l3.2 3.2L14 5.5"/></svg>'; try { b.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.25)', offset: .6 }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' }); } catch (e) {} }
@@ -224,7 +224,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
   S.push({
     big: 'Predicting music taste with SVD', lead: 'Rate the two artists below.',
     build: function (st) {
-      var t = table(st, { you: true, ch: 27 });
+      var t = table(st, { color: true, you: true, ch: 27 });
       var cap = el('div', 'cap', st);
       var pk = el('div', 'pick', st);
       function upd() { var r = rated(you), full = Object.keys(r).length === 2; setYou(t.you, r, full ? fit(r) : null, HERO); cap.textContent = full ? 'Filled in by SVD' : ''; if (full) stagger(t.you.filter(function (d, j) { return r[j] == null; }), 110); }
@@ -236,7 +236,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
   // 2. ratings are a matrix
   S.push({
     sec: 1, lead: 'Each person is a row and each artist is a column, so the ratings are a matrix.',
-    build: function (st) { table(st, { cw: 42, ch: 32 }); }
+    build: function (st) { table(st, { color: true, cw: 42, ch: 32 }); }
   });
 
   // 3. SVD splits it into layers
@@ -344,7 +344,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
     build: function (st) {
       var PRE = [['Hip-hop fan', { 1: 5, 4: 1 }], ['Country fan', { 1: 1, 4: 5 }], ['Likes it all', { 1: 5, 4: 5 }], ['Two country artists', { 3: 5, 4: 5 }]];
       var pre = el('div', 'pre', st), obs = {}, bs = [];
-      var t = table(st, { you: true, ch: 24, cw: 40 });
+      var t = table(st, { color: true, you: true, ch: 24, cw: 40 });
       var chips = el('div', '', st); chips.style.cssText = 'display:flex;gap:18px;justify-content:center;min-height:28px';
       var cc = [0, 1].map(function (k) { var c2 = el('div', 'chip', chips, 'Layer ' + (k + 1)); return cell(c2, 44, 26, 'pc', ''); });
       function upd() { var c = fit(obs); setYou(t.you, obs, c); t.you.forEach(function (d) { d.style.cursor = 'pointer'; }); cc[0].textContent = c ? fmt(c[0]) : '?'; cc[1].textContent = c ? sfmt(c[1]) : '?'; }
