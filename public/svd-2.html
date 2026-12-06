@@ -638,7 +638,17 @@ body.ed.m-edit .phone{cursor:default}
 
   S.push({
     id: 'layer2', name: 'Layer 2', sec: 2, badge: 1, lead: 'Layer 2’s <span class="cp">column</span> is positive for some people and negative for others. Its <span class="ct">row</span> splits the movies the same way.',
-    build: function (st) { var v = layerView(st, 1, GENRES); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200); stagger(v.cells, 18, 700); }
+    build: function (st) {
+      var v = layerView(st, 1, GENRES); K(v.g, 'matrix');
+      if (INSTANT) return;
+      // coming from Layer 2's column and row (slide before), those stay put and the products cascade in once the glide settles
+      var kept = fromSid === 'layer2-factors';
+      (kept ? v.cells : v.rowC.concat(v.colC, v.cells)).forEach(function (d) { d.style.opacity = 0; });
+      setTimeout(function () {
+        if (!v.g.isConnected) return; if (!kept) stagger(v.rowC.concat(v.colC), 40, 0);
+        setTimeout(function () { if (v.g.isConnected) stagger(v.cells, 18, 0); }, kept ? 0 : 500);
+      }, MORPH ? DUR + 60 : 300);
+    }
   });
 
   S.push({
