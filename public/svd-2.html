@@ -726,16 +726,11 @@ body.ed.m-edit .phone{cursor:default}
 
   S.push({
     id: 'taste-two', name: 'Taste is two numbers', sec: 4, badge: 2, lead: 'Each person’s taste comes down to two numbers: their Layer 1 value and their Layer 2 value.',
-    beats: ['What would your two numbers be?'],
-    build: function (st, api) {
-      // everyone's two numbers side by side (Layer 2 glides in from the checks before); then a "You" row with two blanks
+    build: function (st) {
+      // everyone's two numbers side by side (Layer 2 glides in from the checks before)
       var g = K(el('div', 'g', st), 'nums'); g.style.cssText = 'grid-template-columns:48px 46px 46px;row-gap:4px;column-gap:10px;justify-items:center';
       el('div', '', g); [0, 1].forEach(function (k) { var d = TX(el('div', 'hd', g), 'col' + (k + 1) + '.label', 'Layer ' + (k + 1)); d.style.fontSize = '11px'; });
       PEOPLE.forEach(function (p, i) { var n = O(el('div', 'nm', g, p), 'n' + i); n.style.justifySelf = 'start'; [0, 1].forEach(function (k) { O(cell(g, 42, 24, 'pc', k ? sfmt(COL[1][i]) : fmt(COL[0][i])), 'p' + k + '.' + i); }); });
-      var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:6px';
-      var yn = el('div', 'nm you', g, 'You'); yn.style.justifySelf = 'start'; var yc = [0, 1].map(function (k) { return O(cell(g, 42, 24, 'q', '?'), 'c' + k); });
-      var youRow = [yn].concat(yc); youRow.forEach(function (d) { d.style.opacity = 0; });
-      api.beat = function (b) { if (b === 1) stagger(youRow, 90); };
     }
   });
 
