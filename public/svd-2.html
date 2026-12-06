@@ -311,8 +311,9 @@ body.ed.m-edit .phone{cursor:default}
     }
   }
   // a layer drawn as a purple column times a teal row
-  function layerView(parent, k) {
+  function layerView(parent, k, groups) {
     var cw = 38, ch = 26, g = el('div', 'g', parent); g.style.gridTemplateColumns = '36px 34px 3px repeat(6,' + cw + 'px)';
+    if (groups) { el('div', '', g); el('div', '', g); el('div', '', g); groups.forEach(function (gr, q) { var d = TX(el('div', 'gh', g), 'genre' + q, gr[0]); d.style.gridColumn = 'span ' + gr[1]; }); }
     el('div', '', g); el('div', '', g); el('div', '', g); MOVIES.forEach(function (a) { el('div', 'hd mv', g, a); });
     el('div', '', g); el('div', '', g); el('div', '', g); var rowC = ROW[k].map(function (v) { return cell(g, cw, ch, 'tc', rfmt(v)); });
     var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:4px';
@@ -403,8 +404,8 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'layer1', name: 'Layer 1', sec: 2, lead: 'Layer 1 is a <span class="cp">column</span> times a <span class="ct">row</span>: a number for each person and a number for each movie.',
-    build: function (st) { var v = layerView(st, 0); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200); stagger(v.cells, 18, 700); }
+    id: 'layer1', name: 'Layer 1', sec: 2, badge: 1, lead: 'Layer 1 is a <span class="cp">column</span> times a <span class="ct">row</span>: a number for each person and a number for each movie.',
+    build: function (st) { var v = layerView(st, 0, GENRES); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200); stagger(v.cells, 18, 700); }
   });
 
   S.push({
@@ -418,7 +419,7 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'layer2', name: 'Layer 2', sec: 2, lead: 'Layer 2’s <span class="cp">column</span> is positive for some people and negative for others. Its <span class="ct">row</span> splits the movies the same way.',
+    id: 'layer2', name: 'Layer 2', sec: 2, badge: 1, lead: 'Layer 2’s <span class="cp">column</span> is positive for some people and negative for others. Its <span class="ct">row</span> splits the movies the same way.',
     build: function (st) { var v = layerView(st, 1); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200); stagger(v.cells, 18, 700); }
   });
 
@@ -432,7 +433,7 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'predict', name: 'Predicting', sec: 3, lead: 'Here are your two ratings from the start.',
+    id: 'predict', name: 'Predicting', sec: 3, badge: 2, lead: 'Here are your two ratings from the start.',
     beats: ['They set <span class="cp">your number</span> in each layer’s column.', 'Multiply your layer 1 number by layer 1’s <span class="ct">row</span>.', 'Do the same for layer 2.', 'Add the two layers: these are SVD’s predictions.'],
     build: function (st, api) {
       var obs = heroObs(), c = fit(obs), cw = 38, ch = 26;
@@ -506,7 +507,7 @@ body.ed.m-edit .phone{cursor:default}
   function render() {
     var s = S[cur]; SID = s.id; head.innerHTML = ''; stage.innerHTML = ''; stage.style.gap = ''; beat = 0; api = {};
     if (s.big) { var b = TX(el('div', 'ttl big', head), 'title', s.big); }
-    else { var t = K(el('div', 'ttl', head), 'title'); if (s.sec) { el('div', 'badge', t, s.sec); TX(el('div', '', t), 'sec' + s.sec, HEAD[s.sec], '_sections'); } else TX(el('div', '', t), 'title.text', s.title); }
+    else { var t = K(el('div', 'ttl', head), 'title'); if (s.sec) { el('div', 'badge', t, s.badge || s.sec); TX(el('div', '', t), 'sec' + s.sec, HEAD[s.sec], '_sections'); } else TX(el('div', '', t), 'title.text', s.title); }
     leadEl = K(el('div', 'lead', head), 'lead'); TX(leadEl, 'lead', s.lead || '');
     s.build(stage, api);
     applyAll();
