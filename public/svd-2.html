@@ -345,22 +345,17 @@ body.ed.m-edit .phone{cursor:default}
     }
   }
   // a layer drawn as a purple column times a teal row
-  function layerView(parent, k, groups, only) {
-    // only = show just the layer's matrix (no column or row of factors)
-    var cw = 38, ch = 26, g = el('div', 'g', parent); g.style.gridTemplateColumns = only ? '36px repeat(6,' + cw + 'px)' : '36px 34px 3px repeat(6,' + cw + 'px)';
-    var lead = only ? 1 : 3;
-    if (groups) genreRow(g, lead);
-    for (var q = 0; q < lead; q++) el('div', '', g); MOVIES.forEach(function (a, j) { O(el('div', 'hd mv', g, a), 'h' + j); });
-    var rowC = [];
-    if (!only) {
-      el('div', '', g); el('div', '', g); el('div', '', g); rowC = ROW[k].map(function (v, j) { return O(cell(g, cw, ch, 'tc', rfmt(v)), 't' + k + '.' + j); });
-    }
+  function layerView(parent, k, groups, factorsOnly) {
+    // factorsOnly = draw just the layer's column and row; the product cells keep their place but are hidden
+    var cw = 38, ch = 26, g = el('div', 'g', parent); g.style.gridTemplateColumns = '36px 34px 3px repeat(6,' + cw + 'px)';
+    if (groups) genreRow(g, 3);
+    el('div', '', g); el('div', '', g); el('div', '', g); MOVIES.forEach(function (a, j) { O(el('div', 'hd mv', g, a), 'h' + j); });
+    el('div', '', g); el('div', '', g); el('div', '', g); var rowC = ROW[k].map(function (v, j) { return O(cell(g, cw, ch, 'tc', rfmt(v)), 't' + k + '.' + j); });
     var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:4px';
     var colC = [], cells = [];
     for (var i = 0; i < M; i++) {
-      O(el('div', 'nm', g, PEOPLE[i]), 'n' + i);
-      if (!only) { colC.push(O(cell(g, 34, ch, 'pc', k ? sfmt(COL[k][i]) : fmt(COL[k][i])), 'p' + k + '.' + i)); el('div', '', g); }
-      for (var j = 0; j < N; j++) { var v = lay(k, i, j), d = O(cell(g, cw, ch, 'plain', k ? sfmt(v) : fmt(v)), 'l' + k + '.' + i + '.' + j); paint(d, k ? div(v) : seq(v)); cells.push(d); }
+      O(el('div', 'nm', g, PEOPLE[i]), 'n' + i); colC.push(O(cell(g, 34, ch, 'pc', k ? sfmt(COL[k][i]) : fmt(COL[k][i])), 'p' + k + '.' + i)); el('div', '', g);
+      for (var j = 0; j < N; j++) { var v = lay(k, i, j), d = O(cell(g, cw, ch, 'plain', k ? sfmt(v) : fmt(v)), 'l' + k + '.' + i + '.' + j); paint(d, k ? div(v) : seq(v)); if (factorsOnly) d.style.visibility = 'hidden'; else cells.push(d); }
     }
     return { g: g, rowC: rowC, colC: colC, cells: cells };
   }
@@ -449,7 +444,7 @@ body.ed.m-edit .phone{cursor:default}
 
   S.push({
     id: 'layer1', name: 'Layer 1', sec: 2, badge: 1, lead: 'Layer 1 is a <span class="cp">column</span> times a <span class="ct">row</span>: a number for each person and a number for each movie.',
-    build: function (st) { var v = layerView(st, 0, GENRES, true); K(v.g, 'matrix'); stagger(v.cells, 18, 300); }
+    build: function (st) { var v = layerView(st, 0, GENRES, true); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200); }
   });
 
   S.push({
