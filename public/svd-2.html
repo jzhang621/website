@@ -458,7 +458,10 @@ body.ed.m-edit .phone{cursor:default}
       var i2 = box(); i2.innerHTML = '<svg width="18" height="26" viewBox="0 0 18 26" aria-hidden="true"><circle cx="9" cy="6" r="5" fill="var(--muted)"/><path d="M1 25c0-6 3.6-10 8-10s8 4 8 10z" fill="var(--muted)"/></svg>';
       var st2 = document.createElement('span'); st2.style.cssText = 'display:flex;flex-direction:column;gap:2px'; st2.appendChild(cellS('2.9', 'pc', 26)); st2.appendChild(cellS('−2.1', 'pc', 26)); i2.appendChild(st2);
       // 3. a missing rating becomes a prediction
-      var i3 = box(); i3.appendChild(cellS('?', 'q')); var ar = document.createElement('span'); ar.textContent = '→'; ar.style.cssText = 'font-size:12px;color:var(--muted)'; i3.appendChild(ar); var p4 = cellS('4', 'plain pr'); paint(p4, seq(4)); i3.appendChild(p4);
+      var i3 = box(); i3.style.flexDirection = 'column'; i3.style.gap = '3px';
+      var mt = document.createElement('span'); mt.textContent = 'La La Land'; mt.style.cssText = 'font-size:9px;font-weight:600;color:var(--muted);white-space:nowrap;line-height:1'; i3.appendChild(mt);
+      var pr3 = document.createElement('span'); pr3.style.cssText = 'display:flex;align-items:center;gap:5px'; i3.appendChild(pr3);
+      pr3.appendChild(cellS('?', 'q')); var ar = document.createElement('span'); ar.textContent = '→'; ar.style.cssText = 'font-size:12px;color:var(--muted)'; pr3.appendChild(ar); var p4 = cellS('4', 'plain pr'); paint(p4, seq(4)); pr3.appendChild(p4);
       [[i1, 'Layers uncover hidden patterns'], [i2, 'Learning your taste'], [i3, 'Predicting a missing rating']].forEach(function (r, n) {
         var row = K(el('div', '', card), 'idea' + n); row.style.cssText = 'display:flex;gap:20px;align-items:center;padding:12px 0;' + (n ? 'border-top:1px solid var(--line)' : '');
         row.appendChild(r[0]); var t = TX(el('div', '', row), 'idea' + n + '.text', r[1]); t.style.cssText = 'font-weight:600;font-size:15px;color:var(--ink);line-height:1.3';
