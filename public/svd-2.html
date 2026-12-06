@@ -16,7 +16,15 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
 .badge{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font:700 13px FigtreeHead,system-ui,sans-serif;flex:none}
 .lead{font-size:16px;line-height:1.4;max-width:320px;transition:opacity .35s}
 .lead b{font-weight:700}
-.stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 14px;gap:14px}
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 14px;gap:14px;position:relative}
+/* ---- layout templates (set per slide in render: L-statement, L-check, L-center) ----
+   statement: the text reserves 3 lines, so the visual area starts at the same height on every slide; the visual is centered in it.
+   check: same reserved text; the visual sits near the top; the answers and feedback are centered in the space below. */
+.L-statement .lead,.L-check .lead{min-height:67px}
+.L-statement .stage{gap:16px}
+.L-check .stage{justify-content:flex-start;padding-top:16px;gap:16px}
+.checklow{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.midlabel{position:absolute;left:14px;right:14px;text-align:center;font-size:16px;line-height:1.4;color:var(--ink)}
 .foot{flex:none;border-top:1px solid var(--line);padding:12px 14px 18px;display:flex;justify-content:center;position:relative;min-height:76px}
 .next{all:unset;cursor:pointer;background:var(--ink);color:var(--bg);font:700 16px Figtree,system-ui,sans-serif;padding:13px 40px;border-radius:14px}
 .back{position:absolute;left:14px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);font:400 13px Inter,system-ui,sans-serif;cursor:pointer;padding:8px 6px}
@@ -42,10 +50,10 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
 .pk .bs{display:flex;gap:4px}
 .pk button{width:28px;height:30px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 13px "IBM Plex Mono",ui-monospace,monospace;cursor:pointer;padding:0}
 .pk button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.opts{display:flex;flex-direction:column;gap:8px;width:100%}
-.opt{position:relative;width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;text-align:left;cursor:pointer;transition:opacity .3s,border-color .3s}
+.opts{display:flex;flex-direction:column;gap:6px;width:100%}
+.opt{position:relative;width:100%;padding:9px 13px;border-radius:11px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;text-align:left;cursor:pointer;transition:opacity .3s,border-color .3s}
 .opt .ok{position:absolute;right:-9px;top:-9px;width:26px;height:26px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center}
-.fb{min-height:40px;font-size:14px;line-height:1.35;text-align:center;font-weight:500;max-width:310px}
+.fb{min-height:36px;font-size:13.5px;line-height:1.35;text-align:center;font-weight:500;max-width:310px}
 .lbl{font-size:11px;color:var(--muted);text-align:center;margin-top:4px}
 .tile{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:3px;border-radius:8px;border:1.5px solid transparent}
 .tile.on{border-color:var(--ink)}
@@ -171,27 +179,16 @@ body.ed.m-edit .phone{cursor:default}
  "layer1": {
   "lead": {
    "html": ""
-  },
-  "matrix": {
-   "dy": 20
   }
  },
  "layer2": {
   "lead": {
-   "html": "Layer 2 corrects for layer 1 by taking an individual’s preferences for genre into account.",
-   "dy": 8
+   "html": "Layer 2 corrects for layer 1 by taking an individual\u2019s preferences for genre into account."
   }
  },
  "check2": {
-  "opts": {
-   "dy": 60
-  },
   "lead": {
-   "html": "What best describes what the layer 2 row captures about each movie?",
-   "dy": 10
-  },
-  "row": {
-   "dy": 30
+   "html": "What best describes what the layer 2 row captures about each movie?"
   }
  },
  "ideas": {
@@ -209,48 +206,27 @@ body.ed.m-edit .phone{cursor:default}
  },
  "check-l1col": {
   "lead": {
-   "html": "Let’s focus on the values in Layer 1’s \u003cspan class=\"cp\">column\u003c/span>. What best describes what they capture about each person?"
-  },
-  "opts": {
-   "dy": 16
-  },
-  "rows": {
-   "dy": 7
+   "html": "Let\u2019s focus on the values in Layer 1\u2019s \u003cspan class=\"cp\">column\u003c/span>. What best describes what they capture about each person?"
   }
  },
  "layer1-meaning": {
-  "matrix": {
-   "dy": 23
-  },
   "lead": {
-   "dy": 12,
-   "html": "Here, each movie gets the user’s typical rating, regardless of genre."
+   "html": "Here, each movie gets the user\u2019s typical rating, regardless of genre."
   }
  },
  "layer1-product": {
   "lead": {
-   "html": "Recall that we multiply the \u003cspan class=\"ct\">row\u003c/span> and \u003cspan class=\"cp\">column\u003c/span> together to get our Layer 1 matrix.",
-   "dy": 8
-  },
-  "matrix": {
-   "dy": 14
+   "html": "Recall that we multiply the \u003cspan class=\"ct\">row\u003c/span> and \u003cspan class=\"cp\">column\u003c/span> together to get our Layer 1 matrix."
   }
  },
  "layer1-residual": {
   "lead": {
-   "dy": 19,
-   "html": "Here’s the residual, which is obtained by subtracting Layer 1 from the original. What do you notice?"
-  },
-  "matrix": {
-   "dy": 20
+   "html": "Here\u2019s the residual, which is obtained by subtracting Layer 1 from the original. What do you notice?"
   }
  },
  "layer2-factors": {
-  "matrix": {
-   "dy": 20
-  },
   "middle": {
-   "html": "Here’s Layer 2."
+   "html": "Here\u2019s Layer 2."
   }
  }
 }</script>
@@ -558,11 +534,9 @@ body.ed.m-edit .phone{cursor:default}
   S.push({
     id: 'layer1', name: 'Layer 1', sec: 2, badge: 1, lead: 'Layer 1 is a <span class="cp">column</span> times a <span class="ct">row</span>: a number for each person and a number for each movie.',
     build: function (st) {
-      // "Here's Layer 1" sits halfway between the title and the matrix: equal flexible space above and below the matrix
-      var top = el('div', '', st); top.style.cssText = 'flex:1;display:flex;align-items:center;justify-content:center;min-height:0';
-      var mid = TX(el('div', '', top), 'middle', 'Here’s Layer 1'); K(mid, 'middle'); mid.style.cssText = 'font-size:16px;color:var(--ink)';
+      // the matrix sits where it does on the other Layer slides; "Here's Layer 1" floats halfway between the title and it
       var v = layerView(st, 0, GENRES, true); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200);
-      el('div', '', st).style.cssText = 'flex:1;min-height:0';
+      midLabel(st, 'middle', 'Here’s Layer 1', v.g);
     }
   });
 
@@ -583,13 +557,8 @@ body.ed.m-edit .phone{cursor:default}
         el('div', '', g);
         for (var j = 0; j < N; j++) paint(O(cell(g, 32, 24, 'plain', R[i][j]), 'r' + i + '.' + j), seq(R[i][j]));
       });
-      // the choices sit centered in the space left under the table; no success text, just the check mark
-      var low = el('div', '', st); low.style.cssText = 'flex:1;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:center;gap:8px';
-      quiz(low, [{ t: 'How much they prefer action over romance' }, { t: 'How high they typically rate movies', ok: true }, { t: 'How many movies they gave a 5' }], '');
-      // smaller answer buttons so the table, choices and feedback all fit on a phone
-      st.style.gap = '10px'; Array.prototype.forEach.call(st.querySelectorAll('.opt'), function (b) { b.style.padding = '7px 12px'; b.style.fontSize = '13.5px'; b.style.borderRadius = '10px'; }); st.querySelector('.opts').style.gap = '5px';
-      var fb = st.querySelector('.fb'); fb.style.fontSize = '13px'; fb.style.minHeight = '18px'; fb.style.alignSelf = 'center';
-      st.style.justifyContent = 'flex-start'; st.style.paddingTop = '18px';
+      // no success text, just the check mark
+      quiz(st, [{ t: 'How much they prefer action over romance' }, { t: 'How high they typically rate movies', ok: true }, { t: 'How many movies they gave a 5' }], '');
     }
   });
 
@@ -634,10 +603,8 @@ body.ed.m-edit .phone{cursor:default}
     id: 'layer2-factors', name: 'Layer 2', sec: 2, badge: 1, lead: '',
     build: function (st) {
       // shown the same way as Layer 1 on slide 6: just its column and row, with the sentence between the title and the matrix
-      var top = el('div', '', st); top.style.cssText = 'flex:1;display:flex;align-items:center;justify-content:center;min-height:0';
-      var mid = TX(el('div', '', top), 'middle', 'Here’s Layer 2, which best approximates the residual.'); K(mid, 'middle'); mid.style.cssText = 'font-size:16px;line-height:1.4;color:var(--ink);text-align:center;max-width:300px';
       var v = layerView(st, 1, GENRES, true); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200);
-      el('div', '', st).style.cssText = 'flex:1;min-height:0';
+      midLabel(st, 'middle', 'Here’s Layer 2, which best approximates the residual.', v.g);
     }
   });
 
@@ -670,8 +637,6 @@ body.ed.m-edit .phone{cursor:default}
         for (var j = 0; j < N; j++) paint(O(cell(g, 30, 22, 'plain', R[i][j]), 'r' + i + '.' + j), seq(R[i][j]));
       });
       quiz(st, [{ t: 'How high they rate movies overall' }, { t: 'How many movies they rated' }, { t: 'Whether they prefer action or romance', ok: true }], 'Positive leans action, negative leans romance. Near 0 means no preference.');
-      st.style.gap = '10px'; Array.prototype.forEach.call(st.querySelectorAll('.opt'), function (b) { b.style.padding = '7px 12px'; b.style.fontSize = '13.5px'; b.style.borderRadius = '10px'; }); st.querySelector('.opts').style.gap = '5px';
-      var fb = st.querySelector('.fb'); fb.style.fontSize = '13px'; fb.style.minHeight = '34px';
     }
   });
 
@@ -742,17 +707,36 @@ body.ed.m-edit .phone{cursor:default}
     }
   });
 
+  // ---------- layout templates ----------
+  function layoutOf(s) { if (s.layout) return s.layout; if (s.quiz) return 'check'; if (s.big) return 'center'; return 'statement'; }
+  // A sentence that floats halfway between the slide title and a visual, without moving the visual,
+  // so the visual sits exactly where it does on the neighbouring slides.
+  function midLabel(st, key, text, anchor) {
+    var d = K(TX(el('div', 'midlabel', st), key, text), key);
+    function place() {
+      if (!d.isConnected) return; var t = head.querySelector('.ttl'); if (!t || !anchor.isConnected) return;
+      var z = (stage.getBoundingClientRect().width / stage.offsetWidth) || 1, sr = stage.getBoundingClientRect(), tb = t.getBoundingClientRect().bottom, at = anchor.getBoundingClientRect().top;
+      d.style.top = (((tb + at) / 2 - sr.top) / z - d.offsetHeight / 2) + 'px';
+    }
+    place(); requestAnimationFrame(place); return d;
+  }
+
   // ---------- navigation ----------
   var head = document.getElementById('head'), stage = document.getElementById('stage'), nextB = document.getElementById('next'), backB = document.getElementById('back'), bar = document.getElementById('bar');
   var cur = 0, beat = 0, api = {}, leadEl = null;
   S.forEach(function (s, i) { var d = el('div', 'sl', bar); el('div', 'sq', d, s.quiz ? '?' : ''); el('div', 'sg', d); d.addEventListener('click', function () { go(i); }); });
   function setBar() { Array.prototype.forEach.call(bar.children, function (d, k) { d.className = 'sl' + (k < cur ? ' done' : '') + (k === cur ? ' cur' : ''); }); }
   function render(quiet) {
-    var s = S[cur]; SID = s.id; head.innerHTML = ''; stage.innerHTML = ''; stage.style.gap = ''; beat = 0; api = {};
+    var s = S[cur]; SID = s.id; head.innerHTML = ''; stage.innerHTML = ''; stage.style.gap = ''; stage.style.justifyContent = ''; stage.style.paddingTop = ''; beat = 0; api = {};
     if (s.big) { var b = O(TX(el('div', 'ttl big', head), 'title', s.big), 'title'); }
     else { var t = O(K(el('div', 'ttl', head), 'title'), 'title'); if (s.sec) { el('div', 'badge', t, s.badge || s.sec); TX(el('div', '', t), 'sec' + s.sec, HEAD[s.sec], '_sections'); } else TX(el('div', '', t), 'title.text', s.title); }
     leadEl = K(el('div', 'lead', head), 'lead'); TX(leadEl, 'lead', s.lead || '');
+    var lay = layoutOf(s); phone.classList.remove('L-statement', 'L-check', 'L-center'); phone.classList.add('L-' + lay);
     s.build(stage, api);
+    if (lay === 'check') {
+      // answers and feedback go in the lower area, centered in whatever space the visual leaves
+      var low = el('div', 'checklow', stage); ['.opts', '.fb'].forEach(function (q) { var n = stage.querySelector(q); if (n) low.appendChild(n); });
+    }
     tintFactors(phone); // right away too, so glide copies made from the new slide already have their colors
     applyAll();
     backB.style.display = cur ? '' : 'none'; nextB.style.display = cur === S.length - 1 ? 'none' : ''; nextB.textContent = cur === 0 ? 'Start learning' : 'Next';
