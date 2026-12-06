@@ -170,7 +170,7 @@ body.ed.m-edit .phone{cursor:default}
  },
  "layer2": {
   "lead": {
-   "html": "Layer 2 corrects for layer 1 by taking an individual’s preferences for genre into account.",
+   "html": "Layer 2 corrects for layer 1 by taking an individual\u2019s preferences for genre into account.",
    "dy": 10
   }
  },
@@ -220,12 +220,12 @@ body.ed.m-edit .phone{cursor:default}
  },
  "layer1-residual": {
   "lead": {
-   "html": "Here’s the residual, which shows how much Layer 1 differs from the original. What do you notice?"
+   "html": "Here\u2019s the residual, which shows how much Layer 1 differs from the original. What do you notice?"
   }
  },
  "layer2-factors": {
   "middle": {
-   "html": "Here’s Layer 2."
+   "html": "Here\u2019s Layer 2."
   }
  },
  "check2-col": {
@@ -241,12 +241,12 @@ body.ed.m-edit .phone{cursor:default}
  },
  "check-l2one": {
   "lead": {
-   "html": "Dave’s Layer 2 value is −2.1. What does it imply about his taste?"
+   "html": "Dave\u2019s Layer 2 value is \u22122.1. What does it imply about his taste?"
   }
  },
  "check-l1one": {
   "lead": {
-   "html": "Erin’s Layer 1 value is 4.0. What does it imply about how her ratings?"
+   "html": "Erin\u2019s Layer 1 value is 4.0. What does it imply about how her ratings?"
   }
  },
  "_order": {
@@ -254,8 +254,6 @@ body.ed.m-edit .phone{cursor:default}
    "ids": [
     "hero",
     "matrix",
-    "layers",
-    "adding",
     "ideas",
     "layer1",
     "layer1-product",
@@ -659,7 +657,7 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'hidden-genres', name: 'SVD found the genres', sec: 2, badge: 1, lead: 'SVD only sees the numbers. No movie titles, no genres.',
+    id: 'hidden-genres', name: 'SVD found the genres', sec: 4, badge: 2, lead: 'SVD only sees the numbers. No movie titles, no genres.',
     beats: ['Yet Layer 2’s <span class="ct">row</span> splits the movies into two groups: positive and negative.', 'Those groups are action and romance. SVD found the genres on its own. That’s the hidden pattern.'],
     build: function (st, api) {
       // the bare ratings, then Layer 2's row under them, then the titles and genres the row turned out to match
