@@ -1197,7 +1197,12 @@ body.ed.m-edit .phone{cursor:default}
     if (sel && sel.isConnected) {
       var pk = posKey(sel), e = A.getE(pk.s, pk.k), isT = sel.hasAttribute('data-tk');
       h.push('<div class="sec"><h4>Selected</h4><div class="big">' + esc(nameOf(sel)) + '</div><div class="key">' + esc(pk.s + ' › ' + pk.k) + '</div></div>');
-      h.push('<div class="sec"><h4>Position offset</h4><div class="row"><label class="f"><span>X</span><input type="number" step="1" id="ei-x" value="' + (e.dx || 0) + '"></label><label class="f"><span>Y</span><input type="number" step="1" id="ei-y" value="' + (e.dy || 0) + '"></label></div>');
+      // exact position: the element's top-left corner inside the phone frame, in lesson pixels (zoom doesn't change it)
+      var ap = absPos(sel);
+      h.push('<div class="sec"><h4>Position</h4><div class="row"><label class="f"><span>X</span><input type="number" step="1" id="ei-ax" value="' + ap.x + '"></label><label class="f"><span>Y</span><input type="number" step="1" id="ei-ay" value="' + ap.y + '"></label></div>');
+      h.push('<div class="row" style="margin-top:6px"><label class="f"><span>W</span><input type="number" id="ei-w" value="' + ap.w + '" readonly tabindex="-1"></label><label class="f"><span>H</span><input type="number" id="ei-h" value="' + ap.h + '" readonly tabindex="-1"></label></div>');
+      h.push('<div class="muted" style="margin-top:6px">Center ' + ap.cx + ', ' + ap.cy + ' · frame 350 × ' + ap.ph + '</div></div>');
+      h.push('<div class="sec"><h4>Offset from its default spot</h4><div class="row"><label class="f"><span>X</span><input type="number" step="1" id="ei-x" value="' + (e.dx || 0) + '"></label><label class="f"><span>Y</span><input type="number" step="1" id="ei-y" value="' + (e.dy || 0) + '"></label></div>');
       h.push('<div class="row" style="margin-top:8px;justify-content:space-between"><div class="pad"><span></span><button class="edb" data-n="0,-1" aria-label="Up">↑</button><span></span><button class="edb" data-n="-1,0" aria-label="Left">←</button><button class="edb" data-n="0,1" aria-label="Down">↓</button><button class="edb" data-n="1,0" aria-label="Right">→</button></div>');
       h.push('<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end"><div class="seg"><button class="edb' + (nudgeStep === 1 ? ' on' : '') + '" data-step="1">1px</button><button class="edb' + (nudgeStep === 10 ? ' on' : '') + '" data-step="10">10px</button></div>' + ((e.dx || e.dy) ? '<button class="edb" id="ei-reset-pos">Reset position</button>' : '') + '</div></div></div>');
       if (isT) { var tk = txtKey(sel), te = A.getE(tk.s, tk.k); h.push('<div class="sec"><h4>Text</h4><div class="row"><button class="edb" style="background:var(--eh)" id="ei-edit">' + (editing ? 'Editing…' : 'Edit text') + '</button>' + (te.html != null ? '<button class="edb" id="ei-reset-text">Reset text</button>' : '') + '</div>' + (tk.s === '_sections' ? '<div class="muted" style="margin-top:6px">This title is shared by every slide in the section.</div>' : '') + '</div>'); }
@@ -1226,7 +1231,21 @@ body.ed.m-edit .phone{cursor:default}
     else if (b.id === 'ei-save') openSave();
     else if (b.id === 'ei-discard') { if (!discardArm) { discardArm = true; renderInsp(); setTimeout(function () { discardArm = false; renderInsp(); }, 3000); } else { discardArm = false; pushUndo(); DRAFT = {}; persist(); toast('Discarded. Undo brings them back.'); } }
   });
+  // where an element sits inside the phone frame, in lesson pixels
+  function absPos(n) {
+    var r = n.getBoundingClientRect(), p = phone.getBoundingClientRect(), z = (p.width / phone.offsetWidth) || 1, q = function (v) { return Math.round(v / z * 10) / 10; };
+    var x = q(r.left - p.left), y = q(r.top - p.top), w = q(r.width), h = q(r.height);
+    return { x: x, y: y, w: w, h: h, cx: Math.round((x + w / 2) * 10) / 10, cy: Math.round((y + h / 2) * 10) / 10, ph: Math.round(phone.offsetHeight) };
+  }
   insp.addEventListener('change', function (e) {
+    if (sel && (e.target.id === 'ei-ax' || e.target.id === 'ei-ay')) {
+      // typing an exact position moves the element there by changing its offset
+      var kk = posKey(sel), cur = A.getE(kk.s, kk.k), ap = absPos(sel);
+      var nx = +document.getElementById('ei-ax').value, ny = +document.getElementById('ei-ay').value;
+      var r1 = function (v) { return Math.round(v * 10) / 10; }; // tenths, so the element lands exactly on the typed spot
+      setFields(kk.s, kk.k, { dx: r1((cur.dx || 0) + (isFinite(nx) ? nx - ap.x : 0)), dy: r1((cur.dy || 0) + (isFinite(ny) ? ny - ap.y : 0)) });
+      return;
+    }
     if (!sel || (e.target.id !== 'ei-x' && e.target.id !== 'ei-y')) return;
     var k = posKey(sel), x = Math.round(+document.getElementById('ei-x').value || 0), y = Math.round(+document.getElementById('ei-y').value || 0);
     setFields(k.s, k.k, { dx: x, dy: y });
