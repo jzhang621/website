@@ -291,6 +291,29 @@ body.ed.m-edit .phone{cursor:default}
     });
   }
 
+  // ---------- anonymous learner stats: slide views and quiz answers, shown at /stats/svd-2 ----------
+  // Off in the editor, on devices that have opened the editor (or visited with ?notrack), and off this site.
+  var TRACK = (function () {
+    var me = false, vid = '';
+    try {
+      if (/[?&](edit|notrack)\b/.test(location.search)) localStorage.setItem('svd2.me', '1');
+      me = localStorage.getItem('svd2.me') === '1';
+      vid = localStorage.getItem('svd2.vid') || '';
+      if (!/^[a-z0-9]{6,24}$/.test(vid)) { vid = (Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-6)).replace(/[^a-z0-9]/g, ''); localStorage.setItem('svd2.vid', vid); }
+    } catch (e) { vid = 'a' + Math.random().toString(36).slice(2, 12).replace(/[^a-z0-9]/g, ''); }
+    var on = !me && location.protocol === 'https:' && !/(^|\.)(claude\.ai|claudeusercontent\.com)$|^localhost$/.test(location.hostname);
+    function send(o) {
+      if (!on) return; o.v = vid; var body = JSON.stringify(o);
+      try { if (navigator.sendBeacon && navigator.sendBeacon('/api/svd2/event', new Blob([body], { type: 'application/json' }))) return; } catch (e) {}
+      try { fetch('/api/svd2/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }).catch(function () {}); } catch (e) {}
+    }
+    return {
+      view: function (i, sl) { send({ t: 'view', i: i, s: sl.id, n: sl.name }); },
+      answer: function (i, sl, o, label, ok, a, all) { send({ t: 'answer', i: i, s: sl.id, n: sl.name, o: o, l: String(label).slice(0, 120), ok: !!ok, a: a, L: (all || []).map(function (x) { return String(x).slice(0, 120); }) }); },
+      set: function (v) { on = v; }
+    };
+  })();
+
   // ---------- dom helpers ----------
   function el(tag, cls, parent, text) { var d = document.createElement(tag); if (cls) d.className = cls; if (text != null) d.textContent = text; if (parent) parent.appendChild(d); return d; }
   // O: an object's identity across slides. Same id on two slides = the same thing, so it moves instead of fading.
@@ -348,11 +371,12 @@ body.ed.m-edit .phone{cursor:default}
   function genreRow(g, lead) { for (var q = 0; q < lead; q++) el('div', '', g); GENRES.forEach(function (gr, q) { var d = O(TX(el('div', 'gh', g), 'genre' + q, gr[0]), 'g' + q); d.style.gridColumn = 'span ' + gr[1]; }); }
   function check(parent) { var b = el('div', 'ok', parent); b.innerHTML = '<svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5l3.2 3.2L14 5.5"/></svg>'; if (INSTANT) return; try { b.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.25)', offset: .6 }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' }); } catch (e) {} }
   function quiz(parent, options, success) {
-    var box = K(el('div', 'opts', parent), 'opts'), fb = K(el('div', 'fb', parent), 'fb'), done = false, bs = [];
+    var box = K(el('div', 'opts', parent), 'opts'), fb = K(el('div', 'fb', parent), 'fb'), done = false, bs = [], tries = 0, at = cur, sl = S[cur];
     options.forEach(function (o, q) {
       var b = el('button', 'opt', box); b.type = 'button'; TX(b, 'opt' + q, o.t); bs.push(b);
       b.addEventListener('click', function () {
         if (done) return;
+        tries++; TRACK.answer(at, sl, q, b.textContent, o.ok, tries, bs.map(function (x) { return x.textContent; }));
         if (o.ok) { done = true; b.style.borderColor = 'var(--green)'; check(b); bs.forEach(function (x) { if (x !== b) x.style.opacity = .4; }); TX(fb, 'fb.ok', success); }
         else { b.style.opacity = .4; TX(fb, 'fb.no', 'Not quite, try again.'); }
         applyAll();
@@ -542,6 +566,7 @@ body.ed.m-edit .phone{cursor:default}
       stage.style.transition = 'none'; stage.style.opacity = 0; leadEl.style.transition = 'none'; leadEl.style.opacity = 0; void stage.offsetWidth;
       stage.style.transition = 'opacity .45s ease'; stage.style.opacity = 1; leadEl.style.transition = 'opacity .45s ease .55s'; leadEl.style.opacity = 1;
     }
+    TRACK.view(cur, s);
     if (window.SVD2 && SVD2.onRender) SVD2.onRender();
   }
   var busy = false;
@@ -612,7 +637,7 @@ body.ed.m-edit .phone{cursor:default}
     applyAll: applyAll, refreshTexts: refreshTexts, getE: getE,
     edits: function () { return EDITS; }, setEdits: function (e) { EDITS = e || {}; },
     setDraft: function (d) { DRAFT = d || {}; }, setInstant: function (v) { INSTANT = !!v; },
-    onRender: null, onBeat: null
+    onRender: null, onBeat: null, trackForTesting: function () { TRACK.set(true); }
   };
   var h = parseInt((location.hash || '').slice(1), 10); cur = h >= 1 && h <= S.length ? h - 1 : 0;
   if (/[?&]edit\b/.test(location.search)) INSTANT = true;
