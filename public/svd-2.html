@@ -449,14 +449,15 @@ body.ed.m-edit .phone{cursor:default}
   function genreRow(g, lead) { for (var q = 0; q < lead; q++) el('div', '', g); GENRES.forEach(function (gr, q) { var d = O(TX(el('div', 'gh', g), 'genre' + q, gr[0]), 'g' + q); d.style.gridColumn = 'span ' + gr[1]; }); }
   function check(parent) { var b = el('div', 'ok', parent); b.innerHTML = '<svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5l3.2 3.2L14 5.5"/></svg>'; if (INSTANT) return; try { b.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.25)', offset: .6 }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' }); } catch (e) {} }
   function quiz(parent, options, success) {
-    var box = K(el('div', 'opts', parent), 'opts'), fb = K(el('div', 'fb', parent), 'fb'), done = false, bs = [], tries = 0, at = cur, sl = S[cur];
+    // no feedback text after a pick: a wrong answer just dims, the right one gets the check mark
+    var box = K(el('div', 'opts', parent), 'opts'), done = false, bs = [], tries = 0, at = cur, sl = S[cur];
     options.forEach(function (o, q) {
       var b = el('button', 'opt', box); b.type = 'button'; TX(b, 'opt' + q, o.t); bs.push(b);
       b.addEventListener('click', function () {
         if (done) return;
         tries++; TRACK.answer(at, sl, q, b.textContent, o.ok, tries, bs.map(function (x) { return x.textContent; }));
-        if (o.ok) { done = true; b.style.borderColor = 'var(--green)'; check(b); bs.forEach(function (x) { if (x !== b) x.style.opacity = .4; }); TX(fb, 'fb.ok', success); }
-        else { b.style.opacity = .4; TX(fb, 'fb.no', 'Not quite, try again.'); }
+        if (o.ok) { done = true; b.style.borderColor = 'var(--green)'; check(b); bs.forEach(function (x) { if (x !== b) x.style.opacity = .4; }); }
+        else { b.style.opacity = .4; }
         applyAll();
       });
     });
