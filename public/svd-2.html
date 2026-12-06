@@ -512,14 +512,18 @@ body.ed.m-edit .phone{cursor:default}
     build: function (st) {
       // layer 1's column (glides in from the left of the matrix) beside each person's raw ratings, no movie headers
       var g = K(el('div', 'g', st), 'rows'); g.style.cssText = 'grid-template-columns:40px 34px 6px repeat(6,32px);row-gap:3px;column-gap:2px';
-      for (var i = 0; i < M; i++) {
+      // the middle people (Carol, Dave) are left out to save room: a ⋮ row stands in for them
+      [0, 1, -1, 4, 5].forEach(function (i) {
+        if (i < 0) { var dots = el('div', '', g, '⋮'); dots.style.cssText = 'grid-column:2;text-align:center;color:var(--muted);font-size:13px;line-height:12px'; dots.style.gridColumn = '2'; var rest = el('div', '', g); rest.style.cssText = 'grid-column:4/-1;text-align:center;color:var(--muted);font-size:13px;line-height:12px'; rest.textContent = '⋮'; return; }
         O(el('div', 'nm', g, PEOPLE[i]), 'n' + i);
         O(cell(g, 34, 24, 'pc', fmt(COL[0][i])), 'p0.' + i);
         el('div', '', g);
         for (var j = 0; j < N; j++) paint(O(cell(g, 32, 24, 'plain', R[i][j]), 'r' + i + '.' + j), seq(R[i][j]));
-      }
+      });
       quiz(st, [{ t: 'How much they prefer action over romance' }, { t: 'How high they typically rate movies', ok: true }, { t: 'How many movies they gave a 5' }], 'Layer 1’s column is each person’s typical rating: very close to their average.');
-      st.style.gap = '12px'; Array.prototype.forEach.call(st.querySelectorAll('.opt'), function (b) { b.style.padding = '9px 14px'; }); st.querySelector('.opts').style.gap = '6px';
+      // smaller answer buttons so the table, choices and feedback all fit on a phone
+      st.style.gap = '10px'; Array.prototype.forEach.call(st.querySelectorAll('.opt'), function (b) { b.style.padding = '7px 12px'; b.style.fontSize = '13.5px'; b.style.borderRadius = '10px'; }); st.querySelector('.opts').style.gap = '5px';
+      var fb = st.querySelector('.fb'); fb.style.fontSize = '13px'; fb.style.minHeight = '34px';
     }
   });
 
