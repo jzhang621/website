@@ -638,6 +638,8 @@ body.ed.m-edit .phone{cursor:default}
   function objects() { var m = {}; Array.prototype.forEach.call(phone.querySelectorAll('[data-o]'), function (n) { if (shown(n)) m[n.getAttribute('data-o')] = { n: n, r: n.getBoundingClientRect() }; }); return m; }
   function ghost(n, r) {
     var g = n.cloneNode(true); g.removeAttribute('id');
+    // the copy lives outside the slide, so carry over styles it would otherwise inherit from its parents (e.g. the head's centered text)
+    var cs = getComputedStyle(n); ['textAlign', 'color', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight', 'letterSpacing', 'whiteSpace'].forEach(function (k) { g.style[k] = cs[k]; });
     g.style.cssText += ';position:fixed;margin:0;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;box-sizing:border-box;translate:none;transform-origin:0 0;opacity:1;visibility:visible;transition:none;pointer-events:none;grid-column:auto';
     return g;
   }
