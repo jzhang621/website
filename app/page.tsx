@@ -29,8 +29,8 @@ const lessons = [
   {
     href: "/svd-2",
     preview: "/svd-2-preview.webp",
-    alt: "SVD part 2 lesson on a phone: a table of music ratings where your own row is filled in with predicted ratings",
-    title: "SVD part 2: predicting music taste",
+    alt: "SVD part 2 lesson on a phone: a table of movie ratings, grouped into action and romance",
+    title: "SVD part 2: predicting movie taste",
     height: 763,
   },
 ];

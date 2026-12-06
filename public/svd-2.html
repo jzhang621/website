@@ -157,8 +157,7 @@ body.ed.m-edit .phone{cursor:default}
 (function () {
   // ---------- data ----------
   var PEOPLE = ['Alice', 'Bob', 'Carol', 'Dave', 'Erin', 'Frank'];
-  var ARTISTS = ['Drake', 'Eminem', 'Jay-Z', 'Dolly', 'Shania', 'Garth'];
-  // the hero uses movies, grouped by genre (same ratings)
+  // movies, grouped by genre (the hero shows the genre row)
   var MOVIES = ['Die Hard', 'Termi\u00adnator', 'Mad Max', 'Note\u00adbook', 'Titanic', 'La La Land'], GENRES = [['Action', 3], ['Romance', 3]];
   var R = [[5, 5, 4, 2, 1, 2], [4, 5, 5, 1, 1, 1], [2, 1, 2, 5, 5, 4], [1, 1, 1, 4, 5, 4], [4, 4, 4, 4, 4, 4], [2, 2, 1, 2, 2, 2]];
   var M = 6, N = 6, HERO = [1, 4];
@@ -268,7 +267,7 @@ body.ed.m-edit .phone{cursor:default}
   function table(parent, o) {
     var cw = o.cw || 40, ch = o.ch || 28, nw = o.nw || 40, g = el('div', 'g', parent); g.style.gridTemplateColumns = nw + 'px repeat(6,' + cw + 'px)';
     if (o.groups) { el('div', '', g); o.groups.forEach(function (gr, q) { var d = TX(el('div', 'gh', g), 'genre' + q, gr[0]); d.style.gridColumn = 'span ' + gr[1]; }); }
-    el('div', '', g); (o.names || ARTISTS).forEach(function (a) { el('div', 'hd' + (o.names ? ' mv' : ''), g, a); });
+    el('div', '', g); MOVIES.forEach(function (a) { el('div', 'hd mv', g, a); });
     var cells = [];
     PEOPLE.forEach(function (p, i) {
       el('div', 'nm', g, p); var row = [];
@@ -291,7 +290,7 @@ body.ed.m-edit .phone{cursor:default}
   // a layer drawn as a purple column times a teal row
   function layerView(parent, k) {
     var cw = 38, ch = 26, g = el('div', 'g', parent); g.style.gridTemplateColumns = '36px 34px 3px repeat(6,' + cw + 'px)';
-    el('div', '', g); el('div', '', g); el('div', '', g); ARTISTS.forEach(function (a) { el('div', 'hd', g, a); });
+    el('div', '', g); el('div', '', g); el('div', '', g); MOVIES.forEach(function (a) { el('div', 'hd mv', g, a); });
     el('div', '', g); el('div', '', g); el('div', '', g); var rowC = ROW[k].map(function (v) { return cell(g, cw, ch, 'tc', rfmt(v)); });
     var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:4px';
     var colC = [], cells = [];
@@ -344,12 +343,12 @@ body.ed.m-edit .phone{cursor:default}
   S.push({
     id: 'hero', name: 'Hero', big: 'Predicting movie taste with SVD', lead: '',
     build: function (st) {
-      var t = table(st, { names: MOVIES, groups: GENRES, ch: 27, cw: 42 }); K(t.g, 'table');
+      var t = table(st, { groups: GENRES, ch: 27, cw: 42 }); K(t.g, 'table');
     }
   });
 
   S.push({
-    id: 'matrix', name: 'Ratings are a matrix', sec: 1, lead: 'Each person is a row and each artist is a column, so the ratings are a matrix.',
+    id: 'matrix', name: 'Ratings are a matrix', sec: 1, lead: 'Each person is a row and each movie is a column, so the ratings are a matrix.',
     build: function (st) { K(table(st, { cw: 42, ch: 32 }).g, 'table'); }
   });
 
@@ -381,7 +380,7 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'layer1', name: 'Layer 1', sec: 2, lead: 'Layer 1 is a <span class="cp">column</span> times a <span class="ct">row</span>: a number for each person and a number for each artist.',
+    id: 'layer1', name: 'Layer 1', sec: 2, lead: 'Layer 1 is a <span class="cp">column</span> times a <span class="ct">row</span>: a number for each person and a number for each movie.',
     build: function (st) { var v = layerView(st, 0); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200); stagger(v.cells, 18, 700); }
   });
 
@@ -389,23 +388,23 @@ body.ed.m-edit .phone{cursor:default}
     id: 'check1', name: 'Check: layer 1', quiz: true, title: 'Check your understanding', lead: 'Erin has the biggest number in layer 1’s <span class="cp">column</span> and Frank the smallest. What does layer 1 measure?',
     build: function (st) {
       var g = K(el('div', 'g', st), 'rows'); g.style.gridTemplateColumns = '36px 34px 3px repeat(6,38px)';
-      el('div', '', g); el('div', '', g); el('div', '', g); ARTISTS.forEach(function (a) { el('div', 'hd', g, a); });
+      el('div', '', g); el('div', '', g); el('div', '', g); MOVIES.forEach(function (a) { el('div', 'hd mv', g, a); });
       [4, 5].forEach(function (i) { el('div', 'nm', g, PEOPLE[i]); cell(g, 34, 26, 'pc', fmt(COL[0][i])); el('div', '', g); for (var j = 0; j < N; j++) paint(cell(g, 38, 26, 'plain', R[i][j]), seq(R[i][j])); });
-      quiz(st, [{ t: 'Whether someone likes hip-hop' }, { t: 'How much someone likes music overall', ok: true }, { t: 'How many artists someone knows' }], 'Layer 1 measures enthusiasm: how much someone likes music in general.');
+      quiz(st, [{ t: 'Whether someone likes action movies' }, { t: 'How much someone likes movies overall', ok: true }, { t: 'How many movies someone has seen' }], 'Layer 1 measures enthusiasm: how much someone likes movies in general.');
     }
   });
 
   S.push({
-    id: 'layer2', name: 'Layer 2', sec: 2, lead: 'Layer 2’s <span class="cp">column</span> is positive for some people and negative for others. Its <span class="ct">row</span> splits the artists the same way.',
+    id: 'layer2', name: 'Layer 2', sec: 2, lead: 'Layer 2’s <span class="cp">column</span> is positive for some people and negative for others. Its <span class="ct">row</span> splits the movies the same way.',
     build: function (st) { var v = layerView(st, 1); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200); stagger(v.cells, 18, 700); }
   });
 
   S.push({
-    id: 'check2', name: 'Check: layer 2', quiz: true, title: 'Check your understanding', lead: 'Layer 2’s <span class="ct">row</span> gives these artists positive and negative numbers. What does layer 2 measure?',
+    id: 'check2', name: 'Check: layer 2', quiz: true, title: 'Check your understanding', lead: 'Layer 2’s <span class="ct">row</span> gives these movies positive and negative numbers. What does layer 2 measure?',
     build: function (st) {
       var g = K(el('div', 'g', st), 'row'); g.style.gridTemplateColumns = 'repeat(6,42px)';
-      ARTISTS.forEach(function (a) { el('div', 'hd', g, a); }); ROW[1].forEach(function (v) { cell(g, 42, 28, 'tc', rfmt(v)); });
-      quiz(st, [{ t: 'Solo artists vs bands' }, { t: 'How famous each artist is' }, { t: 'Hip-hop vs country', ok: true }], 'SVD found hip-hop vs country on its own. Nobody told it the genres.');
+      MOVIES.forEach(function (a) { el('div', 'hd mv', g, a); }); ROW[1].forEach(function (v) { cell(g, 42, 28, 'tc', rfmt(v)); });
+      quiz(st, [{ t: 'How long each movie is' }, { t: 'How famous each movie is' }, { t: 'Action vs romance', ok: true }], 'SVD found action vs romance on its own. Nobody told it the genres.');
     }
   });
 
@@ -415,7 +414,7 @@ body.ed.m-edit .phone{cursor:default}
     build: function (st, api) {
       var obs = heroObs(), c = fit(obs), cw = 38, ch = 26;
       var g = K(el('div', 'g', st), 'grid'); g.style.gridTemplateColumns = '58px repeat(6,' + cw + 'px)'; g.style.rowGap = '3px';
-      el('div', '', g); ARTISTS.forEach(function (a) { el('div', 'hd', g, a); });
+      el('div', '', g); MOVIES.forEach(function (a) { el('div', 'hd mv', g, a); });
       el('div', 'nm you', g, 'You'); var yc = []; for (var j = 0; j < N; j++) yc.push(cell(g, cw, ch, 'q', '?')); setYou(yc, obs, null);
       function gap() { var d = el('div', '', g); d.style.cssText = 'grid-column:1/-1;height:8px'; return d; }
       gap();
@@ -438,19 +437,19 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'check3', name: 'Check: predicting', quiz: true, title: 'Check your understanding', lead: 'Someone rates Eminem 1 and Shania 5. What will SVD predict for Garth?',
+    id: 'check3', name: 'Check: predicting', quiz: true, title: 'Check your understanding', lead: 'Someone rates Terminator 1 and Titanic 5. What will SVD predict for La La Land?',
     build: function (st) {
       var obs = {}; obs[1] = 1; obs[4] = 5; var c = fit(obs), g = K(el('div', 'g', st), 'row'); g.style.gridTemplateColumns = 'repeat(6,42px)';
-      ARTISTS.forEach(function (a) { el('div', 'hd', g, a); }); var yc = []; for (var j = 0; j < N; j++) yc.push(cell(g, 42, 28, 'q', '?')); setYou(yc, obs, null, [5]);
-      var guess = predict(c, 5), box = quiz(st, [{ t: 'About 1' }, { t: 'About 3' }, { t: 'About ' + Math.round(guess), ok: true }], 'They lean country, so SVD predicts ' + fmt(guess) + ' for Garth.');
+      MOVIES.forEach(function (a) { el('div', 'hd mv', g, a); }); var yc = []; for (var j = 0; j < N; j++) yc.push(cell(g, 42, 28, 'q', '?')); setYou(yc, obs, null, [5]);
+      var guess = predict(c, 5), box = quiz(st, [{ t: 'About 1' }, { t: 'About 3' }, { t: 'About ' + Math.round(guess), ok: true }], 'They lean romance, so SVD predicts ' + fmt(guess) + ' for La La Land.');
       box.addEventListener('click', function () { if (box.querySelector('.ok')) setYou(yc, obs, c); });
     }
   });
 
   S.push({
-    id: 'playground', name: 'Playground', title: 'Playground', lead: 'Tap any artist in your row to rate it.',
+    id: 'playground', name: 'Playground', title: 'Playground', lead: 'Tap any movie in your row to rate it.',
     build: function (st) {
-      var PRE = [['Hip-hop fan', { 1: 5, 4: 1 }], ['Country fan', { 1: 1, 4: 5 }], ['Likes it all', { 1: 5, 4: 5 }], ['Two country artists', { 3: 5, 4: 5 }]];
+      var PRE = [['Action fan', { 1: 5, 4: 1 }], ['Romance fan', { 1: 1, 4: 5 }], ['Likes it all', { 1: 5, 4: 5 }], ['Two romance movies', { 3: 5, 4: 5 }]];
       var pre = K(el('div', 'pre', st), 'presets'), obs = {}, bs = [];
       var t = table(st, { you: true, ch: 24, cw: 40 }); K(t.g, 'table');
       var chips = K(el('div', '', st), 'chips'); chips.style.cssText = 'display:flex;gap:18px;justify-content:center;min-height:28px';
