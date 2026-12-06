@@ -1761,9 +1761,9 @@ body{padding:24px 0;display:flex;justify-content:center}
       }
 
       if (c.block === 'endmath') {
-        var e8 = document.createElement('div'); e8.className = 'cedit'; e8.textContent = 'We’ll look at the math behind SVD in part 2!';
+        var e8 = document.createElement('div'); e8.className = 'cedit'; e8.textContent = 'In part 2, we’ll use SVD to predict movie taste. The math comes in part 3.';
         e8.style.cssText = 'font-weight:400;font-size:16px;line-height:1.4;text-align:center;color:var(--ink);align-self:center;max-width:300px;margin:20px 0 0'; mid.appendChild(e8);
-        var f8 = nextVis(); mid.appendChild(f8); var nb8 = mid.parentNode && mid.parentNode.querySelector('.next'); if (nb8) nb8.style.visibility = 'hidden';
+        var f8 = nextVis(); mid.appendChild(f8); var nb8 = mid.parentNode && mid.parentNode.querySelector('.next'); if (nb8) { nb8.textContent = 'Part 2'; nb8.addEventListener('click', function (e) { e.stopImmediatePropagation(); e.preventDefault(); location.href = '/svd-2'; }, true); }
         mid.__anim = function () { var its = [[t, 0, .45], [e8, .55, .6], [f8, .55, .6]]; its.forEach(function (it) { it[0].style.transition = 'none'; it[0].style.opacity = 0; }); void mid.offsetWidth; its.forEach(function (it) { it[0].style.transition = 'opacity ' + it[2] + 's ease ' + it[1] + 's'; it[0].style.opacity = 1; }); };
       }
 
