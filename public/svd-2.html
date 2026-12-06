@@ -550,8 +550,6 @@ body.ed.m-edit .phone{cursor:default}
       var tabs = K(el('div', '', st), 'tabs'); tabs.style.cssText = 'display:grid;grid-template-columns:1fr 1fr 1fr;width:100%;max-width:300px;border-bottom:1.5px solid var(--line);position:relative';
       var ind = el('div', '', tabs); ind.style.cssText = 'position:absolute;bottom:-1.5px;height:3px;border-radius:2px;background:var(--ink);left:0;width:0;transition:left .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1)';
       var v = layerView(st, 0, GENRES); K(v.g, 'matrix');
-      var lg = K(el('div', '', st), 'legend'); lg.style.cssText = 'display:flex;gap:14px;justify-content:center;font-size:11px;color:var(--muted);min-height:14px;transition:opacity .3s';
-      lg.innerHTML = '<span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:' + div(2.2) + '"></i>rated higher than Layer 1</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:' + div(-2.2) + '"></i>rated lower</span>';
       var bs = [], cur = -1;
       function setMode(k) {
         if (k === cur) return; cur = k;
@@ -562,7 +560,6 @@ body.ed.m-edit .phone{cursor:default}
           d.textContent = k === 0 ? val : k === 2 ? sfmt(val) : fmt(val); paint(d, k === 2 ? div(val) : seq(val));
         });
         v.rowC.concat(v.colC).forEach(function (d) { d.style.transition = 'opacity .3s'; d.style.opacity = k === 1 ? 1 : 0; });
-        lg.style.opacity = k === 2 ? 1 : 0;
       }
       [['Original', 0], ['Layer 1', 1], ['Residual', 2]].forEach(function (md) {
         var b = TX(el('button', '', tabs), 'tab' + md[1], md[0]); b.type = 'button';
