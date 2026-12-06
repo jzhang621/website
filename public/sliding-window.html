@@ -560,6 +560,7 @@ button[aria-expanded=true]{border-color:var(--mut)}
 </div>
 <div class="foot" id="foot"><button class="rp" id="rp" aria-label="Replay" hidden><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5"/></svg></button><button class="sk" id="sk" hidden>Skip</button><button id="fb" disabled>Next</button></div>
 
+<script src="/lesson-track.js"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},app=$('app');
@@ -664,6 +665,11 @@ function tgo(k,btn){if(tbusy||tdone)return;var sm=curSum(),t;
 $('gr').onclick=function(){tgo('ext',this)};$('sl').onclick=function(){tgo('shr',this)};
 /* ---- Algorithm view: the flowchart drives. One press = one node. ---- */
 var Q=[],qi=0,qt=[];
+/* anonymous learner tracking (see /lesson-track.js) */
+var TRK=window.LessonTrack?LessonTrack('sliding-window'):null,QTRY={},SNAMES={0:'The problem',1:'Why sliding window',7:'Why sliding window (cont.)',2:'Walkthrough, part 1',3:'Walkthrough, part 2',5:'Try it yourself',8:'Try it yourself: no match',6:'Code'};
+function trkView(){if(!TRK)return;var i=ORDER.indexOf(sid);if(i>=0)TRK.view(i,'v'+sid,SNAMES[sid]||('Step '+(i+1)),ORDER.length)}
+function trkAns(ok,b){if(!TRK)return;var bs=Array.prototype.filter.call($('achs').children,function(x){return !x.classList.contains('lpb')}),o=Math.max(0,bs.indexOf(b)),id='q'+(qi+1)+(exNo?'n':''),i=ORDER.indexOf(sid);
+  QTRY[id]=(QTRY[id]||0)+1;TRK.answer(i<0?5:i,id,(sid===8?'No-match exercise':'Exercise')+', question '+(qi+1),o,b.textContent.trim()||b.dataset.k,ok,QTRY[id],bs.map(function(x){return x.textContent.trim()||x.dataset.k}));if(ok)delete QTRY[id]}
 var view=0,H=[],F={node:0,done:false,empty:true,S:0,pend:null,cap:'',capV:'',hl:{m:[],c:[]}};
 function at(k){for(var i=1;i<=6;i++)$('f'+i).classList.toggle('on',i===k);$('flow').classList.toggle('lp7',k===7)}
 function sumTxt(){return A.slice(l,r+1).join(' + ')+(r>l?' = '+curSum():'')}
@@ -738,7 +744,7 @@ function decide(k){
   F.cap='';var cb=document.querySelector('#achs button[data-k="'+k+'"]');if(cb)cb.classList.add('ok');
   l=nx.w[0];r=nx.w[1];render();tick(small?r:ol);showF()}
 (function(){var byK={};chs.forEach(function(g){byK[g.dataset.k]=g});
-  Array.prototype.forEach.call($('achs').children,function(b){if(b.classList.contains('lpb'))return;b.onclick=function(){var ok=asking()&&want()===b.dataset.k;choose(b.dataset.k,byK[b.dataset.k]);if(!ok&&b.animate)b.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(-3px)'},{transform:'none'}],{duration:320})}});
+  Array.prototype.forEach.call($('achs').children,function(b){if(b.classList.contains('lpb'))return;b.onclick=function(){var ok=asking()&&want()===b.dataset.k;if(asking())trkAns(ok,b);choose(b.dataset.k,byK[b.dataset.k]);if(!ok&&b.animate)b.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(-3px)'},{transform:'none'}],{duration:320})}});
   })();
 $('achs').querySelector('[data-k=nomore]').onclick=function(){if(asking()&&F.node===7)decide('none')};
 $('achs').querySelector('[data-k=more]').onclick=function(){if(!(asking()&&F.node===7))return;$('cap').innerHTML='The right edge is already at the end.';var b=this;if(b.animate)b.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(-3px)'},{transform:'none'}],{duration:320})};
@@ -848,7 +854,7 @@ function setView(v){var part=v===7,no8=v===8;exClear();sid=v;if(part)v=1;if(no8)
   if(v===2)tstart();if(v===3)tstartB();
   if(v===6)$('fslot').appendChild(flowEl);else if(flowEl.parentNode!==fcardEl)fcardEl.insertBefore(flowEl,fcardEl.firstChild);
   cEnter(v);
-  car.scrollLeft=0;fitCar()}
+  car.scrollLeft=0;fitCar();trkView()}
 window.addEventListener('resize',function(){fitCar()});
 $('rs2').onclick=function(){$('rs').click()};
 $('ftog').onclick=function(){var o=app.hasAttribute('data-fopen');if(o)app.removeAttribute('data-fopen');else app.setAttribute('data-fopen','1');this.setAttribute('aria-expanded',!o);fitCar()};

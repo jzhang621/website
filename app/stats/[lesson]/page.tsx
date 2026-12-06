@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { K, statsRedis, type LogEntry } from "../../lib/svd2Stats";
+import { notFound } from "next/navigation";
+import { LESSONS, keysFor, statsRedis, type LessonInfo, type LogEntry } from "../../lib/lessonStats";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "SVD part 2 · learner stats", robots: { index: false, follow: false } };
+type K = ReturnType<typeof keysFor>;
+export async function generateMetadata({ params }: { params: Promise<{ lesson: string }> }): Promise<Metadata> {
+  const { lesson } = await params;
+  return { title: `${LESSONS[lesson]?.title ?? "Lesson"} · learner stats`, robots: { index: false, follow: false } };
+}
 
 type Quiz = { id: string; name: string; order: number; options: { o: number; label: string; picks: number; correct: boolean }[]; firstOk: number; firstWrong: number; solvers: number; firstBy: Record<string, number> };
 type Learner = { v: string; furthest: number; last: number };
 type Stats = { total: number; visitors: number; slides: { i: number; name: string; count: number }[]; quizzes: Quiz[]; log: LogEntry[]; learners: Learner[] };
 
-async function load(): Promise<Stats | null> {
+async function load(K: K): Promise<Stats | null> {
   const r = statsRedis();
   if (!r) return null;
   const [total, visitors, slideNames, quizIds, quizNames, quizOrder, rawLog, furthest, lastSeen] = await Promise.all([
@@ -68,20 +73,23 @@ function ago(ts: number) {
   return `${Math.round(s / 86400)} d ago`;
 }
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ key?: string }> }) {
+export default async function Page({ params, searchParams }: { params: Promise<{ lesson: string }>; searchParams: Promise<{ key?: string }> }) {
+  const { lesson } = await params;
+  const info = LESSONS[lesson];
+  if (!info) notFound();
   const { key } = await searchParams;
   const lock = process.env.STATS_KEY;
-  if (lock && key !== lock) return <Shell><p className="text-[var(--muted)]">Add <code>?key=</code> with your stats key to the address to see this page.</p></Shell>;
+  if (lock && key !== lock) return <Shell info={info}><p className="text-[var(--muted)]">Add <code>?key=</code> with your stats key to the address to see this page.</p></Shell>;
 
   let stats: Stats | null = null;
   let failed = false;
   try {
-    stats = await load();
+    stats = await load(keysFor(info.prefix));
   } catch {
     failed = true;
   }
-  if (failed) return <Shell><p className="text-[var(--muted)]">Couldn&rsquo;t reach the stats database. Refresh in a moment.</p></Shell>;
-  if (!stats) return <Shell><Setup /></Shell>;
+  if (failed) return <Shell info={info}><p className="text-[var(--muted)]">Couldn&rsquo;t reach the stats database. Refresh in a moment.</p></Shell>;
+  if (!stats) return <Shell info={info}><Setup /></Shell>;
 
   const { total, visitors, slides, quizzes, learners } = stats;
   const lastIdx = total > 0 ? total - 1 : -1;
@@ -91,7 +99,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
   const answered = quizzes.reduce((m, q) => Math.max(m, q.firstOk + q.firstWrong), 0);
 
   return (
-    <Shell>
+    <Shell info={info}>
       <div className="grid grid-cols-3 gap-3">
         <Metric label="Learners" value={String(visitors)} />
         <Metric label="Reached the end" value={last ? `${last.count}` : "0"} sub={last ? `${pct(last.count, visitors)}%` : undefined} />
@@ -230,13 +238,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
   );
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+function Shell({ info, children }: { info: LessonInfo; children: React.ReactNode }) {
   return (
     <main className="mx-auto max-w-3xl px-5 pb-24 pt-8 sm:px-8">
-      <Link href="/" className="text-sm font-semibold text-[var(--muted)] hover:text-[var(--ink)]">
-        &larr; Home
+      <Link href="/stats" className="text-sm font-semibold text-[var(--muted)] hover:text-[var(--ink)]">
+        &larr; All lessons
       </Link>
-      <h1 className="mt-6 text-3xl font-extrabold tracking-tight">SVD part 2 · learners</h1>
+      <h1 className="mt-6 text-3xl font-extrabold tracking-tight">{info.title}</h1>
       <p className="mt-2 text-sm text-[var(--muted)]">
         Anonymous: each learner is a random id kept in their browser. Devices you&rsquo;ve opened the editor on aren&rsquo;t counted. Refresh for the latest.
       </p>
