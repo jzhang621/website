@@ -572,6 +572,24 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
+    id: 'layer1-product', name: 'Layer 1’s matrix', sec: 2, badge: 1, lead: 'Recall that we multiply the <span class="ct">row</span> and <span class="cp">column</span> together to get our full Layer 1 matrix values.',
+    build: function (st) {
+      // after the check: Layer 1's column glides back into the matrix (Carol and Dave rejoin),
+      // then the row comes back in, then the products fill in
+      var v = layerView(st, 0, GENRES); K(v.g, 'matrix');
+      if (!INSTANT) {
+        // coming from the slide that already shows the row (Layer 1's column and row), the row just stays put
+        var rowShown = fromSid === 'layer1';
+        (rowShown ? v.cells : v.rowC.concat(v.cells)).forEach(function (d) { d.style.opacity = 0; });
+        setTimeout(function () {
+          if (!v.g.isConnected) return; if (!rowShown) stagger(v.rowC, 50, 0);
+          setTimeout(function () { if (v.g.isConnected) stagger(v.cells, 18, 0); }, rowShown ? 0 : 700);
+        }, MORPH ? DUR + 60 : 300);
+      }
+    }
+  });
+
+  S.push({
     id: 'check-l1col', name: 'Check: layer 1 column', quiz: true, title: 'Check your understanding', lead: 'Let’s focus on the values in Layer 1’s <span class="cp">column</span>. What do they most closely represent?',
     build: function (st) {
       // layer 1's column (glides in from the left of the matrix) beside each person's raw ratings, no movie headers
@@ -590,22 +608,6 @@ body.ed.m-edit .phone{cursor:default}
       });
       // no success text, just the check mark
       quiz(st, [{ t: 'How much they prefer action over romance' }, { t: 'How high they typically rate movies', ok: true }, { t: 'How many movies they gave a 5' }], '');
-    }
-  });
-
-  S.push({
-    id: 'layer1-product', name: 'Layer 1’s matrix', sec: 2, badge: 1, lead: 'Recall that we multiply the <span class="ct">row</span> and <span class="cp">column</span> together to get our full Layer 1 matrix values.',
-    build: function (st) {
-      // after the check: Layer 1's column glides back into the matrix (Carol and Dave rejoin),
-      // then the row comes back in, then the products fill in
-      var v = layerView(st, 0, GENRES); K(v.g, 'matrix');
-      if (!INSTANT) {
-        v.rowC.concat(v.cells).forEach(function (d) { d.style.opacity = 0; });
-        setTimeout(function () {
-          if (!v.g.isConnected) return; stagger(v.rowC, 50, 0);
-          setTimeout(function () { if (v.g.isConnected) stagger(v.cells, 18, 0); }, 700);
-        }, MORPH ? DUR + 60 : 300);
-      }
     }
   });
 
@@ -754,11 +756,11 @@ body.ed.m-edit .phone{cursor:default}
 
   // ---------- navigation ----------
   var head = document.getElementById('head'), stage = document.getElementById('stage'), nextB = document.getElementById('next'), backB = document.getElementById('back'), bar = document.getElementById('bar');
-  var cur = 0, beat = 0, api = {}, leadEl = null;
+  var cur = 0, beat = 0, api = {}, leadEl = null, fromSid = '';
   S.forEach(function (s, i) { var d = el('div', 'sl', bar); el('div', 'sq', d, s.quiz ? '?' : ''); el('div', 'sg', d); d.addEventListener('click', function () { go(i); }); });
   function setBar() { Array.prototype.forEach.call(bar.children, function (d, k) { d.className = 'sl' + (k < cur ? ' done' : '') + (k === cur ? ' cur' : ''); }); }
   function render(quiet) {
-    var s = S[cur]; SID = s.id; head.innerHTML = ''; stage.innerHTML = ''; stage.style.gap = ''; stage.style.justifyContent = ''; stage.style.paddingTop = ''; beat = 0; api = {};
+    var s = S[cur]; fromSid = SID; SID = s.id; head.innerHTML = ''; stage.innerHTML = ''; stage.style.gap = ''; stage.style.justifyContent = ''; stage.style.paddingTop = ''; beat = 0; api = {};
     if (s.big) { var b = O(TX(el('div', 'ttl big', head), 'title', s.big), 'title'); }
     else { var t = O(K(el('div', 'ttl', head), 'title'), 'title'); if (s.sec) { el('div', 'badge', t, s.badge || s.sec); TX(el('div', '', t), 'sec' + s.sec, HEAD[s.sec], '_sections'); } else TX(el('div', '', t), 'title.text', s.title); }
     leadEl = K(el('div', 'lead', head), 'lead'); TX(leadEl, 'lead', s.lead || '');
