@@ -245,9 +245,6 @@ function Shell({ info, children }: { info: LessonInfo; children: React.ReactNode
         &larr; All lessons
       </Link>
       <h1 className="mt-6 text-3xl font-extrabold tracking-tight">{info.title}</h1>
-      <p className="mt-2 text-sm text-[var(--muted)]">
-        Anonymous: each learner is a random id kept in their browser. Devices you&rsquo;ve opened the editor on aren&rsquo;t counted. Refresh for the latest.
-      </p>
       <div className="mt-8 space-y-10">{children}</div>
     </main>
   );

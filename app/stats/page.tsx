@@ -34,9 +34,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
         &larr; Home
       </Link>
       <h1 className="mt-6 text-3xl font-extrabold tracking-tight">Lesson stats</h1>
-      <p className="mt-2 text-sm text-[var(--muted)]">
-        Anonymous: each learner is a random id kept in their browser. Devices you&rsquo;ve opened an editor on aren&rsquo;t counted.
-      </p>
       {locked ? (
         <p className="mt-8 text-[var(--muted)]">Add <code>?key=</code> with your stats key to the address to see this page.</p>
       ) : !r ? (
