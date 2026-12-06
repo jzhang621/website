@@ -499,44 +499,26 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'layer1-col', name: 'Layer 1’s column and row', sec: 2, badge: 1, lead: 'Let’s look at Layer 1’s <span class="cp">column</span>. Each number is very close to that person’s average rating.',
-    beats: ['Its <span class="ct">row</span> gives every movie about the same weight, close to 1.'],
-    build: function (st, api) {
-      // the purple column glides here from the layer 1 slide, next to each person's average rating
-      var g = K(el('div', 'g', st), 'column'); g.style.cssText = 'grid-template-columns:44px 46px 46px;column-gap:10px;row-gap:4px;justify-items:center';
-      el('div', '', g); TX(el('div', 'hd cp', g), 'col.label', 'Layer 1'); TX(el('div', 'hd', g), 'avg.label', 'Average');
-      var avgs = [];
-      for (var i = 0; i < M; i++) {
-        var nm = O(el('div', 'nm', g, PEOPLE[i]), 'n' + i); nm.style.justifySelf = 'start';
-        O(cell(g, 34, 26, 'pc', fmt(COL[0][i])), 'p0.' + i);
-        var a = R[i].reduce(function (x, y) { return x + y; }, 0) / N, d = cell(g, 40, 26, 'plain', fmt(a)); paint(d, seq(a)); avgs.push(d);
-      }
-      stagger(avgs, 70, 700);
-      // the teal row comes back on the next tap
-      var rw = K(el('div', 'g', st), 'row'); rw.style.gridTemplateColumns = 'repeat(6,38px)';
-      MOVIES.forEach(function (m, j) { O(el('div', 'hd mv', rw, m), 'h' + j); });
-      ROW[0].forEach(function (x, j) { O(cell(rw, 38, 26, 'tc', rfmt(x)), 't0.' + j); });
-      rw.style.opacity = 0;
-      api.beat = function (b) { if (b === 1) { rw.style.transition = INSTANT ? 'none' : 'opacity .5s'; rw.style.opacity = 1; } };
+    id: 'layer1-product', name: 'Layer 1’s matrix', sec: 2, badge: 1, lead: 'Recall that we multiply the <span class="ct">row</span> and <span class="cp">column</span> together to get our rank-one matrix.',
+    build: function (st) {
+      // same row and column as the slide before; the products fill in once the glide has settled
+      var v = layerView(st, 0, GENRES); K(v.g, 'matrix');
+      if (!INSTANT) { v.cells.forEach(function (d) { d.style.opacity = 0; }); setTimeout(function () { if (v.g.isConnected) stagger(v.cells, 18, 0); }, MORPH ? DUR + 60 : 400); }
     }
   });
 
   S.push({
-    id: 'check1', name: 'Check: layer 1', quiz: true, title: 'Check your understanding', lead: 'What is layer 1\u2019s column closest to?',
+    id: 'check-l1col', name: 'Check: layer 1 column', quiz: true, title: 'Check your understanding', lead: 'Let’s focus on the values in Layer 1’s <span class="cp">column</span>. What do they most closely represent?',
     build: function (st) {
-      // exact values to two decimals: close to each average, but not the same thing
-      var g = K(el('div', 'g', st), 'rows'); g.style.gridTemplateColumns = '34px repeat(6,29px) 4px 42px 42px';
-      genreRow(g, 1);
-      el('div', '', g); TX(el('div', 'hd', g), 'avg.label', 'Average'); TX(el('div', 'hd', g), 'col.label', 'Layer 1');
+      // layer 1's column (glides in from the left of the matrix) beside each person's raw ratings, no movie headers
+      var g = K(el('div', 'g', st), 'rows'); g.style.cssText = 'grid-template-columns:40px 34px 6px repeat(6,32px);row-gap:3px;column-gap:2px';
       for (var i = 0; i < M; i++) {
         O(el('div', 'nm', g, PEOPLE[i]), 'n' + i);
-        for (var j = 0; j < N; j++) paint(O(cell(g, 29, 22, 'plain', R[i][j]), 'r' + i + '.' + j), seq(R[i][j]));
+        O(cell(g, 34, 24, 'pc', fmt(COL[0][i])), 'p0.' + i);
         el('div', '', g);
-        var avg = R[i].reduce(function (a, b) { return a + b; }, 0) / N;
-        cell(g, 42, 22, 'plain', avg.toFixed(2));
-        O(cell(g, 42, 22, 'pc', (F[0].u[i] * F[0].s * m1).toFixed(2)), 'p0.' + i);
+        for (var j = 0; j < N; j++) paint(O(cell(g, 32, 24, 'plain', R[i][j]), 'r' + i + '.' + j), seq(R[i][j]));
       }
-      quiz(st, [{ t: 'Each person\u2019s average rating', ok: true }, { t: 'How many action movies they gave a 5' }, { t: 'Their rating for Titanic' }], 'Layer 1 captures each person\u2019s typical rating: how generous or harsh they are.');
+      quiz(st, [{ t: 'How much they prefer action over romance' }, { t: 'How high they typically rate movies', ok: true }, { t: 'How many movies they gave a 5' }], 'Layer 1’s column is each person’s typical rating: very close to their average.');
       st.style.gap = '12px'; Array.prototype.forEach.call(st.querySelectorAll('.opt'), function (b) { b.style.padding = '9px 14px'; }); st.querySelector('.opts').style.gap = '6px';
     }
   });
