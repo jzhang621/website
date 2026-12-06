@@ -20,7 +20,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
 .foot{flex:none;border-top:1px solid var(--line);padding:12px 14px 18px;display:flex;justify-content:center;position:relative;min-height:76px}
 .next{all:unset;cursor:pointer;background:var(--ink);color:var(--bg);font:700 16px Figtree,system-ui,sans-serif;padding:13px 40px;border-radius:14px}
 .back{position:absolute;left:14px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);font:400 13px Inter,system-ui,sans-serif;cursor:pointer;padding:8px 6px}
-.cp{color:var(--purple)}.ct{color:var(--teal)}
+.cp,.ct{color:inherit}
 .g{display:grid;gap:2px;align-items:center}
 .cl{display:flex;align-items:center;justify-content:center;border-radius:4px;font:600 10px "IBM Plex Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;transition:background .5s,color .5s,opacity .5s,border-color .5s}
 .plain{background:var(--card);border:1px solid var(--line);color:var(--ink)}
@@ -29,8 +29,8 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
 .hd{font-size:10.5px;letter-spacing:-.1px;color:var(--muted);text-align:center;line-height:1.1;white-space:nowrap}
 .nm{font-size:12px;color:var(--muted);white-space:nowrap}
 .nm.you{color:var(--ink);font-weight:700}
-.pc{border:1.5px solid var(--purple);background:var(--pbg);color:var(--ink)}
-.tc{border:1.5px solid var(--teal);background:var(--tbg);color:var(--ink)}
+.pc{border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.tc{border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .q{border:1.5px dashed var(--dash);color:var(--muted);background:transparent}
 .ask{border:1.5px solid var(--ink);color:var(--ink);background:transparent}
 .cl.pr{border:1.5px dashed var(--ink);font-style:italic}
@@ -463,6 +463,21 @@ body.ed.m-edit .phone{cursor:default}
   }
   function chip(parent, k) { var c = el('div', 'chip', parent); TX(el('span', '', c), 'chip' + (k + 1), 'Layer ' + (k + 1)); return c; }
 
+  // ---------- column and row values are colored by value, on the same scale as their layer's matrix ----------
+  // Layer 1 numbers use the ratings scale; Layer 2 numbers use the blue/red plus-or-minus scale.
+  // The layer comes from data-layer, or from the object id (p0./t0. = layer 1, p1./t1. = layer 2).
+  function tintFactors(root) {
+    Array.prototype.forEach.call(root.querySelectorAll('.pc,.tc'), function (d) {
+      var v = parseFloat(d.textContent.trim().replace('−', '-'));
+      if (!isFinite(v)) { d.style.background = ''; return; }
+      var L = d.getAttribute('data-layer');
+      if (L == null) { var m = /^[pt](\d)\./.exec(d.getAttribute('data-o') || ''); L = m ? m[1] : (v < 0 ? '1' : '0'); }
+      paint(d, L === '0' ? seq(v) : div(v));
+    });
+  }
+  var tintQueued = false;
+  try { new MutationObserver(function () { if (tintQueued) return; tintQueued = true; requestAnimationFrame(function () { tintQueued = false; tintFactors(phone); }); }).observe(phone, { childList: true, characterData: true, subtree: true }); } catch (e) {}
+
   // ---------- shared state ----------
   var you = {}; you[HERO[0]] = null; you[HERO[1]] = null;
   function rated(o) { var r = {}; Object.keys(o).forEach(function (k) { if (o[k] != null) r[k] = o[k]; }); return r; }
@@ -526,7 +541,7 @@ body.ed.m-edit .phone{cursor:default}
       i1.appendChild(back); i1.appendChild(top);
       // 2. a person beside their two numbers, one per layer
       var i2 = box(); i2.innerHTML = '<svg width="18" height="26" viewBox="0 0 18 26" aria-hidden="true"><circle cx="9" cy="6" r="5" fill="var(--muted)"/><path d="M1 25c0-6 3.6-10 8-10s8 4 8 10z" fill="var(--muted)"/></svg>';
-      var st2 = document.createElement('span'); st2.style.cssText = 'display:flex;flex-direction:column;gap:2px'; st2.appendChild(cellS('2.9', 'pc', 26)); st2.appendChild(cellS('−2.1', 'pc', 26)); i2.appendChild(st2);
+      var st2 = document.createElement('span'); st2.style.cssText = 'display:flex;flex-direction:column;gap:2px'; st2.appendChild(cellS('2.9', 'pc', 26)); st2.lastChild.setAttribute('data-layer', 0); st2.appendChild(cellS('−2.1', 'pc', 26)); st2.lastChild.setAttribute('data-layer', 1); i2.appendChild(st2);
       // 3. a missing rating becomes a prediction
       var i3 = box(); i3.style.flexDirection = 'column'; i3.style.gap = '3px';
       var mt = document.createElement('span'); mt.textContent = 'La La Land'; mt.style.cssText = 'font-size:9px;font-weight:600;color:var(--muted);white-space:nowrap;line-height:1'; i3.appendChild(mt);
@@ -651,7 +666,7 @@ body.ed.m-edit .phone{cursor:default}
       function gap() { var d = el('div', '', g); d.style.cssText = 'grid-column:1/-1;height:8px'; return d; }
       gap();
       var chipRow = el('div', '', g); chipRow.style.cssText = 'grid-column:1/-1;display:flex;gap:18px;justify-content:center;opacity:0';
-      [0, 1].forEach(function (k) { cell(chip(chipRow, k), 44, ch, 'pc', k ? sfmt(c[1]) : fmt(c[0])); });
+      [0, 1].forEach(function (k) { cell(chip(chipRow, k), 44, ch, 'pc', k ? sfmt(c[1]) : fmt(c[0])).setAttribute('data-layer', k); });
       gap();
       function block(k) {
         var nodes = [el('div', '', g)]; ROW[k].forEach(function (v, j) { nodes.push(O(cell(g, cw, ch - 2, 'tc', rfmt(v)), 't' + k + '.' + j)); });
@@ -685,7 +700,7 @@ body.ed.m-edit .phone{cursor:default}
       var pre = K(el('div', 'pre', st), 'presets'), obs = {}, bs = [];
       var t = table(st, { you: true, ch: 24, cw: 40 }); K(t.g, 'table');
       var chips = K(el('div', '', st), 'chips'); chips.style.cssText = 'display:flex;gap:18px;justify-content:center;min-height:28px';
-      var cc = [0, 1].map(function (k) { return cell(chip(chips, k), 44, 26, 'pc', ''); });
+      var cc = [0, 1].map(function (k) { var d = cell(chip(chips, k), 44, 26, 'pc', ''); d.setAttribute('data-layer', k); return d; });
       function upd() { var c = fit(obs); setYou(t.you, obs, c); t.you.forEach(function (d) { d.style.cursor = 'pointer'; }); cc[0].textContent = c ? fmt(c[0]) : '?'; cc[1].textContent = c ? sfmt(c[1]) : '?'; }
       PRE.forEach(function (p, q) { var b = el('button', q ? '' : 'on', pre); b.type = 'button'; TX(b, 'preset' + q, p[0]); bs.push(b); b.addEventListener('click', function () { obs = JSON.parse(JSON.stringify(p[1])); bs.forEach(function (x) { x.className = x === b ? 'on' : ''; }); upd(); }); });
       t.you.forEach(function (d, j) { d.addEventListener('click', function () { var v = obs[j] == null ? 1 : obs[j] + 1; if (v > 5) delete obs[j]; else obs[j] = v; bs.forEach(function (x) { x.className = ''; }); upd(); }); });
@@ -718,6 +733,7 @@ body.ed.m-edit .phone{cursor:default}
     else { var t = O(K(el('div', 'ttl', head), 'title'), 'title'); if (s.sec) { el('div', 'badge', t, s.badge || s.sec); TX(el('div', '', t), 'sec' + s.sec, HEAD[s.sec], '_sections'); } else TX(el('div', '', t), 'title.text', s.title); }
     leadEl = K(el('div', 'lead', head), 'lead'); TX(leadEl, 'lead', s.lead || '');
     s.build(stage, api);
+    tintFactors(phone); // right away too, so glide copies made from the new slide already have their colors
     applyAll();
     backB.style.display = cur ? '' : 'none'; nextB.style.display = cur === S.length - 1 ? 'none' : ''; nextB.textContent = cur === 0 ? 'Start learning' : 'Next';
     setBar(); try { history.replaceState(null, '', location.pathname + location.search + '#' + (cur + 1)); } catch (e) {}
