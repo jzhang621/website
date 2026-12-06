@@ -163,19 +163,6 @@ body.ed.m-edit .phone{cursor:default}
    "html": "SVD works with data. Here we have\u003cbr>a matrix of user ratings for movies\u003cbr>in two genres."
   }
  },
- "layers": {
-  "title": {
-   "hidden": true
-  },
-  "lead": {
-   "html": "Quick recap: SVD decomposes the ratings into a sequence of layers."
-  }
- },
- "adding": {
-  "title": {
-   "hidden": true
-  }
- },
  "layer1": {
   "lead": {
    "html": ""
@@ -183,7 +170,7 @@ body.ed.m-edit .phone{cursor:default}
  },
  "layer2": {
   "lead": {
-   "html": "Layer 2 corrects for layer 1 by taking an individual’s preferences for genre into account.",
+   "html": "Layer 2 corrects for layer 1 by taking an individual\u2019s preferences for genre into account.",
    "dy": 10
   }
  },
@@ -233,12 +220,12 @@ body.ed.m-edit .phone{cursor:default}
  },
  "layer1-residual": {
   "lead": {
-   "html": "Here’s the residual, which shows how much Layer 1 differs from the original. What do you notice?"
+   "html": "Here\u2019s the residual, which shows how much Layer 1 differs from the original. What do you notice?"
   }
  },
  "layer2-factors": {
   "middle": {
-   "html": "Here’s Layer 2."
+   "html": "Here\u2019s Layer 2."
   }
  },
  "check2-col": {
@@ -254,7 +241,7 @@ body.ed.m-edit .phone{cursor:default}
  },
  "check-l2one": {
   "lead": {
-   "html": "Dave’s Layer 2 value is −2.1. What does it imply about his taste?"
+   "html": "Dave\u2019s Layer 2 value is \u22122.1. What does it imply about his taste?"
   }
  }
 }</script>
@@ -504,33 +491,6 @@ body.ed.m-edit .phone{cursor:default}
   S.push({
     id: 'matrix', name: 'Ratings are a matrix', sec: 1, lead: 'Each person is a row and each movie is a column, so the ratings are a matrix.',
     build: function (st) { K(table(st, { cw: 42, ch: 32 }).g, 'table'); }
-  });
-
-  S.push({
-    id: 'layers', name: 'SVD makes layers', sec: 1, lead: 'Just like the image, SVD decomposes the ratings into a sequence of layers.',
-    build: function (st) {
-      st.style.gap = '10px';
-      numGrid(st, 'ratings', 'Ratings', function (i, j) { return R[i][j]; }, 24, false, true, 20);
-      var ar = TX(el('div', 'hd', st), 'arrow', '↓  SVD'); ar.style.fontSize = '13px';
-      var duo = K(el('div', '', st), 'layers'); duo.style.cssText = 'display:flex;gap:8px';
-      var a = numGrid(duo, 'layer1', 'Layer 1', function (i, j) { return lay(0, i, j); }, 25, false, false, 20), b = numGrid(duo, 'layer2', 'Layer 2', function (i, j) { return lay(1, i, j); }, 25, true, false, 20);
-      var more = TX(el('div', 'cap', st), 'more', '+ 4 more layers');
-      stagger([a.w, b.w, more], 350, 300);
-    }
-  });
-
-  S.push({
-    id: 'adding', name: 'Adding layers', sec: 1, lead: 'Adding the layers together gets closer to the original.',
-    build: function (st) {
-      var duo = K(el('div', '', st), 'grids'); duo.style.cssText = 'display:flex;gap:8px';
-      numGrid(duo, 'original', 'Original', function (i, j) { return R[i][j]; }, 25, false, true);
-      var rb = numGrid(duo, 'rebuilt', null, function (i, j) { return rebuilt(1, i, j); }, 25); rb.lb.textContent = '1 layer';
-      var stops = K(el('div', 'pre', st), 'stops'), tiles = [];
-      [1, 2, 3, 6].forEach(function (k) {
-        var nm = k === 6 ? 'All 6 layers' : k + (k === 1 ? ' layer' : ' layers'), tl = el('button', k === 1 ? 'on' : '', stops, nm); tl.type = 'button'; tiles.push(tl);
-        tl.addEventListener('click', function () { tiles.forEach(function (x) { x.className = x === tl ? 'on' : ''; }); rb.lb.textContent = nm; rb.set(function (i, j) { return rebuilt(k, i, j); }, k === 6); });
-      });
-    }
   });
 
   S.push({
