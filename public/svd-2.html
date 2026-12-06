@@ -656,6 +656,18 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
+    id: 'check2-col', name: 'Check: layer 2 column', quiz: true, title: 'Check your understanding', lead: 'What best describes what the layer 2 column captures about each person?',
+    build: function (st) {
+      // the twin of the row check before it: Layer 2's column, one value per person
+      var g = K(el('div', 'g', st), 'column'); g.style.cssText = 'grid-template-columns:44px 42px;row-gap:3px;column-gap:6px';
+      PEOPLE.forEach(function (p, i) { O(el('div', 'nm', g, p), 'n' + i); O(cell(g, 42, 24, 'pc', sfmt(COL[1][i])), 'p1.' + i); });
+      quiz(st, [{ t: 'How high they rate movies overall' }, { t: 'How many movies they rated' }, { t: 'Whether they prefer action or romance', ok: true }], 'Positive leans action, negative leans romance. Near 0 means no preference.');
+      st.style.gap = '12px'; Array.prototype.forEach.call(st.querySelectorAll('.opt'), function (b) { b.style.padding = '8px 13px'; b.style.fontSize = '14px'; }); st.querySelector('.opts').style.gap = '6px';
+      var fb = st.querySelector('.fb'); fb.style.fontSize = '13px'; fb.style.minHeight = '34px';
+    }
+  });
+
+  S.push({
     id: 'predict', name: 'Predicting', sec: 3, badge: 2, lead: 'Here are your two ratings from the start.',
     beats: ['They set <span class="cp">your number</span> in each layer’s column.', 'Multiply your layer 1 number by layer 1’s <span class="ct">row</span>.', 'Do the same for layer 2.', 'Add the two layers: these are SVD’s predictions.'],
     build: function (st, api) {
