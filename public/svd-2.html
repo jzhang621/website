@@ -149,7 +149,7 @@ body.ed.m-edit .phone{cursor:default}
    "dy": -9
   },
   "lead": {
-   "html": "Erin has the biggest value in layer 1’s \u003cspan class=\"cp\">column, while\u003c/span> Frank has the smallest. What does layer 1 measure?"
+   "html": "Erin has the biggest value in layer 1\u2019s column, while Frank has the smallest. What does layer 1 measure?"
   }
  },
  "hero": {
@@ -190,7 +190,7 @@ body.ed.m-edit .phone{cursor:default}
  },
  "layer2": {
   "lead": {
-   "html": "Values in layer 2’s \u003cspan class=\"cp\">column\u003c/span> are positive for some people (Alice, Bob) and negative for others. Values in its \u003cspan class=\"ct\">row\u003c/span> are also split between positive and negatives.",
+   "html": "Values in layer 2\u2019s \u003cspan class=\"cp\">column\u003c/span> are positive for some people (Alice, Bob) and negative for others. Values in its \u003cspan class=\"ct\">row\u003c/span> are also split between positive and negatives.",
    "dy": 12
   }
  }
@@ -351,6 +351,8 @@ body.ed.m-edit .phone{cursor:default}
     function set(fn2, raw2) { cs.forEach(function (d, q) { var v = fn2((q / N) | 0, q % N); paint(d, signed ? div(v) : seq(v)); d.textContent = raw2 ? v : signed ? sfmt(v) : fmt(v); }); }
     set(fn, raw); return { set: set, lb: lb, w: w };
   }
+  // merged genre labels spanning the movie columns; lead = number of columns before the movies
+  function genreRow(g, lead) { for (var q = 0; q < lead; q++) el('div', '', g); GENRES.forEach(function (gr, q) { var d = TX(el('div', 'gh', g), 'genre' + q, gr[0]); d.style.gridColumn = 'span ' + gr[1]; }); }
   function check(parent) { var b = el('div', 'ok', parent); b.innerHTML = '<svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5l3.2 3.2L14 5.5"/></svg>'; if (INSTANT) return; try { b.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.25)', offset: .6 }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' }); } catch (e) {} }
   function quiz(parent, options, success) {
     var box = K(el('div', 'opts', parent), 'opts'), fb = K(el('div', 'fb', parent), 'fb'), done = false, bs = [];
@@ -439,14 +441,14 @@ body.ed.m-edit .phone{cursor:default}
 
   S.push({
     id: 'layer2', name: 'Layer 2', sec: 2, badge: 1, lead: 'Layer 2’s <span class="cp">column</span> is positive for some people and negative for others. Its <span class="ct">row</span> splits the movies the same way.',
-    build: function (st) { var v = layerView(st, 1); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200); stagger(v.cells, 18, 700); }
+    build: function (st) { var v = layerView(st, 1, GENRES); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200); stagger(v.cells, 18, 700); }
   });
 
   S.push({
     id: 'check2', name: 'Check: layer 2', quiz: true, title: 'Check your understanding', lead: 'Layer 2’s <span class="ct">row</span> gives these movies positive and negative numbers. What does layer 2 measure?',
     build: function (st) {
       var g = K(el('div', 'g', st), 'row'); g.style.gridTemplateColumns = 'repeat(6,42px)';
-      MOVIES.forEach(function (a) { el('div', 'hd mv', g, a); }); ROW[1].forEach(function (v) { cell(g, 42, 28, 'tc', rfmt(v)); });
+      genreRow(g, 0); MOVIES.forEach(function (a) { el('div', 'hd mv', g, a); }); ROW[1].forEach(function (v) { cell(g, 42, 28, 'tc', rfmt(v)); });
       quiz(st, [{ t: 'How long each movie is' }, { t: 'How famous each movie is' }, { t: 'Action vs romance', ok: true }], 'SVD found action vs romance on its own. Nobody told it the genres.');
     }
   });
@@ -457,7 +459,7 @@ body.ed.m-edit .phone{cursor:default}
     build: function (st, api) {
       var obs = heroObs(), c = fit(obs), cw = 38, ch = 26;
       var g = K(el('div', 'g', st), 'grid'); g.style.gridTemplateColumns = '58px repeat(6,' + cw + 'px)'; g.style.rowGap = '3px';
-      el('div', '', g); MOVIES.forEach(function (a) { el('div', 'hd mv', g, a); });
+      genreRow(g, 1); el('div', '', g); MOVIES.forEach(function (a) { el('div', 'hd mv', g, a); });
       el('div', 'nm you', g, 'You'); var yc = []; for (var j = 0; j < N; j++) yc.push(cell(g, cw, ch, 'q', '?')); setYou(yc, obs, null);
       function gap() { var d = el('div', '', g); d.style.cssText = 'grid-column:1/-1;height:8px'; return d; }
       gap();
@@ -620,7 +622,7 @@ body.ed.m-edit .phone{cursor:default}
   var side = mk('<div id="edside" class="edp"></div>');
   var insp = mk('<div id="edinsp" class="edp"></div>');
   var ov = mk('<div id="edov"></div>');
-  var tbar = mk('<div id="edtext" class="edp"><button class="edb" data-x="b" title="Bold (⌘B)"><b>B</b></button><button class="edb" data-x="cp" title="Column color"><span class="sw" style="background:#8B5CF6"></span></button><button class="edb" data-x="ct" title="Row color"><span class="sw" style="background:#0E9F8E"></span></button><button class="edb" data-x="clear" title="Remove bold and color from the selected words">Plain</button><button class="edb" data-x="all" title="Select all text">All</button><button class="edb pri" data-x="done">Done</button></div>');
+  var tbar = mk('<div id="edtext" class="edp"><button class="edb" data-x="b" title="Bold (⌘B)"><b>B</b></button><button class="edb" data-x="cp" title="Column color"><span class="sw" style="background:#8B5CF6"></span></button><button class="edb" data-x="ct" title="Row color"><span class="sw" style="background:#0E9F8E"></span></button><button class="edb" data-x="clear" title="Remove bold and color from the selected words, or from all of the text if nothing is selected">Plain</button><button class="edb" data-x="all" title="Select all text">All</button><button class="edb pri" data-x="done">Done</button></div>');
   var modal = mk('<div id="edmodal"><div class="box edp"></div></div>');
   var toastEl = mk('<div id="edtoast"></div>');
   [bar, side, insp, ov, tbar, modal, toastEl].forEach(function (n) { document.body.appendChild(n); });
@@ -829,10 +831,14 @@ body.ed.m-edit .phone{cursor:default}
     var sp = document.createElement('span'); sp.className = cls; sp.appendChild(r.extractContents()); r.insertNode(sp);
     s.removeAllRanges(); var r2 = document.createRange(); r2.selectNodeContents(sp); s.addRange(r2);
   }
+  // Plain: unwraps bold and colors touching the selection, or all of them when nothing is selected
   function clearSel() {
-    var s = getSelection(); if (!s.rangeCount || !editing) return; var r = s.getRangeAt(0); if (r.collapsed) return toast('Select some words first');
-    var tn = document.createTextNode(r.extractContents().textContent); r.insertNode(tn);
-    s.removeAllRanges(); var r2 = document.createRange(); r2.selectNodeContents(tn); s.addRange(r2);
+    if (!editing) return; var n = editing.n, s = getSelection(), r = s.rangeCount ? s.getRangeAt(0) : null;
+    var all = !r || r.collapsed || !n.contains(r.commonAncestorContainer);
+    var hit = Array.prototype.filter.call(n.querySelectorAll('span.cp,span.ct,b,strong'), function (x) { return all || r.intersectsNode(x); });
+    if (!hit.length) return toast('No bold or color to remove here');
+    hit.forEach(function (x) { while (x.firstChild) x.parentNode.insertBefore(x.firstChild, x); x.parentNode.removeChild(x); });
+    n.normalize();
   }
   function placeTextBar() {
     var r = RC(editing.n); tbar.style.display = 'flex';
