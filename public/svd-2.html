@@ -511,9 +511,10 @@ body.ed.m-edit .phone{cursor:default}
     id: 'check-l1col', name: 'Check: layer 1 column', quiz: true, title: 'Check your understanding', lead: 'Let’s focus on the values in Layer 1’s <span class="cp">column</span>. What do they most closely represent?',
     build: function (st) {
       // layer 1's column (glides in from the left of the matrix) beside each person's raw ratings, no movie headers
-      var g = K(el('div', 'g', st), 'rows'); g.style.cssText = 'grid-template-columns:40px 34px 6px repeat(6,32px);row-gap:3px;column-gap:2px';
-      // a quiet label above the table, centered on the screen (spans the whole grid, which is centered)
-      var ol = TX(el('div', '', g), 'orig.label', 'Original matrix'); ol.style.cssText = 'grid-column:1/-1;text-align:center;font-size:11px;color:var(--muted);padding-bottom:2px';
+      var g = K(el('div', 'g', st), 'rows'); g.style.cssText = 'grid-template-columns:40px 34px 14px repeat(6,32px);row-gap:3px;column-gap:2px;position:relative';
+      // a quiet label over the ratings, and a thin frame around them (grid rows 2-6 = the people rows and the ⋮ row)
+      var fr = el('div', '', g); fr.style.cssText = 'position:absolute;grid-row:2/7;grid-column:4/-1;inset:-5px;border:1px solid var(--line);border-radius:9px;pointer-events:none';
+      var ol = TX(el('div', '', g), 'orig.label', 'Ratings'); ol.style.cssText = 'grid-column:4/-1;padding-bottom:9px;text-align:center;font-size:11px;color:var(--muted);padding-bottom:2px';
       // the middle people (Carol, Dave) are left out to save room: a ⋮ row stands in for them
       [0, 1, -1, 4, 5].forEach(function (i) {
         if (i < 0) { var dots = el('div', '', g, '⋮'); dots.style.cssText = 'grid-column:2;text-align:center;color:var(--muted);font-size:13px;line-height:12px'; dots.style.gridColumn = '2'; var rest = el('div', '', g); rest.style.cssText = 'grid-column:4/-1;text-align:center;color:var(--muted);font-size:13px;line-height:12px'; rest.textContent = '⋮'; return; }
