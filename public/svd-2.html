@@ -668,6 +668,24 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
+    id: 'hidden-genres', name: 'SVD found the genres', sec: 2, badge: 1, lead: 'SVD only sees the numbers. No movie titles, no genres.',
+    beats: ['Yet Layer 2’s <span class="ct">row</span> splits the movies into two groups: positive and negative.', 'Those groups are action and romance. SVD found the genres on its own. That’s the hidden pattern.'],
+    build: function (st, api) {
+      // the bare ratings, then Layer 2's row under them, then the titles and genres the row turned out to match
+      var cw = 38, g = el('div', 'g', st); K(g, 'matrix'); g.style.gridTemplateColumns = 'repeat(6,' + cw + 'px)';
+      var gen = []; GENRES.forEach(function (gr, q) { var d = O(TX(el('div', 'gh', g), 'genre' + q, gr[0]), 'g' + q); d.style.gridColumn = 'span ' + gr[1]; gen.push(d); });
+      var hd = MOVIES.map(function (m, j) { return O(el('div', 'hd mv', g, m), 'h' + j); });
+      for (var i = 0; i < M; i++) for (var j = 0; j < N; j++) paint(O(cell(g, cw, 26, 'plain', R[i][j]), 'r' + i + '.' + j), seq(R[i][j]));
+      var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:10px';
+      var lb = TX(el('div', 'hd', g), 'row.label', 'Layer 2 row'); lb.style.cssText = 'grid-column:1/-1;font-size:11px;margin-bottom:2px';
+      var row = ROW[1].map(function (v, j) { return O(cell(g, cw, 24, 'tc', rfmt(v)), 't1.' + j); });
+      var later1 = [lb].concat(row), later2 = gen.concat(hd);
+      later1.concat(later2).forEach(function (d) { d.style.opacity = 0; });
+      api.beat = function (b) { if (b === 1) stagger(later1, 60); if (b === 2) stagger(later2, 50); };
+    }
+  });
+
+  S.push({
     id: 'check2-col', name: 'Check: layer 2 column', quiz: true, title: 'Check your understanding', lead: 'What best describes what the layer 2 column captures about each person?',
     build: function (st) {
       // the twin of the row check before it: Layer 2's column, one value per person, beside their ratings
@@ -682,21 +700,6 @@ body.ed.m-edit .phone{cursor:default}
         for (var j = 0; j < N; j++) paint(O(cell(g, 30, 22, 'plain', R[i][j]), 'r' + i + '.' + j), seq(R[i][j]));
       });
       quiz(st, [{ t: 'How high they rate movies overall' }, { t: 'How many movies they rated' }, { t: 'Whether they prefer action or romance', ok: true }], 'Positive leans action, negative leans romance. Near 0 means no preference.');
-    }
-  });
-
-  S.push({
-    id: 'check-l2one', name: 'Check: one layer 2 value', quiz: true, title: 'Check your understanding', lead: 'Dave’s Layer 2 value is −2.1. What does it say about his taste?',
-    build: function (st) {
-      // one person's Layer 2 value beside Layer 2's movie values; his ratings are left out so the sign has to be read
-      var g = K(el('div', 'g', st), 'grid'); g.style.cssText = 'grid-template-columns:40px 36px 8px repeat(6,34px);row-gap:3px;column-gap:2px';
-      genreRow(g, 3);
-      el('div', '', g); var lb = TX(el('div', 'hd', g), 'l2.label', 'Layer 2'); lb.style.cssText = 'align-self:end;font-size:9.5px'; el('div', '', g);
-      MOVIES.forEach(function (m, j) { O(el('div', 'hd mv', g, m), 'h' + j); });
-      el('div', '', g); el('div', '', g); el('div', '', g); ROW[1].forEach(function (v, j) { O(cell(g, 34, 24, 'tc', rfmt(v)), 't1.' + j); });
-      var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:4px';
-      O(el('div', 'nm', g, PEOPLE[3]), 'n3'); O(cell(g, 36, 24, 'pc', sfmt(COL[1][3])), 'p1.3');
-      quiz(st, [{ t: 'He prefers action' }, { t: 'He prefers romance', ok: true }, { t: 'He has no genre preference' }, { t: 'He rates every movie low' }], 'Negative times romance’s negative values is positive, so Layer 2 raises romance for Dave.');
     }
   });
 
@@ -744,6 +747,36 @@ body.ed.m-edit .phone{cursor:default}
       var yn = el('div', 'nm you', g, 'You'); yn.style.justifySelf = 'start'; var yc = [0, 1].map(function (k) { return O(cell(g, 42, 24, 'q', '?'), 'c' + k); });
       var youRow = [yn].concat(yc); youRow.forEach(function (d) { d.style.opacity = 0; });
       api.beat = function (b) { if (b === 1) stagger(youRow, 90); };
+    }
+  });
+
+  S.push({
+    id: 'check-l1one', name: 'Check: one layer 1 value', quiz: true, title: 'Check your understanding', lead: 'Erin’s Layer 1 value is 4.0. What does it say about her taste?',
+    build: function (st) {
+      // one person's Layer 1 value beside Layer 1's movie values (all about 1); her ratings are left out
+      var g = K(el('div', 'g', st), 'grid'); g.style.cssText = 'grid-template-columns:40px 36px 8px repeat(6,34px);row-gap:3px;column-gap:2px';
+      genreRow(g, 3);
+      el('div', '', g); var lb = TX(el('div', 'hd', g), 'l1.label', 'Layer 1'); lb.style.cssText = 'align-self:end;font-size:9.5px'; el('div', '', g);
+      MOVIES.forEach(function (m, j) { O(el('div', 'hd mv', g, m), 'h' + j); });
+      el('div', '', g); el('div', '', g); el('div', '', g); ROW[0].forEach(function (v, j) { O(cell(g, 34, 24, 'tc', rfmt(v)), 't0.' + j); });
+      var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:4px';
+      O(el('div', 'nm', g, PEOPLE[4]), 'n4'); O(cell(g, 36, 24, 'pc', fmt(COL[0][4])), 'p0.4');
+      quiz(st, [{ t: 'She prefers action' }, { t: 'She rates most movies highly', ok: true }, { t: 'She prefers romance' }, { t: 'She has rated four movies' }], '');
+    }
+  });
+
+  S.push({
+    id: 'check-l2one', name: 'Check: one layer 2 value', quiz: true, title: 'Check your understanding', lead: 'Dave’s Layer 2 value is −2.1. What does it say about his taste?',
+    build: function (st) {
+      // one person's Layer 2 value beside Layer 2's movie values; his ratings are left out so the sign has to be read
+      var g = K(el('div', 'g', st), 'grid'); g.style.cssText = 'grid-template-columns:40px 36px 8px repeat(6,34px);row-gap:3px;column-gap:2px';
+      genreRow(g, 3);
+      el('div', '', g); var lb = TX(el('div', 'hd', g), 'l2.label', 'Layer 2'); lb.style.cssText = 'align-self:end;font-size:9.5px'; el('div', '', g);
+      MOVIES.forEach(function (m, j) { O(el('div', 'hd mv', g, m), 'h' + j); });
+      el('div', '', g); el('div', '', g); el('div', '', g); ROW[1].forEach(function (v, j) { O(cell(g, 34, 24, 'tc', rfmt(v)), 't1.' + j); });
+      var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:4px';
+      O(el('div', 'nm', g, PEOPLE[3]), 'n3'); O(cell(g, 36, 24, 'pc', sfmt(COL[1][3])), 'p1.3');
+      quiz(st, [{ t: 'He prefers action' }, { t: 'He prefers romance', ok: true }, { t: 'He has no genre preference' }, { t: 'He rates every movie low' }], 'Negative times romance’s negative values is positive, so Layer 2 raises romance for Dave.');
     }
   });
 
