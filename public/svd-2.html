@@ -558,13 +558,13 @@ body.ed.m-edit .phone{cursor:default}
     id: 'layer1-product', name: 'Layer 1’s matrix', sec: 2, badge: 1, lead: 'Recall that we multiply the <span class="ct">row</span> and <span class="cp">column</span> together to get our full Layer 1 matrix values.',
     build: function (st) {
       // after the check: Layer 1's column glides back into the matrix (Carol and Dave rejoin),
-      // then the row comes back in, then the products fade in together
+      // then the row comes back in, then the products fill in
       var v = layerView(st, 0, GENRES); K(v.g, 'matrix');
       if (!INSTANT) {
         v.rowC.concat(v.cells).forEach(function (d) { d.style.opacity = 0; });
         setTimeout(function () {
           if (!v.g.isConnected) return; stagger(v.rowC, 50, 0);
-          setTimeout(function () { if (v.g.isConnected) stagger(v.cells, 0, 0); }, 700); // all cells fade in together, no cascade
+          setTimeout(function () { if (v.g.isConnected) stagger(v.cells, 18, 0); }, 700);
         }, MORPH ? DUR + 60 : 300);
       }
     }
