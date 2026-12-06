@@ -165,25 +165,6 @@ body.ed.m-edit .phone{cursor:default}
    "hidden": true
   }
  },
- "layer1": {
-  "lead": {
-   "html": "Layer 1 is rank-one matrix. Here, it reveals an underlying pattern within the data."
-  },
-  "matrix": {
-   "dy": -10
-  }
- },
- "layer2": {
-  "lead": {
-   "html": "Values in layer 2’s \u003cspan class=\"cp\">column\u003c/span> are positive for some people (Alice, Bob) and negative for others. Values in its \u003cspan class=\"ct\">row\u003c/span> are also split between positive and negatives.",
-   "dy": 12
-  }
- },
- "check2": {
-  "opts": {
-   "dy": 30
-  }
- },
  "ideas": {
   "idea1.text": {
    "html": "Describing your taste"
@@ -379,13 +360,14 @@ body.ed.m-edit .phone{cursor:default}
   // merged genre labels spanning the movie columns; lead = number of columns before the movies
   function genreRow(g, lead) { for (var q = 0; q < lead; q++) el('div', '', g); GENRES.forEach(function (gr, q) { var d = O(TX(el('div', 'gh', g), 'genre' + q, gr[0]), 'g' + q); d.style.gridColumn = 'span ' + gr[1]; }); }
   function check(parent) { var b = el('div', 'ok', parent); b.innerHTML = '<svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5l3.2 3.2L14 5.5"/></svg>'; if (INSTANT) return; try { b.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.25)', offset: .6 }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' }); } catch (e) {} }
-  function quiz(parent, options, success) {
+  function quiz(parent, options, success, onPick) {
     var box = K(el('div', 'opts', parent), 'opts'), fb = K(el('div', 'fb', parent), 'fb'), done = false, bs = [], tries = 0, at = cur, sl = S[cur];
     options.forEach(function (o, q) {
       var b = el('button', 'opt', box); b.type = 'button'; TX(b, 'opt' + q, o.t); bs.push(b);
       b.addEventListener('click', function () {
         if (done) return;
         tries++; TRACK.answer(at, sl, q, b.textContent, o.ok, tries, bs.map(function (x) { return x.textContent; }));
+        if (onPick) onPick(q, !!o.ok);
         if (o.ok) { done = true; b.style.borderColor = 'var(--green)'; check(b); bs.forEach(function (x) { if (x !== b) x.style.opacity = .4; }); TX(fb, 'fb.ok', success); }
         else { b.style.opacity = .4; TX(fb, 'fb.no', 'Not quite, try again.'); }
         applyAll();
@@ -464,7 +446,7 @@ body.ed.m-edit .phone{cursor:default}
       i1.appendChild(back); i1.appendChild(top);
       // 2. a person beside their two numbers, one per layer
       var i2 = box(); i2.innerHTML = '<svg width="18" height="26" viewBox="0 0 18 26" aria-hidden="true"><circle cx="9" cy="6" r="5" fill="var(--muted)"/><path d="M1 25c0-6 3.6-10 8-10s8 4 8 10z" fill="var(--muted)"/></svg>';
-      var st2 = document.createElement('span'); st2.style.cssText = 'display:flex;flex-direction:column;gap:2px'; st2.appendChild(cellS('2.9', 'pc', 26)); st2.appendChild(cellS('−2.1', 'pc', 26)); i2.appendChild(st2);
+      var st2 = document.createElement('span'); st2.style.cssText = 'display:flex;flex-direction:column;gap:2px'; var c15 = fit({ 1: 1, 4: 5 }); st2.appendChild(cellS(fmt(c15[0]), 'pc', 26)); st2.appendChild(cellS(sfmt(c15[1]), 'pc', 26)); i2.appendChild(st2);
       // 3. a missing rating becomes a prediction
       var i3 = box(); i3.style.flexDirection = 'column'; i3.style.gap = '3px';
       var mt = document.createElement('span'); mt.textContent = 'La La Land'; mt.style.cssText = 'font-size:9px;font-weight:600;color:var(--muted);white-space:nowrap;line-height:1'; i3.appendChild(mt);
@@ -478,109 +460,244 @@ body.ed.m-edit .phone{cursor:default}
     }
   });
 
-  S.push({
-    id: 'layer1', name: 'Layer 1', sec: 2, badge: 1, lead: 'Layer 1 is a <span class="cp">column</span> times a <span class="ct">row</span>: a number for each person and a number for each movie.',
-    build: function (st) { var v = layerView(st, 0, GENRES, true); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200); }
-  });
+  // ---------- helpers for the idea slides ----------
+  function tween(ms, fn, done) {
+    if (INSTANT) { fn(1); if (done) done(); return; }
+    var t0 = null;
+    function step(ts) { if (t0 == null) t0 = ts; var t = Math.min(1, (ts - t0) / ms), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; fn(e); if (t < 1) requestAnimationFrame(step); else if (done) done(); }
+    requestAnimationFrame(step);
+  }
+  function hide(nodes) { nodes.forEach(function (n) { n.style.opacity = 0; }); }
+  function show(nodes, o) { nodes.forEach(function (n) { n.style.transition = INSTANT ? 'none' : 'opacity .45s'; n.style.opacity = o == null ? 1 : o; }); }
+  function later(ms, fn) { if (INSTANT) fn(); else setTimeout(fn, ms); }
+  function rate(d, v) { d.className = 'cl plain mine'; paint(d, seq(v)); d.textContent = v; }
+  function unknown(d) { d.className = 'cl q'; d.style.background = ''; d.textContent = '?'; }
+  function sideBySide(box) { box.style.flexDirection = 'row'; Array.prototype.forEach.call(box.children, function (b) { b.style.textAlign = 'center'; }); }
+  function compact(st) { st.style.gap = '10px'; Array.prototype.forEach.call(st.querySelectorAll('.opt'), function (b) { b.style.padding = '9px 14px'; }); var o = st.querySelector('.opts'); if (o) o.style.gap = '6px'; }
+  // one person's estimate for one movie: layer 1 part (starting estimate) plus layer 2 part (taste adjustment)
+  function parts(c, j) { return [part(c, 0, j), part(c, 1, j)]; }
+  function ppl(i) { return { id: i, name: PEOPLE[i], rat: R[i], c: [COL[0][i], COL[1][i]] }; }
 
-  S.push({
-    id: 'check1', name: 'Check: layer 1', quiz: true, title: 'Check your understanding', lead: 'What is layer 1\u2019s column closest to?',
-    build: function (st) {
-      // exact values to two decimals: close to each average, but not the same thing
-      var g = K(el('div', 'g', st), 'rows'); g.style.gridTemplateColumns = '34px repeat(6,29px) 4px 42px 42px';
-      genreRow(g, 1);
-      el('div', '', g); TX(el('div', 'hd', g), 'avg.label', 'Average'); TX(el('div', 'hd', g), 'col.label', 'Layer 1');
-      for (var i = 0; i < M; i++) {
-        O(el('div', 'nm', g, PEOPLE[i]), 'n' + i);
-        for (var j = 0; j < N; j++) paint(O(cell(g, 29, 22, 'plain', R[i][j]), 'r' + i + '.' + j), seq(R[i][j]));
-        el('div', '', g);
-        var avg = R[i].reduce(function (a, b) { return a + b; }, 0) / N;
-        cell(g, 42, 22, 'plain', avg.toFixed(2));
-        O(cell(g, 42, 22, 'pc', (F[0].u[i] * F[0].s * m1).toFixed(2)), 'p0.' + i);
+  // people with their two layer numbers (purple) on the left and their ratings on the right
+  function personGrid(parent, rows, o) {
+    o = o || {}; var cw = o.cw || 32, ch = 26, js = o.js || [0, 1, 2, 3, 4, 5], ks = o.only1 ? [0] : [0, 1];
+    var g = el('div', 'g', parent); g.style.gridTemplateColumns = '40px ' + ks.map(function () { return '34px'; }).join(' ') + ' 4px repeat(' + js.length + ',' + cw + 'px)';
+    var lead = 2 + ks.length;
+    if (js.length === N) genreRow(g, lead);
+    el('div', '', g); var lh = ks.map(function (k) { var d = TX(el('div', 'hd cp', g), 'l' + (k + 1) + '.label', 'Layer ' + (k + 1)); d.style.fontSize = '9.5px'; return d; }); el('div', '', g);
+    var hd = js.map(function (j) { return O(el('div', 'hd mv', g, MOVIES[j]), 'h' + j); });
+    var teal = null, tl = null;
+    if (o.teal != null) {
+      tl = TX(el('div', 'hd ct', g), 'row.label', 'Layer ' + (o.teal + 1)); tl.style.fontSize = '9.5px'; ks.forEach(function () { el('div', '', g); }); el('div', '', g);
+      teal = js.map(function (j) { return O(cell(g, cw, ch - 4, 'tc', rfmt(ROW[o.teal][j])), 't' + o.teal + '.' + j); });
+    }
+    var names = [], P = [[], []], C = [];
+    rows.forEach(function (r) {
+      names.push(O(el('div', 'nm', g, r.name), 'n' + r.id));
+      ks.forEach(function (k) { P[k].push(O(cell(g, 34, ch, 'pc', r.c ? (k ? sfmt(r.c[1]) : fmt(r.c[0])) : '?'), 'p' + k + '.' + r.id)); });
+      el('div', '', g);
+      C.push(js.map(function (j) { var d = O(cell(g, cw, ch, 'plain', r.rat[j]), 'r' + r.id + '.' + j); paint(d, seq(r.rat[j])); return d; }));
+    });
+    return { g: g, lh: lh, hd: hd, teal: teal, tl: tl, names: names, P: P, C: C, col: function (q) { return [hd[q]].concat(teal ? [teal[q]] : [], C.map(function (row) { return row[q]; })); } };
+  }
+
+  // a 1 to 5 line: the person's real rating above it, the estimate on it, sliding from start to end
+  function track(parent, key, name, c, j, actual) {
+    var W = 236, x = function (v) { return (Math.max(.5, Math.min(5.5, v)) - .5) / 5 * W; };
+    var w = K(el('div', '', parent), key); w.style.cssText = 'display:grid;grid-template-columns:40px ' + W + 'px;column-gap:10px;align-items:center';
+    el('div', 'nm', w, name);
+    var ln = el('div', '', w); ln.style.cssText = 'position:relative;height:58px';
+    var bar = el('div', '', ln); bar.style.cssText = 'position:absolute;left:0;right:0;top:33px;height:2px;border-radius:1px;background:var(--line)';
+    for (var k = 1; k <= 5; k++) { var tk = el('div', '', ln, k); tk.style.cssText = 'position:absolute;top:46px;width:12px;margin-left:-6px;text-align:center;font:500 9.5px/1 "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);left:' + x(k) + 'px'; }
+    var rt = cell(ln, 24, 20, '', ''); rate(rt, actual); rt.style.cssText += ';position:absolute;top:0;font-size:10.5px;left:' + (x(actual) - 12) + 'px';
+    var pp = parts(c, j), start = pp[0], end = r1d(pp[0] + pp[1]);
+    var es = cell(ln, 34, 22, 'plain pr', ''); es.style.cssText += ';position:absolute;top:23px;font-size:10.5px';
+    function set(v) { es.style.left = (x(v) - 17) + 'px'; paint(es, seq(v)); es.textContent = fmt(v); }
+    set(start);
+    var fx = el('div', '', w); fx.style.cssText = 'grid-column:2;font:500 10.5px/1.2 "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);text-align:center;min-height:13px;opacity:0';
+    fx.textContent = fmt(start) + ' + (' + sfmt(c[1]) + ' × ' + rfmt(ROW[1][j]) + ') = ' + fmt(end);
+    return { w: w, rt: rt, es: es, fx: fx, play: function () { tween(1400, function (t) { set(start + (end - start) * t); }, function () { set(end); show([fx]); }); } };
+  }
+
+  // a viewer's two layer numbers (purple chips), the movies' layer numbers (teal), the viewer's ratings and the estimates
+  function viewerGrid(parent, js, o) {
+    var pre = o.pre || '', cw = 58, ch = 26;
+    var top = K(el('div', '', parent), 'nums'); top.style.cssText = 'display:flex;gap:18px;justify-content:center';
+    var cc = [0, 1].map(function (k) { return O(cell(chip(top, k), 44, ch, 'pc', '?'), pre + 'c' + k); });
+    var g = K(el('div', 'g', parent), 'grid'); g.style.gridTemplateColumns = '62px repeat(' + js.length + ',' + cw + 'px)'; g.style.rowGap = '3px'; g.style.columnGap = '6px';
+    el('div', '', g); var hd = js.map(function (j) { return O(el('div', 'hd mv', g, MOVIES[j]), 'h' + j); });
+    var teal = [], tl = [];
+    if (!o.noTeal) [0, 1].forEach(function (k) {
+      var lb = TX(el('div', 'hd ct', g), 'row' + (k + 1) + '.label', 'Layer ' + (k + 1)); lb.style.textAlign = 'left'; tl.push(lb);
+      teal.push(js.map(function (j) { return O(cell(g, cw, ch - 4, 'tc', rfmt(ROW[k][j])), 't' + k + '.' + j); }));
+    });
+    var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:4px';
+    var yl = el('div', 'nm you', g, o.who || 'You'), yc = js.map(function (j) { return O(cell(g, cw, ch, 'q', '?'), pre + 'y' + j); });
+    var el2 = TX(el('div', 'nm', g), 'est.label', 'Estimate'), ec = js.map(function (j) { return O(cell(g, cw, ch, 'q', '?'), pre + 'e' + j); });
+    el('div', '', g); var fx = js.map(function () { var d = el('div', '', g); d.style.cssText = 'font:500 10px/1.2 "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);text-align:center;min-height:12px;white-space:nowrap'; return d; });
+    var api = {
+      top: top, g: g, cc: cc, hd: hd, teal: teal, tl: tl, yc: yc, ec: ec, fx: fx, estRow: [el2].concat(ec, fx),
+      col: function (q) { return [hd[q]].concat(teal.map(function (r) { return r[q]; }), [yc[q], ec[q], fx[q]]); },
+      rate: function (obs) { js.forEach(function (j, q) { if (obs[j] != null) rate(yc[q], obs[j]); else unknown(yc[q]); }); },
+      nums: function (c, lean) { cc[0].textContent = c ? fmt(c[0]) : '?'; cc[1].textContent = c && lean !== false ? sfmt(c[1]) : '?'; },
+      // mode: 'start' = layer 1 part only, otherwise both parts
+      est: function (q, c, mode) {
+        var d = ec[q], j = js[q];
+        if (!c) { unknown(d); fx[q].textContent = ''; return; }
+        var pp = parts(c, j), v = mode === 'start' ? pp[0] : r1d(pp[0] + pp[1]);
+        d.className = 'cl plain pr'; paint(d, seq(v)); d.textContent = fmt(v);
+        fx[q].textContent = mode === 'start' ? fmt(pp[0]) : fmt(pp[0]) + (pp[1] < 0 ? ' − ' : ' + ') + fmt(Math.abs(pp[1]));
       }
-      quiz(st, [{ t: 'Each person\u2019s average rating', ok: true }, { t: 'How many action movies they gave a 5' }, { t: 'Their rating for Titanic' }], 'Layer 1 captures each person\u2019s typical rating: how generous or harsh they are.');
-      st.style.gap = '12px'; Array.prototype.forEach.call(st.querySelectorAll('.opt'), function (b) { b.style.padding = '9px 14px'; }); st.querySelector('.opts').style.gap = '6px';
-    }
-  });
+    };
+    return api;
+  }
 
+  // ===== Idea 1 · Layers uncover hidden patterns =====
   S.push({
-    id: 'layer2', name: 'Layer 2', sec: 2, badge: 1, lead: 'Layer 2’s <span class="cp">column</span> is positive for some people and negative for others. Its <span class="ct">row</span> splits the movies the same way.',
-    build: function (st) { var v = layerView(st, 1, GENRES); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200); stagger(v.cells, 18, 700); }
-  });
-
-  S.push({
-    id: 'check2', name: 'Check: layer 2', quiz: true, title: 'Check your understanding', lead: 'Layer 2’s <span class="ct">row</span> gives these movies positive and negative numbers. What does layer 2 measure?',
-    build: function (st) {
-      var g = K(el('div', 'g', st), 'row'); g.style.gridTemplateColumns = 'repeat(6,42px)';
-      genreRow(g, 0); MOVIES.forEach(function (a, j) { O(el('div', 'hd mv', g, a), 'h' + j); }); ROW[1].forEach(function (v, j) { O(cell(g, 42, 28, 'tc', rfmt(v)), 't1.' + j); });
-      quiz(st, [{ t: 'How long each movie is' }, { t: 'How famous each movie is' }, { t: 'Action vs romance', ok: true }], 'SVD found action vs romance on its own. Nobody told it the genres.');
-    }
-  });
-
-  S.push({
-    id: 'predict', name: 'Predicting', sec: 3, badge: 2, lead: 'Here are your two ratings from the start.',
-    beats: ['They set <span class="cp">your number</span> in each layer’s column.', 'Multiply your layer 1 number by layer 1’s <span class="ct">row</span>.', 'Do the same for layer 2.', 'Add the two layers: these are SVD’s predictions.'],
+    id: 'higher', name: 'Who rates higher', idea: 1, title: 'Who tends to rate movies higher?', lead: 'Erin gives every movie a 4. Frank gives mostly 2s.',
+    beats: ['Layer 1 gives each person a <span class="cp">number</span>: how high they tend to rate movies.'],
     build: function (st, api) {
-      var obs = heroObs(), c = fit(obs), cw = 38, ch = 26;
-      var g = K(el('div', 'g', st), 'grid'); g.style.gridTemplateColumns = '58px repeat(6,' + cw + 'px)'; g.style.rowGap = '3px';
-      genreRow(g, 1); el('div', '', g); MOVIES.forEach(function (a, j) { O(el('div', 'hd mv', g, a), 'h' + j); });
-      el('div', 'nm you', g, 'You'); var yc = []; for (var j = 0; j < N; j++) yc.push(O(cell(g, cw, ch, 'q', '?'), 'y' + j)); setYou(yc, obs, null);
-      function gap() { var d = el('div', '', g); d.style.cssText = 'grid-column:1/-1;height:8px'; return d; }
-      gap();
-      var chipRow = el('div', '', g); chipRow.style.cssText = 'grid-column:1/-1;display:flex;gap:18px;justify-content:center;opacity:0';
-      [0, 1].forEach(function (k) { cell(chip(chipRow, k), 44, ch, 'pc', k ? sfmt(c[1]) : fmt(c[0])); });
-      gap();
-      function block(k) {
-        var nodes = [el('div', '', g)]; ROW[k].forEach(function (v, j) { nodes.push(O(cell(g, cw, ch - 2, 'tc', rfmt(v)), 't' + k + '.' + j)); });
-        nodes.push(TX(el('div', 'nm', g), 'side' + (k + 1), 'Layer ' + (k + 1))); for (var j = 0; j < N; j++) { var v = part(c, k, j), d = cell(g, cw, ch, 'plain', k ? sfmt(v) : fmt(v)); paint(d, k ? div(v) : seq(v)); nodes.push(d); }
-        nodes.forEach(function (n) { n.style.opacity = 0; }); return nodes;
-      }
-      var b1 = block(0); gap(); var b2 = block(1);
+      var v = personGrid(st, PEOPLE.map(function (p, i) { return ppl(i); }), { cw: 33 }); K(v.g, 'grid');
+      hide(v.P[1].concat(v.lh[1], v.P[0], v.lh[0]));
+      [0, 1, 2, 3].forEach(function (i) { show([v.names[i]].concat(v.C[i]), .25); });
+      api.beat = function (b) { if (b === 1) { show([v.lh[0]]); stagger([v.P[0][4], v.P[0][5]], 200, 100); } };
+    }
+  });
+
+  S.push({
+    id: 'check-start', name: 'Check: who rates higher', quiz: true, title: 'Check your understanding', lead: 'Maya and Leo rated the same four movies. Whose Layer 1 number is higher?',
+    build: function (st) {
+      var js = [0, 1, 3, 4], A = { 0: 5, 1: 4, 3: 5, 4: 4 }, B = { 0: 3, 1: 2, 3: 3, 4: 2 };
+      var v = personGrid(st, [{ id: 'maya', name: 'Maya', rat: A }, { id: 'leo', name: 'Leo', rat: B }], { js: js, cw: 44, only1: true }); K(v.g, 'grid');
+      v.P[0].forEach(unknown);
+      quiz(st, [{ t: 'Maya', ok: true }, { t: 'Leo' }, { t: 'About the same' }], 'Maya rates every movie higher, so her Layer 1 number is higher.', function (q, ok) {
+        if (!ok) return; [A, B].forEach(function (o, r) { var d = v.P[0][r]; d.className = 'cl pc'; d.textContent = fmt(fit(o)[0]); });
+      });
+      compact(st);
+    }
+  });
+
+  S.push({
+    id: 'same-start', name: 'Same start, same taste?', idea: 1, title: 'Same starting rating. Same taste?', lead: 'Alice and Carol have the same Layer 1 number.',
+    beats: ['But their ratings flip: Alice loves action and Carol loves romance.'],
+    build: function (st, api) {
+      var v = personGrid(st, [ppl(0), ppl(2)]); K(v.g, 'grid');
+      hide(v.P[1].concat(v.lh[1]));
+      v.C.forEach(function (row) { row.forEach(unknown); });
       api.beat = function (b) {
-        if (b === 1) { chipRow.style.transition = INSTANT ? 'none' : 'opacity .5s'; chipRow.style.opacity = 1; }
-        if (b === 2) stagger(b1, 35);
-        if (b === 3) stagger(b2, 35);
-        if (b === 4) { setYou(yc, obs, c); stagger(yc.filter(function (d, j) { return obs[j] == null; }), 120); }
+        if (b !== 1) return;
+        var all = [];
+        v.C.forEach(function (row, r) { row.forEach(function (d, j) { var val = R[r ? 2 : 0][j]; d.className = 'cl plain'; paint(d, seq(val)); d.textContent = val; all.push(d); }); });
+        stagger(all, 30);
       };
     }
   });
 
   S.push({
-    id: 'check3', name: 'Check: predicting', quiz: true, title: 'Check your understanding', lead: 'Someone rates Terminator 1 and Titanic 5. What will SVD predict for La La Land?',
-    build: function (st) {
-      var obs = {}; obs[1] = 1; obs[4] = 5; var c = fit(obs), g = K(el('div', 'g', st), 'row'); g.style.gridTemplateColumns = 'repeat(6,42px)';
-      MOVIES.forEach(function (a, j) { O(el('div', 'hd mv', g, a), 'h' + j); }); var yc = []; for (var j = 0; j < N; j++) yc.push(O(cell(g, 42, 28, 'q', '?'), 'y' + j)); setYou(yc, obs, null, [5]);
-      var guess = predict(c, 5), box = quiz(st, [{ t: 'About 1' }, { t: 'About 3' }, { t: 'About ' + Math.round(guess), ok: true }], 'They lean romance, so SVD predicts ' + fmt(guess) + ' for La La Land.');
-      box.addEventListener('click', function () { if (box.querySelector('.ok')) setYou(yc, obs, c); });
+    id: 'layer2-adjust', name: 'What layer 2 picks up', idea: 1, title: 'What does Layer 2 pick up?', lead: 'Layer 2 gives Alice +' + fmt(COL[1][0]) + ' and Carol ' + sfmt(COL[1][2]) + '.',
+    beats: ['Titanic’s Layer 2 <span class="ct">number</span> is ' + rfmt(ROW[1][4]) + '.', 'Both Titanic estimates start at ' + fmt(part(COL.map(function (c) { return c[0]; }), 0, 4)) + '. Layer 2 moves Alice’s down and Carol’s up.'],
+    build: function (st, api) {
+      var v = personGrid(st, [ppl(0), ppl(2)], { teal: 1 }); K(v.g, 'grid');
+      hide(v.teal.concat(v.tl)); stagger(v.P[1].concat(v.lh[1]), 150, 300);
+      var tr = K(el('div', '', st), 'tracks'); tr.style.cssText = 'display:flex;flex-direction:column;gap:4px';
+      var ts = [0, 2].map(function (i) { return track(tr, 'track' + i, PEOPLE[i], [COL[0][i], COL[1][i]], 4, R[i][4]); }); hide([tr]);
+      api.beat = function (b) {
+        if (b === 1) { show([v.teal[4], v.tl]); [0, 1, 2, 3, 5].forEach(function (q) { show(v.col(q).filter(function (n) { return v.teal.indexOf(n) < 0; }), .25); }); }
+        if (b === 2) { show([tr]); later(500, function () { ts[0].play(); }); later(800, function () { ts[1].play(); }); }
+      };
     }
   });
 
   S.push({
-    id: 'playground', name: 'Playground', title: 'Playground', lead: 'Tap any movie in your row to rate it.',
+    id: 'check-dave', name: 'Check: which way for Dave', quiz: true, title: 'Check your understanding', lead: 'Will Layer 2 move Dave’s Die Hard estimate up or down?',
     build: function (st) {
-      var PRE = [['Action fan', { 1: 5, 4: 1 }], ['Romance fan', { 1: 1, 4: 5 }], ['Likes it all', { 1: 5, 4: 5 }], ['Two romance movies', { 3: 5, 4: 5 }]];
+      var v = personGrid(st, [ppl(3)], { js: [0], cw: 44, teal: 1 }); K(v.g, 'grid');
+      unknown(v.C[0][0]); var tk = track(st, 'track', 'Dave', [COL[0][3], COL[1][3]], 0, R[3][0]); hide([tk.rt]);
+      var box = quiz(st, [{ t: 'Up' }, { t: 'Down', ok: true }], 'Down: Dave’s number is negative and Die Hard’s is positive, so their product is negative.', function (q, ok) { if (ok) { tk.play(); later(1400, function () { show([tk.rt]); var d = v.C[0][0]; d.className = 'cl plain'; paint(d, seq(R[3][0])); d.textContent = R[3][0]; }); } });
+      sideBySide(box); compact(st);
+    }
+  });
+
+  // ===== Idea 2 · Learning your taste =====
+  S.push({
+    id: 'you-fit', name: 'Learning your taste', idea: 2, title: 'What can two ratings tell us about you?', lead: 'Rate these two movies.',
+    beats: ['First, one <span class="cp">number</span> for you in Layer 1. It gives both movies a starting estimate.', 'Then a Layer 2 <span class="cp">number</span> moves each estimate toward your rating.'],
+    build: function (st, api) {
+      var js = HERO, v = viewerGrid(st, js, {}), stage = 0;
+      var pk = K(el('div', 'pick', st), 'pick'), btns = {};
+      js.forEach(function (j) {
+        var p = el('div', 'pk', pk); el('div', 'lb', p, MOVIES[j].replace('­', '')); var bs = el('div', 'bs', p); btns[j] = [];
+        for (var r = 1; r <= 5; r++) (function (r) {
+          var b = el('button', you[j] === r ? 'on' : '', bs, r); b.type = 'button'; b.style.width = '26px'; btns[j].push(b);
+          b.addEventListener('click', function () { you[j] = r; mark(); v.rate(rated(you)); if (stage) draw(stage === 2 ? 1 : 0); });
+        })(r);
+      });
+      function mark() { js.forEach(function (j) { btns[j].forEach(function (b, q) { b.className = you[j] === q + 1 ? 'on' : ''; }); }); }
+      function draw(lean) { var c = fit(heroObs()), cl = [c[0], c[1] * lean]; v.nums(cl, stage === 2); js.forEach(function (j, q) { v.est(q, cl, stage === 2 ? '' : 'start'); }); }
+      v.rate(rated(you));
+      hide([v.top].concat(v.estRow, v.tl, v.teal[0], v.teal[1]));
+      api.beat = function (b) {
+        if (b === 1) {
+          if (Object.keys(rated(you)).length < 2) { var d = heroObs(); js.forEach(function (j) { you[j] = d[j]; }); mark(); v.rate(rated(you)); }
+          stage = 1; draw(0); show([v.top, v.tl[0]].concat(v.teal[0])); stagger(v.estRow, 60, 200);
+        }
+        if (b === 2) { stage = 2; show([v.tl[1]].concat(v.teal[1])); later(300, function () { tween(1400, draw, function () { draw(1); }); }); }
+      };
+    }
+  });
+
+  S.push({
+    id: 'check-sam', name: 'Check: what fits Sam', quiz: true, title: 'Check your understanding', lead: 'Sam gives Terminator 5 and Titanic 5. Which numbers fit Sam?',
+    build: function (st) {
+      var obs = {}; obs[HERO[0]] = 5; obs[HERO[1]] = 5;
+      var v = viewerGrid(st, HERO, { pre: 's', who: 'Sam', noTeal: true }); v.rate(obs);
+      var P = [[3, 2], fit(obs)];
+      quiz(st, [{ t: 'Middle starting rating, strong action preference' }, { t: 'High starting rating, little genre preference', ok: true }], 'A strong action preference would pull Titanic down. A high starting rating keeps both estimates high.', function (q) {
+        v.nums(P[q]); HERO.forEach(function (j, k) { v.est(k, P[q]); }); v.ec.concat(v.fx, v.cc).forEach(function (n) { n.style.opacity = 0; }); show(v.ec.concat(v.fx, v.cc));
+      });
+      compact(st);
+    }
+  });
+
+  // ===== Idea 3 · Predicting a missing rating =====
+  S.push({
+    id: 'mad-max', name: 'Predicting Mad Max', idea: 3, title: 'What would you give Mad Max?', lead: 'Your two numbers stay the same. Mad Max already has a <span class="ct">number</span> in each layer.',
+    beats: ['Layer 1 gives Mad Max a starting estimate.', 'Layer 2 adds your taste adjustment. That’s the prediction.'],
+    build: function (st, api) {
+      var js = [HERO[0], HERO[1], 2], obs = heroObs(), c = fit(obs), v = viewerGrid(st, js, {});
+      v.rate(obs); v.nums(c); v.est(0, c); v.est(1, c); stagger(v.col(2), 60, 350);
+      api.beat = function (b) {
+        if (b === 1) { v.est(2, c, 'start'); stagger([v.ec[2], v.fx[2]], 100); }
+        if (b === 2) { var pp = parts(c, 2); tween(1200, function (t) { v.est(2, [c[0], c[1] * t]); }, function () { v.est(2, c); }); }
+      };
+    }
+  });
+
+  S.push({
+    id: 'check-lala', name: 'Check: La La Land', quiz: true, title: 'Check your understanding', lead: 'Someone rates Terminator 1 and Titanic 5. Will La La Land end up above or below its starting estimate?',
+    build: function (st) {
+      var js = [HERO[0], HERO[1], 5], obs = {}; obs[HERO[0]] = 1; obs[HERO[1]] = 5;
+      var c = fit(obs), v = viewerGrid(st, js, { pre: 'x', who: 'Them' });
+      v.rate(obs); v.nums(c); v.est(0, c); v.est(1, c); v.est(2, c, 'start');
+      var box = quiz(st, [{ t: 'Above', ok: true }, { t: 'Below' }], 'Above. They lean romance, so Layer 2 raises La La Land.', function (q, ok) {
+        if (ok) tween(1200, function (t) { v.est(2, [c[0], c[1] * t]); }, function () { v.est(2, c); });
+      });
+      sideBySide(box); compact(st);
+    }
+  });
+
+  S.push({
+    id: 'playground', name: 'Playground', title: 'Try your own ratings', lead: 'Tap any movie in your row to change your rating.',
+    build: function (st) {
+      var PRE = [['Your ratings', heroObs()], ['Action fan', { 1: 5, 4: 1 }], ['Romance fan', { 1: 1, 4: 5 }], ['Likes it all', { 1: 5, 4: 5 }]];
       var pre = K(el('div', 'pre', st), 'presets'), obs = {}, bs = [];
       var t = table(st, { you: true, ch: 24, cw: 40 }); K(t.g, 'table');
       var chips = K(el('div', '', st), 'chips'); chips.style.cssText = 'display:flex;gap:18px;justify-content:center;min-height:28px';
-      var cc = [0, 1].map(function (k) { return cell(chip(chips, k), 44, 26, 'pc', ''); });
+      var cc = [0, 1].map(function (k) { return O(cell(chip(chips, k), 44, 26, 'pc', ''), 'c' + k); });
       function upd() { var c = fit(obs); setYou(t.you, obs, c); t.you.forEach(function (d) { d.style.cursor = 'pointer'; }); cc[0].textContent = c ? fmt(c[0]) : '?'; cc[1].textContent = c ? sfmt(c[1]) : '?'; }
       PRE.forEach(function (p, q) { var b = el('button', q ? '' : 'on', pre); b.type = 'button'; TX(b, 'preset' + q, p[0]); bs.push(b); b.addEventListener('click', function () { obs = JSON.parse(JSON.stringify(p[1])); bs.forEach(function (x) { x.className = x === b ? 'on' : ''; }); upd(); }); });
       t.you.forEach(function (d, j) { d.addEventListener('click', function () { var v = obs[j] == null ? 1 : obs[j] + 1; if (v > 5) delete obs[j]; else obs[j] = v; bs.forEach(function (x) { x.className = ''; }); upd(); }); });
       obs = JSON.parse(JSON.stringify(PRE[0][1])); upd();
-    }
-  });
-
-  S.push({
-    id: 'next', name: 'Next up', title: 'Next up', lead: 'SVD finds layers like these in all kinds of tables. In part 3, we’ll look at the math behind it.',
-    build: function (st) {
-      var L = [['Documents', 'words', 'topics'], ['Days', 'stocks', 'market moves'], ['Genes', 'patients', 'biological processes']];
-      var box = K(el('div', '', st), 'list'); box.style.cssText = 'display:flex;flex-direction:column;gap:16px;width:100%;max-width:300px';
-      L.forEach(function (r, q) {
-        var row = K(el('div', '', box), 'item' + q); row.style.cssText = 'display:flex;align-items:center;gap:12px';
-        var ic = el('div', '', row); ic.style.cssText = 'display:grid;grid-template-columns:repeat(4,10px);gap:1px;flex:none;border:1px solid var(--line);background:var(--line);border-radius:3px;overflow:hidden';
-        for (var z = 0; z < 12; z++) { var d = el('div', '', ic, (z * 7) % 5 + 1); d.style.cssText = 'width:10px;height:9px;background:var(--card);display:flex;align-items:center;justify-content:center;font:600 6px "IBM Plex Mono",ui-monospace,monospace;color:var(--muted)'; }
-        var tx = TX(el('div', '', row), 'item' + q + '.text', r[0] + ' × ' + r[1] + '<br><span style="color:var(--muted)">→ ' + r[2] + '</span>'); tx.style.cssText = 'font-size:14px;line-height:1.35';
-      });
     }
   });
 
@@ -592,7 +709,7 @@ body.ed.m-edit .phone{cursor:default}
   function render(quiet) {
     var s = S[cur]; SID = s.id; head.innerHTML = ''; stage.innerHTML = ''; stage.style.gap = ''; beat = 0; api = {};
     if (s.big) { var b = O(TX(el('div', 'ttl big', head), 'title', s.big), 'title'); }
-    else { var t = O(K(el('div', 'ttl', head), 'title'), 'title'); if (s.sec) { el('div', 'badge', t, s.badge || s.sec); TX(el('div', '', t), 'sec' + s.sec, HEAD[s.sec], '_sections'); } else TX(el('div', '', t), 'title.text', s.title); }
+    else { var t = O(K(el('div', 'ttl', head), 'title'), 'title'); if (s.sec) { el('div', 'badge', t, s.badge || s.sec); TX(el('div', '', t), 'sec' + s.sec, HEAD[s.sec], '_sections'); } else { if (s.idea) el('div', 'badge', t, s.idea); TX(el('div', '', t), 'title.text', s.title); } }
     leadEl = K(el('div', 'lead', head), 'lead'); TX(leadEl, 'lead', s.lead || '');
     s.build(stage, api);
     applyAll();
