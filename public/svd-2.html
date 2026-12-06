@@ -579,29 +579,15 @@ body.ed.m-edit .phone{cursor:default}
   S.push({
     id: 'layer1-residual', name: 'What Layer 1 leaves', sec: 2, badge: 1, lead: 'The residual is what’s left: the original minus Layer 1.',
     build: function (st) {
-      // Part 1's three-tab view: one matrix, switched between Original, Layer 1 and Residual.
-      // It opens on Layer 1, so arriving from the previous slide nothing moves.
-      st.style.gap = '10px';
-      var tabs = K(el('div', '', st), 'tabs'); tabs.style.cssText = 'display:grid;grid-template-columns:1fr 1fr 1fr;width:100%;max-width:300px;border-bottom:1.5px solid var(--line);position:relative';
-      var ind = el('div', '', tabs); ind.style.cssText = 'position:absolute;bottom:-1.5px;height:3px;border-radius:2px;background:var(--ink);left:0;width:0;transition:left .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1)';
-      var v = layerView(st, 0, GENRES); K(v.g, 'matrix');
-      var bs = [], cur = -1;
-      function setMode(k) {
-        if (k === cur) return; cur = k;
-        bs.forEach(function (b, q) { b.style.color = q === k ? 'var(--ink)' : 'var(--muted)'; });
-        if (bs[k].offsetWidth) { ind.style.left = bs[k].offsetLeft + 'px'; ind.style.width = bs[k].offsetWidth + 'px'; }
-        v.cells.forEach(function (d, q) {
-          var i = (q / N) | 0, j = q % N, val = k === 0 ? R[i][j] : k === 1 ? lay(0, i, j) : r1d(R[i][j] - lay(0, i, j));
-          d.textContent = k === 0 ? val : k === 2 ? sfmt(val) : fmt(val); paint(d, k === 2 ? div(val) : seq(val));
-        });
-        v.rowC.concat(v.colC).forEach(function (d) { d.style.transition = 'opacity .3s'; d.style.opacity = k === 1 ? 1 : 0; });
+      // Just the residual. The names, genre labels and movie titles glide over from the Layer 1 slide (same ids),
+      // each Layer 1 cell becomes its residual cell, and the purple column and teal row fade away.
+      var cw = 40, ch = 28, g = el('div', 'g', st); K(g, 'matrix'); g.style.gridTemplateColumns = '44px repeat(6,' + cw + 'px)';
+      genreRow(g, 1);
+      el('div', '', g); MOVIES.forEach(function (m, j) { O(el('div', 'hd mv', g, m), 'h' + j); });
+      for (var i = 0; i < M; i++) {
+        O(el('div', 'nm', g, PEOPLE[i]), 'n' + i);
+        for (var j = 0; j < N; j++) { var v = r1d(R[i][j] - lay(0, i, j)), d = O(cell(g, cw, ch, 'plain', sfmt(v)), 'l0.' + i + '.' + j); paint(d, div(v)); }
       }
-      [['Original', 0], ['Layer 1', 1], ['Residual', 2]].forEach(function (md) {
-        var b = TX(el('button', '', tabs), 'tab' + md[1], md[0]); b.type = 'button';
-        b.style.cssText = 'font:600 13px/1 Figtree,system-ui,sans-serif;white-space:nowrap;padding:10px 4px 11px;border:0;background:transparent;color:var(--muted);cursor:pointer;transition:color .2s';
-        b.addEventListener('click', function () { setMode(md[1]); }); bs.push(b);
-      });
-      setMode(1); requestAnimationFrame(function () { var b = bs[cur]; if (b && b.offsetWidth) { ind.style.transition = 'none'; ind.style.left = b.offsetLeft + 'px'; ind.style.width = b.offsetWidth + 'px'; void ind.offsetWidth; ind.style.transition = ''; } });
     }
   });
 
