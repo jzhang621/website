@@ -866,10 +866,12 @@ body.ed.m-edit .phone{cursor:default}
       lead(2); heads(g);
       lead(2); js.forEach(function (j) { O(cell(g, cw, 22, 'tc', rfmt(ROW[k][j])), 't' + k + '.' + j); });
       rows.forEach(function (r) {
-        if (r.you && people.length) { var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:4px'; }
-        if (nameCol) { var nm = el('div', r.you ? 'nm you' : 'nm', g, r.name); nm.style.fontSize = '11px'; if (!r.you) O(nm, 'n' + r.id); }
-        var v = cell(g, cw, 24, 'pc', k ? sfmt(r.c[1]) : fmt(r.c[0])); v.setAttribute('data-layer', k); O(v, r.you ? 'c' + k : 'p' + k + '.' + r.id); el('div', '', g);
-        js.forEach(function (j) { var x = part(r.c, k, j), d = cell(g, cw, 24, 'plain', k ? sfmt(x) : fmt(x)); paint(d, k ? div(x) : seq(x)); if (r.you) prods[k].push(d); });
+        // a dashed divider sets you apart from the others, and the others are dimmed so you stand out
+        if (r.you && people.length) { var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;width:100%;border-top:1px dashed var(--line);margin:3px 0'; }
+        var dim = function (d) { if (!r.you) d.style.opacity = .4; return d; };
+        if (nameCol) { var nm = dim(el('div', r.you ? 'nm you' : 'nm', g, r.name)); nm.style.fontSize = '11px'; if (!r.you) O(nm, 'n' + r.id); }
+        var v = dim(cell(g, cw, 24, 'pc', k ? sfmt(r.c[1]) : fmt(r.c[0]))); v.setAttribute('data-layer', k); O(v, r.you ? 'c' + k : 'p' + k + '.' + r.id); el('div', '', g);
+        js.forEach(function (j) { var x = part(r.c, k, j), d = dim(cell(g, cw, 24, 'plain', k ? sfmt(x) : fmt(x))); paint(d, k ? div(x) : seq(x)); if (r.you) prods[k].push(d); });
       });
     });
     var bw = 40, bot = el('div', 'g', w); bot.style.cssText = 'position:relative;grid-template-columns:72px repeat(' + js.length + ',' + bw + 'px) 72px;row-gap:5px;column-gap:14px;align-items:center;justify-items:center';
