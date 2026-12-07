@@ -1224,7 +1224,7 @@ body.ed.m-edit .phone{cursor:default}
     return g;
   }
   // how see-through an object looks inside its slide (its own opacity times its parents'), ignoring the slide-wide fade
-  function eff(n) { var o = 1; for (var x = n; x && x !== stage && x !== head && x.nodeType === 1; x = x.parentNode) o *= parseFloat(getComputedStyle(x).opacity) || 0; return o; }
+  function eff(n) { var o = 1; for (var x = n; x && x !== stage && x !== head && x.nodeType === 1; x = x.parentNode) o *= parseFloat(x.style.opacity !== '' ? x.style.opacity : getComputedStyle(x).opacity) || 0; /* the set value, not one mid-transition */ return o; }
   function sameLook(a, b) { return a.textContent === b.textContent && a.className === b.className; }
   function go(i) {
     if (busy || i < 0 || i >= S.length || i === cur) return;
