@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SVD part 2: predicting movie taste</title><style>
 @font-face{font-family:'FigtreeHead';font-weight:700;font-style:normal;font-display:block;src:url(data:font/woff2;base64,d09GMgABAAAAACxwABAAAAAAYAQAACwNAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGoEsG5wcHIYGBmA/U1RBVEQAhQQRCAr5BN5xC4QUAAE2AiQDiCQEIAWEUAeIaAwHG8tPNezYK8DGAW8Q/L0zEiFsHIhAmKtRVFEuBP//5+RkDAcazOXK/hCVmBwm6UxYkZBRshQLHFblgqoMCytu27iUbCfVsGbU0LpoP9d/6aaNDwqaJH9nHqZI6HDd9NFATT9M/bV/2CvFvMLsLyKDGr/InHPTo2lbE3W88QgtfcTLQ7Q/+D8zex8Af1CJkRVCAxuERO3w/DZ7H1FRDExKJUUylQoRUMpotAEzF05XfUtXzvXdbRcpu1rF1eJudbvqbbdza+kfGoM27+95PccsJ6JoIxTPhJQssbDBVNB62zPj/yZSkcUaQfj5UxT1omtO2tfY9jW2R/b8nSgiPp1GqOQv87+uYEUn6I8euGgDedH75SuA/6m5HbFSojW2GghlprhO/R95KV/tFs9HhR72vqmL3oo3B3rxAVELOD2hLGXjA6ZtnfaAW+SPWBOWcp/jOc+4R3a5287kuxAqFw8HKppUBcz7ADr8/zbtbd/V89svyx881gc7KH3Ulo5PeuAOuIWipKf3ZnbmztNY5CTSjH1W3wp4Fk3/n7EdkLQ0DtpB7wYQqrEckD8gVAEsgaBM0aVo0jeAbVKUVZjnv+4ZH7AWw4cB2Jv9dOcTNVETYBMFIS+GTZRwhOIlPjBrLoN98VVkKpIN6Uk6XOGas+fbUP3/IKPD9EyJIsuYEh3Hd92x3DmW4XR2FdxCWvr/zhRg4gBwA5hUEAQIUhJIihQQNAIICROESwIiIwNRMICYWECsHCAFKkCqNIEEtYC06Qbp1QvSbwTkrrsgs2aFeeyJMC+8FBYASgBFOBQOIBAI0Bok3KzHnkivYQjQFp0TbPlKuxfEnXR4TxuIAweoc8IAASbsxKO72sDTITWA+zrYSyBZYMoQ2McWAjRl8gToRYuAAokGRMlFBpVkMeBQh3+YokERDjsFcme3QeDaRuFA3fpL4pqfLO+I0boiTzmDal4acYx68gmRDY82IhAHTMbQOBgCBoOeM4v30PtHPy1Q2J2+6SvgRVRP9wnSH/Z2r6uD8KeabBPSa1veuJqHsYHogmqBasRQX5SFN/IjF/VYW5k0fsyoZYQBJsKJkZ2bCAiAvz30j9/84BbIO/XQinqothv7QW1qQV8tBry5EN1p/yMqxxQUTqpwcepTQx/DUQ/KW0Yj7pRKM5SoiJTC8oBNQ4Z3zI0NI2aTDC66kBVDBCFFSUEpimzUV7yi54zVxD2XJnZbShUCSpWnasidoH/1+cpWySsqqExbfhY6yyjYSpe7C08v4psuW8cohwp7V9KELT3W5ybUyRSUrqqNEgR0QbKhLIxtzULBzp0eAjifUgRNoIkUTzMph3KpgiqpjhbQUlpOa2itaj5XUn+hRdSAiTAahkJ/7Am1qXYqPIgZe/wFd1qcgxXsPC18/VzrJWqi9WGm7BNm433ulXvKJt0K2Xd/iry0Ya0/6XUxYEbAgVjurCgRANQH0Cn8I6p/mvxfHLm3Sytp51oYfmTDv9iD/hlLMZXXOog7txQM0fhkEihkw1Iyw9e5SuMMGkv5YLZKfhxt5zZbj0E5YJLx8cFIycDSAGybGkR7mWpcmkIB9WHAEDK/V5g+YLjhYIZvU4N7V4P7UIM7pcGd0eDOcWgXXdKuuOrBxJdDwykMYJzbwwhItNGwHWEMzJftsigtko9CKkIVhVNEGg5S/6sKTHi08lF0BAjf2oL/kPng8W48oJ9/jnIfDbVorx/a3TZJtcJtoY2tvnRL/eOsz0A4IMlSZCCgYOHiq28n8jIwMq2s8tjYOeQ3Vd/UqFWnXoNGTZr5tRTSIwPttyEnXfA5SMt9VRQICgxKGBR4FC5CJISoUxqZyvQLgCFQGByBRKExWBxev9QXjV5GMllsDpfHT3BUlFiTUK5QqtSm51nGv41/e3tC5a9++Znyh9ROpVveQQ+MjgAYAoXBEUgUGoPF4fVLbdPoMfKYYLE5XB4/wVFRYk1CuUKpUlcz0hoZm6ymLdeUM78RAEOgMDgCiUJjsDi8PoPJYnO4PL6omoXWyNhk9Qi60k/4jQAYAoXBEUgUGoPF4fVLTdqujxkAAAAMCBKpOAnlCqVKXc1Xa2Rskml9u2X2CvdTWd+kC8QSuUKpUpvOkimGNAAwBAqDI5AoNAaLw+s3VAAAUVXhAwDgUFk+WvKq0RoZm1xvUH800AViiVyhVKlN38363Fhxf/a6wtKnz7CdkwAAAACQBAAg1AZgrlCq1Hencab1es7s7Rw/3FBKfg0AQ6AwOAKJQmOwOLz+Llw2OhwNNofL44uqeWmNjE1Wt5C3cThwr5+9drwV3kufIz9XvwDAECgMjkCi0BgsDq/PYLLYHC6PL/rnWSfgZrQKJHeZ46DdxoIsO0DBIlXuMK9ap+IgDuE4nIhTcRpOxxk4Excg9NeG89Kd1wTAECgMjkCi0BgsDq/PYLLYHC6PL5oZLQkAAGgIXCCpwPkLAE6DM0c8YjdzNi+yB0QuKTMRlRl0XtGMBvdAmU1X1ptvN7rc7TpG87ptcjbJ0hiIDxwuQqQoCPbOwzeEmXNSFrnJfeHRRx7Z2gEGvmxrbwVdv1xoAWj+qr2uBdQGtGJO0Te9rV3A+d08H+T90NfVBow/UUqdUqEsBTSeRtFICoewmQVSjFgaoi9egCR0pek2NZY55DH95YbPvG03frAl8ghRQYCAAJkW3fgRdRaMr7/EWoAH9fmJACSaaGEgiSBcqeoYq62zTUgg7Y4Tte2mIRbvy6p+5yDEwH7JkoUDMsBWjlqsayFMGph0ZdpkRHb0wVClSJVUi0fwUOC0Zu4YAwAQK6kiyRWpIjJIo+L0eu+DSTQIQQ8UoKFCx/5AizJUuCDs4hS30UktDHCIdT0wkA+GvCGMS0liSjsvP4Bn2kLCgbx6JYB14duPg4SxtW7/MuBYwAnE32q4XsBusUNfhr17I4DypjuAawHiV0OAwcJANfeA7gEZvuDcY5t7IAC830gZSh01BY9IwwINOOF7onM6JYEqqbLHZajBs+NTbS4iOJxYPArzvGoOSkiQJ0/vxm4dKAwehiC+IOKIGUQykUbMJhqJrw4hk9YN2TA0kZwy9wM6IOLLttvrKZhbA2HlmOdEDDHtTit+o+4BbACgQpUU8P+Cl8yXjBeP3+vtP3sA4LO/Plv12dbPajLZdx9+WpfWJtc+eR0EmA3Y7paHAHGN1sMQl7fc5+p93nbFjB/857qrTjrlQ7865hNHhbzhTX/701/edQ0kGlKseMlSpEJLk4GAiISChYOLh08wOzq1HGcdd859J4KAcq4ElsH5Cji5lHgVKudLXrPAQwNem/Z5Eva1P1xDTrvjjHte8467fvK9n33n2wD4wLAv/OtmEeC2fxx2JBh44BvvFwkOGfGlA/Y76D0RYOAQwkWKEiMJSoJEeBhYOHHIslBlYqD5HZ2EkIhYNrZWWipqeho6BmaO2d7axTy8CuWqVj/jw8YGf6zWrUOnLgP8TDM1uazOz43x1AYe9aVpIpzf2LWD6R3vRv6ANZ3476QlhmtL0I9B+GiyCk/ahJqcIMxUUoKF7gGtIYnF5j58FNZkGcNkkMJWCuTKlDVDupYaJNWs0vDtprwH7ibMMp0aWUazUG/laBoipQo83dTU6BnazCgpNDnAw7LT6ZHqMiK5g1MNGeDmo47Rok6OZqINZD9EICAqtTYW8wQR9G7mt+zGlEqcdABPRXCRySqvWk36JluDsKT0lGIbqhzmOa6CjQ83oQ2QSc4Rdi3rKnu+vV6G7eykqmP1VEbS7mX662UQU0digQXGqilMLthotFXczl9Iq6zyloWNBY4CP9PiQEspHy4lgPv4+LfJ2p8vZRlKcIpkoE7uPCCsXLHGos1gIk9ZiMaaoeY5w0l9rbATYicDQY7QgrziB/kVlv9bQS4CHMIB1koSdFNNDbKtBt58kX4x+HN7zyjRYo1Qi/9ykSoo2j/t/YDpTiAB/Tsy0UvU6DE5R3Z+OmQvEJuZ2NL/rLgnBzOGEVstYyDZ/27hRMHtlsRRbtqpJgoP/mPTLkoND5YhG2CmEcVQcP/szy2CR4d9VWR2x4/YapBL2ae9gK/vERdgcPBYMGbydzC26c5P2txTj+L6gLezD7v3cLPe2SEodVOGUt0s7T3ZQnvVGQVaYhFVN9PLPRIT57clzuF0NPc0PKU0XuvAzleTkNezEg7sDVQ5ol9y3Yl590WWR2/7SFIZn1szLcxq7rLm6bXc7F6Fp1PvQm0aN/wWWweF+qRbH5jCDPBZLXFZEMOYhyXTQMeNtCy83kyjCrvBFAWbHw5iyzbsx9aaZPeDm7mpkRrEI/PqLqvAN/enUhegfRUNdLuDi9mfNfAohlwm6+Tft+ms5in3IREFEh9FKB36iFzp/Nxr39/GyLwaLOfoynh/B5TadWRqR+VuxvqDh2FxC6lW3PN9kMuLv0wyBUoUr1sWh4f2uRTWHpbuf7Z0M5d7dKmTe+NA2BmjVtYXml7kgnbeWeOyQ6rUrvubtX9xidWs/u5dMduxhrzFSnjdA/+3Gc+EttUSZGTu07ZkSDzmk94Sbfj1ONcag9LZMPipqEJha5zx6cMQZuE7pra+d/bB7ye18yi2TePTsotkDOaB3Zy9416JznXEicLJLIN0WQFah0d0Wsx5H5i24VMDQXJL3+6QGdnZvXa9JbgPu6PoCC8dSCGRpQNmFuW8909fFM/B4zP8ygw7zflE9HBH01xWf0jYVc208cXJHNpbJy6AXOo3QiZqsty2nhAfv3fKa9c3ePpV48auCMhZIpczU6I0DmcIB+z6NraLoLhWcmDWTwr+dhPDmcOZk98lQYIypjHJRi9MtOUZtpuwuaL25jVRooTZ3D6iS3pP3YBs++su8AigkLuQL9CZOMhm1MEKXPmT+UxdYmN7LL+gQtrXfKcBDokzLbPVYJf29j7Iz61gXdQxvV2euMEBaN4aacM7BSNxv0Q69+uS93Q9yzUvyukmqmgfipK5O+H11DNtvVLlvZDL/mS24Krtj2lBoELQ3G7dEtnweYzPuRjfxfSeFA9VFNz+iMttX5tosVsPC6sztjq2X207t2hpxe/AcXkne88ttfUtdbOYfRy3YW7NsP76SMFVuYs03Rd3kwUnpaaN7Wh2LwqeYfNT28Ea7hEbLpBNe4frtHXgsNZuLT0xmXQgbopXDy3XGBlcohVLa0Wy6RFXivhX6KqCWIYGbTZ4P/u3xI8KSdOGmpYFJ35KO1jK5Cv0skFKqf0oBSUc74Qs4E6XCn4L1PBc3o2nyMo9570zJBjvbpvHybclq5ujuCQdTpKTOORNniOKDE3CK5wjmo0bT7XlW3l7p/MtADNTzbZeHw5hf0Q6AZVwIofNpGZ2Vv4G1qAWsZfvcjIs3SrV/qDNX9EGa6WW1Yv0RE+UX5E6v6uGwfImM3jRMzjo9i7v2Fb7HXsfPbouitqaeayMi1iUWX0ODtuweacNlO3QrBcv4fwOvgij4CgG+qmhGAq5nx2N1uHHqXwcj/z/nI7W4idffRu1zmJn+x7fSmcqzbIMvIuvmz6gdOqastsXsiIMvLVz5hXcTY8dYynPMBd1o/K+cNzA7YA4ZEg0wspPbxO2EE5ky7yuiPEHt+zWXGRYicvkCFTNjXtxLE7bKeuvvsI2iEtuO/JOTFpEWjxD1vYfN0Gt5bN3+8kNnPzyn2ajzm5vfBHbKdHCqq/imekKtMuN5RRxmYuSIdywtD8VRd0XfeC7WwmYRf7c8a4Az9G/0dW4E+TAwYVDms4JhZfspeBdM05tGubG5bRt9CRUfKPMlwhbJ2wkE7xFDH2fboepVqJnILy1X2IrPoKyg/40PqUF+wpmj5eO+2XxnDjxR4Lr4N4+yPuiT/IoNkf5l/8Z1+MVdDQZfH2mFpdCFQWNXR9UqMgid30cPlmzoLU60r4S1hd9/h/dy0z81tfcR/ndFNxOv4Do6rBqzZByvwvri7ddegD7NGG/RyEnv0406OLQJ2fXHdi8XXttz3bdF0lNcA9bz2iTqO1qbU1phws6b3S1xITd4zs9iutpCsHtyvXV+Nke8jaYV10l464ntUMUdmPtngbdKqHekYlcdRCQHRp0lyiGZbF6F17uYiVbCa24v8mQuO0WIT64Z21gt+7bwiWiNLZL9lrqcLmnWpoORRT2I92RK0IRtxnkkNKNVK6TbQ57cf2lORQ8X1QjW+VFtF0cMsYH8nvjCOIG8y6utq/1dWylMOxGTvoz4N4T564YsujwTjQ+6uYRP65c3+VPO9G593rGJTgQd9r1NPRjf/7Jp4ql9qUAkTSz3va6f13OVuKbaE48XfuC+bc5z7edYxsXjAHEihniKG9X+FD4IdHox9teFm/dlPgxGw3sob9zg6ycEj2DbsxFiN3ZWkVpE8e8eGBI0MFgfSFt7whwVEzmDmE1WIBs3FFROhUIlE5NVjTmDgsrypbP48L7LBlMVZVS7DebJYFqpZplJvrD53FWVlQOi4A9dDc4XVox2dRYsWO6NFg0v5jvIl0gOXk8kvOCi8QvBjJWvbU+giX/ou2hmVHhLsQQ4pB0dKMn/aOjUF6dhU9H5Qfho3AcWIsMTldUTgUCketNF9QGM936D9tN0X4dmqRvUCr8ZpM82KQ0igpoPBN3KkgrhKpdi1eZgf34MowRvSy0LMuYBeyuQitn0wkF4k7E4rfi07Z0f2kaftlJmZS+JC1tSfrdhQyxva7RX2JF+cS6Z+XdrGcF9IzyWMFnS/8QZ7qNiooMYA8tSYYlvZGVI5x/6AdC5h8ZShpxQZVXLnDC3I2hpb9cV11X/vyaWFN49drSPLr8zndgBTIwVVE+5Q9Gf3e5P7A76w34y85CRdOI1qeU+k1mmb9GqdPUKrVgNuEFXafs+706dbB7bNOiMUConBmumrl/0rHYyt5gIPL915+/em2Ja09bu2vvmrKKBcoKuajZmiv2V8pVGl+ONGA0Sf21OTFdoQ//k7asFr8weF5ntqbZZFT5g0rL4t8aF3Ff5fO1OaIB4AKhla3D3UhOcuTJgg+pFPWCdQx7flMlRqx9nlM8Xu1bKC5YX469ARO932Eyl5uwk9lud7G7qASfaMgyywJFsIBU8fmr0NQbTNbmD/egtq9+FBEbWfC4d4QQdSmdo5WJeoEUKSnHWri/t09kfarjo7R6Ho1kv1mGZjvELIe4bqxtwFBPM1hQ4/Q35l7CVUzSKX95amlKXadZnVPRKQJ3NV+Nske/1IDK2OL5BuOQ971l73Goej2Fw4lckbP9FnnNQwsMsk/JQ086JjYumACE1JkNl7EXsRtSZsD1yzMrVv2++PelS35Y9cOKL2bWLvp54mcQ/bzhUeHePb/u/nXvI+/zxn17/5/+H8xlPdo4uQu5Gzn5aAMd0BYMzQwsYAR/ZYEbyLLaAqsz4Kzpaz3GIOakdWd9V1FE09jrFfxmYIElD2NJRgq+laj6Dgez6TLSUgdAw4HwQnW8fi+LdAPZk4X1a20NgZH2lntvFdcUWO01juJpb7/wAQm/iirKNmU3R7ePjibkdeq1vQ6HvrdHb9e3GfXj1W06WzafIbzZy7HqleWE/cZvuClfpqYAE/AgRTbmZrh5NDQes9hGF5rqNbIel1PWW69pHKDWzTEY/9ZSyZ47DMZ3BsBA5g/qDX12h6G3X59vG7biTcOsW1PUzK4XDMbzDZnUfXdGWGnmIQeYQw6Y6nW6ZD2/JWYS2Om9yPHQaJhpsYMZP0Ai3kxJTrnBJ1Fr/2Uw5mwYpLVTpWmxWBTBgMpiHOmYbbAKxJ7K/AR0qyHazxrNE4q/3cHtThgDxjxNV4c2t49COE2lnFZTSNzTFOppDcAhi/9nQHC5J+AROl0l3nRt0mv8qkebkfiNjLThwPBygL2iKI7/gC3yX7/ykkm/TNYK+YsL2CJTfY4smJcv66pXm0QF3OX54x95NQM9KqOLTA5l0S+QyBTXzciIW7UgOzSOGLfSuEo3j1XvxI8DUf+WNGK7JgLoHo4/BNec+GX4tKUXdKUoZ7cdO3TE28T2jybiP6xCLW55dDCar0kYxxWWlwPuNeYUFaHxscMf7Ah9dYG4ffzT4OLF1RACiocj4doGC42tcosy3QVSSUl5W3fGOBAVl+DuaTQRSdzSTHiyT1tDXx6dn+PhsepBwa6zpk4UpL1Pr+91OHS9vXq7IyodtV6P3jaY2f0Pg/FyUSZ10UudtAEkvPpf97o4idxt9rxHe1+S2v2Sf4OOL1B1JjQSbl5iZ4om3wdpEtoYEzE94ik4Jj8zPlH3MKa26UzMxIFFwtPiuMjB6pvs/mMx2fDd7q16CtU9dyr8U6Z4OF7xTxVXtIDrTEnIigT/IfmetFl0h+hXIZkkTEz8ZOKmJdHtljpqPeU8J37d7hZBXQkefzo59tgr2njkNE5L4IiNZZlA8Xduji8osJiaudmlBjbZGnWd7VGrZYUNHKN0kCGYn0mfx6ePRNFT/OmMnSzeEsHfIALp8brsD1wdrsnxydGO0avEY/jogbOc2s794A/kRAoKmw/i+RKtOmKJHoEbJvIY4MrF/5YurgjWUu0E3j703+ImXbNurFHZrFy8+Xk+FnAFXSD6A9ir9yZLJ0omJo/cfw/aUbepfhOY/BqvTV7FDyDOI1NmX9F///e6VSVLStb9kKHj2PUMQPTN0h61TlbP0h+3gKtrYBsj6+twKMcOL96go/PNdpv2wJEIyS429zVxhUIhJCPZCdg7uMdahRm8s5SXm0U3c7lxpiWLZykpNh1FcEpwmRkZNDw+dURlAgOycGGFdSoQ4PYFFYWFYxSvorzDHLMyK2A2ZwU1xeWYlLSKmRbAPy7ACVSWFVczsnBydWNPCIga0ikmjek1v62qYWUKbtkjSsav14tWotfpCgNiY367TOnT6sz1N6uMJ3a9qhkAGKS6jqo3Xh6lBrs2k4X72Rm39Rgps4NpNvCYmN530pNGYrYNU78w6qvJIl0TP6dQLlPaadsMJUqNrizIA77l5lbJyXXHh3qHlitefhAPqEh+PcGp4Y5Qqy+RxFq1RKDWiQk5Xw3hGPNWjqCTDryuS3QqKqXSKo1FE2xXAibSUitUl6b1mZyk1cbWoMouaybsMNT9bE7KcBQvgdZPNVbr9IZGVXZAr1M1dihs3STV12TyFTWJlH+FTP7aASox6sLRvxswRYCP9PbylUXZGnXVoVmhUyyXFwZ5NnuQpyiUi0XO2UOaKk22qqiX7+2UmaQsnkkho/rnCOnPmiky/gk66ySf9zaL/hbAnN65bqNLawmqOxAn9XUPzcnp+SVLw9a9MXGf0DepFX4pqupJu+JXVXHVzzfpjyqwYuDgQDIqKw/nGlm4cmdRbwiMflIjEZ4ssI/91GqL/Lf38bLO2LzVIXABJSmQcmq0OrbPKRVL8rMMn07LrimYVErlWGSK+PeDTBLTopCzzKAP3b7RO/1WQlkNufivoIMDFhb44lBDR6bI+ITE5PfTUs7rGlDV43oSy+rJU7L+LCV/+2FerdaSG/9LMXgXpfJK11cmV7Tg0R+kxuz/K4OkTecWZKBpWRt1eN+5HBL1m5TEJSmoL5vKk92XfyVnadPdFHqiA8MAJcvN1HeRm+5RnR6ud5el463ANPgARdCmRE1Wpqy+nIB9icPcxcWvHClJwv/+f9lPqKLazPs3KlJX+oDJJNUXusD7KJlZSCyWchKL6EZDloCsTVzIzU07HJ/FM0OOvDu9mfTTPHqOx252YwAWC2EwEBYLgA69xdESt7liS265wOJPAh+jnG6NWOEyO51us0Ls1hQ48bhUTAYOn4FJxWHfxNxMSb6BQd9ITrlZm2tXCYR2jTXXrhEKHCqwM/7EI1mH42g8A3BmXyrOmi4RWZeV7XHkykwiUpGMk+ilGw0Mwu+YMAwWYBRNgoG37s7UrTPBcBzpXxKRi0XEFwrSOpV/Lqv5E7ziYXcQvKR/SFgJNrrIkfUn4ibKf0RcX89lmgcRz+1mzNarauos/KgVLtRLxOxvhRTy1n5Skq6jwGMOypW1OgnH4xX1QZXq68iR+xJyhJ4edjQ3XKeTiqaEgNqfqO/KjwjIVXVaKdftFU77VamvZQv+vo/k+59Eetge4+0PO/zvAzm+mp1NA6tuZjvk7aw3Bd9mpZcfsXwc+4Ev7oN2zRFzehnQtc7U3FKb346pEJa/fJvs3bUpnmMdEOdJMGjmJVA0YLdnwXu7eUByr5PdCe530lbE3hnV0bm2E1ytu2VbzdpVVMzaqWf11th3tnWsSY+btcO2lqMFB+rGuNq8tWnB7Skn5a37d+yvvCuVncVF17heNCBxK2ld9zhFqPajVmx2gBCPtOeayLaytHPvZn+IOIpqL+Lc66IpvVM7cp7ZEuOI+wJ43Hvv12bKRdrjCQHxN5j+IHA3DumwmEl5FWme9B8a2OrGr/T7Nvn6AbJuw+gVcGHsa3TVn0vFBZeOryVJfCNffC6RloPOTALnqjevPhdqmzecK7q7q86tIirgs2pwkx0eCy52/FseWC/Ezl3cYU6/DBw1zB82H2xoNB1cMHzUEPDtMfQOaw825ov7y41KUa74lbfcDJGqUikOmsxif6VSxXOQjyra/NiepPTjGKfEJZwoqx2V2ApXSBpqZRMul2yioWaFpJBSkLxbYt/SmqF2cP9yRlbpsvmUgt9omdE+8CJGXc2TeGS0j1N/WlT21HYam76WmLEQj5u1ju96mLXtg9srDk1Rn6P5QmsRU5pTzhTbRAyG0WnabOY/PfIATf4zk+nC6kWZNsFwRfnqPQVg7ldLUKnyG02q5mC2hX+FlIPyoXgoH2rj+lHtKIguk5VQlnbUE1YU+VhiAn693JxwNC9PaW8srBDmZdBOVaYv78mkvU3Cqq5ZEo0J9iJpbn1x1QOBk5pdU4DzqT9NpicRcOtzTYn9z3lDYaXYnm4+WUdYTqUxTpJwjmvmBBPKVvwvEqyMdoxLamokixz5kSvPPIdjEZ3Id3AE7VMKD59dolTGq8rNV/ALhYFzzozPTmxKYeEFAhYr9dVf5nnSp+cXyQV5Bf0m43CBM/YPmPLz+03DzgLOSCCazK5n2mzMekU2uHKOZCtoTh2d5Dp1pVhcrdaKKyslak3kLGjV5NXVxMyldALeO6y0iyt0rXmyGlrtTl5iPQrVk8QBwa7+16Prpltbp8JFmK5D+qKtQ+VF5YNWENrHMGbRDQw6XWekScFEaxbd0VBdjOLUMCz6PjoVQmPDgO3mg+YHoK7y/eb3mxT9vQW8COWGcDV3WYLsrdllIlGxXBYrZUJFRoRxmfzzuFT0DTnX2tltz11FPU7LvEilXMykXbIODPVbrcMDx70dHTZLW1vfOZtloNNqBXi0tilLb1g8SHnt8Cd3D1HSflvmSrpl4mWaeaU9dS3KMpJK+3yQOrmczcJQ02vR7mRnUkmjRiHxNHBG53W3dYNVyLKVFflTgQCu3hUVZRo/v6DY2s/97MokSWBXMv1mEyvoyBFSVu//eoBTVlAWEH6ENJ8zn+2db17AHk1O+RpbZQlaArkyX73AoK3hyiot49GM2Ew6WhC4FLzkpvvsoyBAHsr4bN62xk+cy5zoo/Z99umOKTIB+mHHthPzAOHuTOkSABH6y8HLacd4SkEw9KB1rBV8UubxWK0e0211F0Db58C21osHMWQM1noxQuyJaAtGlHAQ8lwK6C4Org2uOdM6gUX5/X/X/13b3zPVBv4Lz/ob/q4Z+GxtB15dw+WGS7yKyxX4NfuD+8HC1Na21pbeH1t/BMffydw88X/E9+j0UwUBBKs0T8iVFmSunqKm4H4UBDDMUqsQLO7ZYx6cNL+xzTywwwzikaaCNtA1env5KuH028eYM6Hx7ceIN85Elm8ZfwjK7s2M/zczEcezsuj5QhHdoVE8fi6bYRcJGfm5DBYTnFSqk5Dh6zVfH51fOAwx8IHeR8+3Eh9pJ9Vn1wmOVALgdKSmSc90DnTe+NxlfxGmai4L2f6Fj8rzigGv2Q4kEMi5DFTN/lgG6Y8eADZjxi0C4VYG4SJhfRHB14Kx5Ru7l4N/BZ3LNi5YBuKUK8YQS4eXLxxevhSxdfWCD+lSL5WnZw1hHGlpKswQi6d3U8EeLLHyPoF4v5JIdNwnEu47CDYyhYqzRAGFVFJDuSQ+Jra4NPc0i0JpGB6//uNPoUqb5EaA5HcZu0D4l6kvdqp/PReTMByfHHY/PdcWfpGVCc3Gs97xog+hEiJ8BDmG35fT3n/9lNdPPvl2ZmAjQYBWnjkiRN7rU9vvddaSe31s8F6fO5F8oQaQfktzLpkTn5hWsXiax+KpkqJXPq1nTfJx3UfT0k+UO+yQsmojjjmUTPQTRqGvMkp4h0m+MOEI4ukmJqBjTEB7cgoVPXUOlDtbevIU6rCnU+/F7MDDHne+F8/3Jl78QU3a3JNLrUc9+VTP0z2GuiUmgsTjWcpt2CNd5xJNzPPw9Glx8nHd7JTG0lJalXjRnfqWPPmQ6nm609BE9V2+0DQMvOgHgETS2ge0fcmTd9DzdLORkiq72mHiEv0qDFOaXRokRv9LzP8oseCzxNjbxKJ3EuNfJCaerbb4HQBrBbYD/3/fYBK+YzucnTzbxXY7e8Cm2N7Y9I8VmknAKPvCAFrZ0WyT3NUM29lVF18Ej9krWD/oDrIze5we7TvqFz4O7lJaRKDc8p4NzBQjFuFY4x+796a/rH3lT2xJUX16lffcgcrluo+4c3SscwkjoBrYD1v1UnD9z80dBQz65TRvljYt6wdlOWkY3Hsm2uvdc+9bhPQLgD8AWgP53BkI2TjbzAbZO53mo1zV0M6yA9numgG2efJgvQzEpnrafQT4P82M+mCu0mirT59uVLh7x4yQbWaD1fn0hvOoG7aZIxgJ5GWnUYY9vl8WMuwsu8mOsydwIq0YBwPHcakLsbPsZqfjZIBXdxsPiOnHN7ofA7HY4Cfd3wA/4FTuZ5dBQYYogGyTZ4zLSs+yWBZkSatb61gmAJMvmzNC9krXhxwZ4JWt0gCvEU+sPD5XDuSsnWMDMnM0AeWGGgi9vgXI6TmIwXjx5HeZYmdg79VovIoEeLt9EoDYPCG+hlxMxNxzYhrhnnkVcH5hHIEmrIZ0rCWmAJyEVC8r87iFKYCvXJQnEGjE1UOSgP83hrPQ4euN3JKFfadttZ4wGPiqqfvQAxtbf33RgHhJ+tX9aEhsfOHrhfD4ZoqHUXYxX17Enive300gp4aAHQdLYZGwkOhUtWJnRWdm8/LEfThB8u0VXbn5XgQIkBb9fGb93T/xyr8RYWG/AXz054xmAPjqvficq13q7OUdkAgwAAGUJ24E0Oytjv813F5+0/oKjjawk+p3HsKPl6dDsp59V1EwlL3zf5DPwQ5g4q9HyT/lSCDqKdeOf3/duo8OgdQ29mG7TykLv89JKG4qAtZ5UIaycvY1cZ+UDCa+1NXoyxWXn9Cb1FcQ5dsheUB0LhH58BhAW4qMoYoniJSXYmQJ8IASmHeCM6VlMCvF1GzZRQAZQEd43XMf5/7gnmTutyjXDI2M4SjMxk/zIZPfZ5MMVy8B3ecXr5RaG3Fu1DBFX6FN3/n14lKObwezRRaD6MQcqQW/2uM2Yi4pBaRsKUr78WaAGVvWBuFmwp5R5thIq8fMuFUH4AkrQA42SAMTaMAC4rMnbxNsGKTaJVQH3wqJbE8oAFcldAuk598r8gx3ruM0FI/ZcB0aY8f9A5hVcjfgT+wgXNMc5gQoO4WdnD02+yCA7prIgANhV3T1G/H6Rccx8bhYlt6HQPW1hXQ0oFkPxCMSmocfj6G1nFQrYV9L7qn0NkPELj8d6yZEOjYH8NKi1uJx+9SYpPQ/5bmLsiWYs4rPGJB9sChrknHaRcUQWgCsj69+6TJWxDgm+t4Tlx7seacsEgiFMAyt0A49MA7zoXD+2LaTziRvCsw7HIzdVoYBQG8AW+BHaAlgPNkj6rCKO/oJu0gAsBosXhEd1yxtqabYl/4U+lYFAdEGFIpg5DLIniq0294mothEZUfcVeJxEJzHx8Eg3DsujNz7x8FRbcTwa2zouAhkJcfGkSLbUE4n1YRQqYtQas2iEZ2sB2zVrlWNNlY9OriFX51iDVubNOvx+bJxh27ZeNieYcM1bOyjbXqcZLBbkFumuzQxc2BPhg3M25P6HHrtV7V6RdCl/OmqRMKfeEh8fMIwcb2B2Bjl58hXEF9Sk5zsRri7uZSh0JWDuqwSZkRhgt4CGlqmQSer7QKZqov0dHprqNpLPTARvZ7YNIRwZq9aXHXjgTwT+bcG1QvWFtrecb1BPI2rOgNM66HVSUIf42gDgOHOBQNn1HpNndetlYmmXpbf0TU467wLGJhY2C665LLPcQp71d/5byT0hS81+do6Rx0j8jcxyesBV7/iqmbXKGTLWap/Ug3ltxhop95qNxOzdhZ/yNVRl3zne6qsd12PPv3BQS9H4dz0OsKP7QC3QcNGDNlj1Bs8/uFVqMgyxUrMs8BC85UqU67CXz5UaYedkl7NqL8W8K9jvLQiIQQUBUVDSCgGioXioHgIVUKJJZVcSqmhw4QNF7600suIEDFS5ChRhTz0v9nIjFaWsKDHkCBeugxHwO1FNuWEJWJFSKSJGQvKm96ihxSjio+a1kmnvO0d73rPIYd95GPholFEWWqxFZZbaZFqvxl3XGSwTdgUR5x/3fM+IhKCDabV0MWFCF78BAkTJU6SNFnyFGVbzWCVb9z2rRvulPNId0RXQ18DsvcUP58v1vFFfEGUf2JLe12L122LZEeFIpmISu3Ib8U3racxov2UhuNaz7ntCvFOcyvTvsiPnxP+x/fJTvfxAz5mL8a75qXjaTu+baPS5u3qDzG6YQZstOM2yjngyOOA6yauPeKgLm96BxsGUHDgAADIAS70gEDNsDG+XhEyYZdolo4PM2xN/cA9p+6dFmW1Xw2DzovfLn5pjw3/Ylgx1OOFQoFkaK5Das7oau/v7YgS764nBWMivhzLZVG/jGhxw5/04Ue9I3t7nAEmdKT2Heiieo5vqW+6xKNCGfq3GQf1bp3BZvJy+7K2upYevuD9mJt4CKsAAAAA) format('woff2')}
-:root{--bg:#F4F3ED;--ink:#22251F;--muted:#6B6C62;--line:#DAD8CB;--card:#FFFFFF;--dash:#c4c1b0;--purple:#8B5CF6;--teal:#0E9F8E;--pbg:rgba(139,92,246,.16);--tbg:rgba(14,159,142,.16);--green:#16A34A}
+:root{--red:#DC2626;--bg:#F4F3ED;--ink:#22251F;--muted:#6B6C62;--line:#DAD8CB;--card:#FFFFFF;--dash:#c4c1b0;--purple:#8B5CF6;--teal:#0E9F8E;--pbg:rgba(139,92,246,.16);--tbg:rgba(14,159,142,.16);--green:#16A34A}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1A1B1E;--ink:#ECEBE4;--muted:#9A9B91;--line:#34362F;--card:#25262A;--dash:#4B4D45;--pbg:rgba(139,92,246,.24);--tbg:rgba(14,159,142,.24);color-scheme:dark}}
 :root[data-theme=dark]{--bg:#1A1B1E;--ink:#ECEBE4;--muted:#9A9B91;--line:#34362F;--card:#25262A;--dash:#4B4D45;--pbg:rgba(139,92,246,.24);--tbg:rgba(14,159,142,.24);color-scheme:dark}
 *{box-sizing:border-box;margin:0}
@@ -16,21 +16,29 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
 .badge{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font:700 13px FigtreeHead,system-ui,sans-serif;flex:none}
 .lead{font-size:16px;line-height:1.4;max-width:320px;transition:opacity .35s}
 .lead b{font-weight:700}
-.stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 14px;gap:14px}
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 14px;gap:14px;position:relative}
+/* ---- layout templates (set per slide in render: L-statement, L-check, L-center) ----
+   statement: the text reserves 3 lines, so the visual area starts at the same height on every slide; the visual is centered in it.
+   check: same reserved text; the visual sits near the top; the answers and feedback are centered in the space below. */
+.L-statement .lead,.L-check .lead{min-height:67px}
+.L-statement .stage{gap:16px}
+.L-check .stage{justify-content:flex-start;padding-top:16px;gap:16px}
+.checklow{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.midlabel{position:absolute;left:14px;right:14px;text-align:center;font-size:16px;line-height:1.4;color:var(--ink)}
 .foot{flex:none;border-top:1px solid var(--line);padding:12px 14px 18px;display:flex;justify-content:center;position:relative;min-height:76px}
 .next{all:unset;cursor:pointer;background:var(--ink);color:var(--bg);font:700 16px Figtree,system-ui,sans-serif;padding:13px 40px;border-radius:14px}
 .back{position:absolute;left:14px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);font:400 13px Inter,system-ui,sans-serif;cursor:pointer;padding:8px 6px}
-.cp{color:var(--purple)}.ct{color:var(--teal)}
+.cp,.ct{color:inherit}
 .g{display:grid;gap:2px;align-items:center}
-.cl{display:flex;align-items:center;justify-content:center;border-radius:4px;font:600 11.5px "IBM Plex Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;transition:background .5s,color .5s,opacity .5s,border-color .5s}
+.cl{display:flex;align-items:center;justify-content:center;border-radius:4px;font:600 10px "IBM Plex Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;transition:background .5s,color .5s,opacity .5s,border-color .5s}
 .plain{background:var(--card);border:1px solid var(--line);color:var(--ink)}
 .gh{height:18px;display:flex;align-items:flex-start;justify-content:center;font-size:11px;font-weight:500;color:var(--muted);border-bottom:1px solid var(--line);margin:0 4px 3px}
 .hd.mv{white-space:normal;line-height:1.1;min-height:25px;display:flex;align-items:flex-end;justify-content:center;-webkit-hyphens:manual;hyphens:manual}
 .hd{font-size:10.5px;letter-spacing:-.1px;color:var(--muted);text-align:center;line-height:1.1;white-space:nowrap}
 .nm{font-size:12px;color:var(--muted);white-space:nowrap}
 .nm.you{color:var(--ink);font-weight:700}
-.pc{border:1.5px solid var(--purple);background:var(--pbg);color:var(--ink)}
-.tc{border:1.5px solid var(--teal);background:var(--tbg);color:var(--ink)}
+.pc{border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.tc{border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .q{border:1.5px dashed var(--dash);color:var(--muted);background:transparent}
 .ask{border:1.5px solid var(--ink);color:var(--ink);background:transparent}
 .cl.pr{border:1.5px dashed var(--ink);font-style:italic}
@@ -42,10 +50,10 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
 .pk .bs{display:flex;gap:4px}
 .pk button{width:28px;height:30px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 13px "IBM Plex Mono",ui-monospace,monospace;cursor:pointer;padding:0}
 .pk button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.opts{display:flex;flex-direction:column;gap:8px;width:100%}
-.opt{position:relative;width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;text-align:left;cursor:pointer;transition:opacity .3s,border-color .3s}
-.opt .ok{position:absolute;right:-9px;top:-9px;width:26px;height:26px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center}
-.fb{min-height:40px;font-size:14px;line-height:1.35;text-align:center;font-weight:500;max-width:310px}
+.opts{display:flex;flex-direction:column;gap:5px;width:100%}
+.opt{position:relative;width:100%;padding:6px 11px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:12.5px;line-height:1.3;text-align:left;cursor:pointer;transition:opacity .3s,border-color .3s}
+.opt .ok,.opt .no{position:absolute;right:-8px;top:-8px;width:22px;height:22px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center}.opt .no{background:var(--red)}
+.fb{min-height:32px;font-size:12.5px;line-height:1.35;text-align:center;font-weight:500;max-width:310px}
 .lbl{font-size:11px;color:var(--muted);text-align:center;margin-top:4px}
 .tile{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:3px;border-radius:8px;border:1.5px solid transparent}
 .tile.on{border-color:var(--ink)}
@@ -155,33 +163,150 @@ body.ed.m-edit .phone{cursor:default}
    "html": "SVD works with data. Here we have\u003cbr>a matrix of user ratings for movies\u003cbr>in two genres."
   }
  },
- "layers": {
-  "title": {
-   "hidden": true
-  }
- },
- "adding": {
-  "title": {
-   "hidden": true
-  }
- },
  "layer1": {
   "lead": {
-   "html": "Layer 1 is rank-one matrix. Here, it reveals an underlying pattern within the data."
-  },
-  "matrix": {
-   "dy": -10
+   "html": ""
   }
  },
  "layer2": {
   "lead": {
-   "html": "Values in layer 2’s \u003cspan class=\"cp\">column\u003c/span> are positive for some people (Alice, Bob) and negative for others. Values in its \u003cspan class=\"ct\">row\u003c/span> are also split between positive and negatives.",
-   "dy": 12
+   "html": "Layer 2 corrects for layer 1 by taking an individual’s preferences for genre into account.",
+   "dy": 10
   }
  },
  "check2": {
+  "lead": {
+   "html": "What best describes what the row in layer 2 captures about each movie?"
+  },
   "opts": {
-   "dy": 30
+   "dy": 37.099999999999994
+  },
+  "row": {
+   "dy": 10
+  }
+ },
+ "ideas": {
+  "idea1.text": {
+   "html": "Describing your taste"
+  },
+  "card": {
+   "dy": -10
+  },
+  "lead": {
+   "html": ""
+  }
+ },
+ "_sections": {
+  "sec2": {
+   "html": "Layers automatically detect patterns"
+  }
+ },
+ "check-l1col": {
+  "lead": {
+   "html": "Compare the column of Layer 1 \u003cspan class=\"cp\">with the original ratings\u003c/span>. What best describes what Layer 1 captures about each person?",
+   "dy": 5
+  },
+  "rows": {
+   "dy": 3
+  }
+ },
+ "layer1-product": {
+  "lead": {
+   "html": "Recall that we multiply the \u003cspan class=\"ct\">row\u003c/span> and \u003cspan class=\"cp\">column\u003c/span> together to get our Layer 1 matrix."
+  }
+ },
+ "layer1-residual": {
+  "lead": {
+   "html": "Here’s the residual, which shows Layer 1 subtracted from the original. What do you notice?"
+  }
+ },
+ "layer2-factors": {
+  "middle": {
+   "html": "Here’s Layer 2."
+  }
+ },
+ "check2-col": {
+  "opts": {
+   "dy": -16
+  },
+  "lead": {
+   "html": "What best describes what the column in layer 2 captures about each person?"
+  },
+  "column": {
+   "dy": -16
+  }
+ },
+ "_order": {
+  "list": {
+   "ids": [
+    "hero",
+    "matrix",
+    "ideas",
+    "layer1",
+    "layer1-product",
+    "check-l1col",
+    "layer1-meaning",
+    "layer1-residual",
+    "layer2-factors",
+    "layer2",
+    "check2",
+    "check2-col",
+    "taste-two",
+    "hidden-genres",
+    "check-l1one",
+    "check-l2one",
+    "taste-rate",
+    "taste-fit",
+    "predict-real",
+    "playground",
+    "next"
+   ]
+  }
+ },
+ "hidden-genres": {
+  "lead": {
+   "html": "Note that SVD found these 2 layers without knowledge of movie titles or their genres. Instead, it discovered genre presence based on numerical patterns in the data alone.",
+   "dy": 22
+  }
+ },
+ "taste-two": {
+  "lead": {
+   "html": "We can think of Layer 1 and Layer 2 as values that describe a person’s taste in movies.",
+   "dy": 14
+  }
+ },
+ "check-l1one": {
+  "lead": {
+   "html": "What do the following values say about Erin and Frank’s movie taste?"
+  },
+  "grid": {
+   "dy": -16
+  },
+  "opts": {
+   "dy": -16
+  }
+ },
+ "check-l2one": {
+  "grid": {
+   "dy": -16
+  },
+  "opts": {
+   "dy": -16
+  }
+ },
+ "layer1-meaning": {
+  "lead": {
+   "html": "Layer 1 assigns each movie the user’s “typical rating”, regardless of genre."
+  }
+ },
+ "taste-layers": {
+  "lead": {
+   "html": "We can add Layer 1 and Layer 2 together to recreate our original rating accurately."
+  }
+ },
+ "taste-rebuild": {
+  "lead": {
+   "html": "We can add Layer 1 and Layer 2 together to recreate our original rating accurately."
   }
  }
 }</script>
@@ -263,7 +388,7 @@ body.ed.m-edit .phone{cursor:default}
   // ---------- edits: text and position changes made in the editor ----------
   // EDITS[slide][key] = { html, dx, dy, hidden }. Saved into the svd2-edits block above.
   var EDITS = {}; try { EDITS = JSON.parse(document.getElementById('svd2-edits').textContent || '{}') || {}; } catch (e) { EDITS = {}; }
-  var DRAFT = {}, SID = '', INSTANT = false, MORPH = false, phone = document.querySelector('.phone');
+  var BOXN = 0, DRAFT = {}, SID = '', INSTANT = false, MORPH = false, phone = document.querySelector('.phone');
   function getE(s, k) {
     var a = (EDITS[s] || {})[k] || {}, b = (DRAFT[s] || {})[k], o = {}, p;
     for (p in a) o[p] = a[p];
@@ -321,6 +446,18 @@ body.ed.m-edit .phone{cursor:default}
   function cell(parent, w, h, cls, text) { var d = el('div', 'cl ' + (cls || ''), parent, text); d.style.width = w + 'px'; d.style.height = h + 'px'; return d; }
 
   // ratings table: header, 6 people, optional "You" row
+  // a faint rounded border around a matrix's own cells, so they read apart from the row and column around them
+  // id: which matrix this is, so its border glides only to the same matrix on the next slide (none = no glide)
+  function boxCells(g, cells, look, id) {
+    if (!cells.length) return;
+    g.style.position = 'relative'; var b = el('div', 'mbox', g); if (id) O(b, 'box-' + id); b.style.cssText = 'position:absolute;pointer-events:none';
+    function place() {
+      var l = 1e9, t = 1e9, r = -1e9, d = -1e9;
+      cells.forEach(function (c) { l = Math.min(l, c.offsetLeft); t = Math.min(t, c.offsetTop); r = Math.max(r, c.offsetLeft + c.offsetWidth); d = Math.max(d, c.offsetTop + c.offsetHeight); });
+      if (r <= l) return; b.style.cssText = 'position:absolute;pointer-events:none;' + (look || 'border:1px solid var(--line)') + ';border-radius:7px;left:' + (l - 3) + 'px;top:' + (t - 3) + 'px;width:' + (r - l + 6) + 'px;height:' + (d - t + 6) + 'px';
+    }
+    place(); requestAnimationFrame(place); setTimeout(place, 700);
+  }
   function table(parent, o) {
     var cw = o.cw || 40, ch = o.ch || 28, nw = o.nw || 40, g = el('div', 'g', parent); g.style.gridTemplateColumns = nw + 'px repeat(6,' + cw + 'px)';
     if (o.groups) genreRow(g, 1);
@@ -332,20 +469,28 @@ body.ed.m-edit .phone{cursor:default}
       cells.push(row);
     });
     var you = null;
+    boxCells(g, [].concat.apply([], cells), null, 'r');
     if (o.you) { var yn = el('div', 'nm you', g, 'You'); yn.style.marginTop = '6px'; you = []; for (var j = 0; j < N; j++) { var y = O(cell(g, cw, ch, 'q', '?'), 'y' + j); y.style.marginTop = '6px'; you.push(y); } }
     return { g: g, cells: cells, you: you };
+  }
+  // everyone but you fades back, so your row is the subject
+  function dimOthers(t) {
+    t.cells.forEach(function (row) { row.forEach(function (d) { d.style.opacity = .3; }); });
+    PEOPLE.forEach(function (p, i) { var n = t.g.querySelector('[data-o="n' + i + '"]'); if (n) n.style.opacity = .3; });
   }
   function setYou(you, obs, c, ask) {
     for (var j = 0; j < N; j++) {
       var d = you[j]; d.className = 'cl plain'; d.style.background = '';
       if (obs[j] != null) { d.classList.add('mine'); paint(d, seq(obs[j])); d.textContent = obs[j]; }
-      else if (c) { var v = predict(c, j); d.classList.add('pr'); paint(d, seq(v)); d.textContent = fmt(v); }
+      else if (c) { var v = Math.max(1, Math.min(5, predict(c, j))); /* shown predictions stay on the 1-5 scale, as real recommenders clip them */ d.classList.add('pr'); paint(d, seq(v)); d.textContent = fmt(v); }
       else if (ask && ask.indexOf(j) >= 0) { d.className = 'cl ask'; d.textContent = '?'; }
       else { d.className = 'cl q'; d.textContent = '?'; }
     }
   }
   // a layer drawn as a purple column times a teal row
-  function layerView(parent, k, groups) {
+  function layerView(parent, k, groups, factorsOnly) {
+    // factorsOnly = draw just the layer's column and row; the product cells keep their place but are transparent
+    // (opacity, not visibility: the slide-to-slide glide skips transparent objects but resets visibility on the ones it moves)
     var cw = 38, ch = 26, g = el('div', 'g', parent); g.style.gridTemplateColumns = '36px 34px 3px repeat(6,' + cw + 'px)';
     if (groups) genreRow(g, 3);
     el('div', '', g); el('div', '', g); el('div', '', g); MOVIES.forEach(function (a, j) { O(el('div', 'hd mv', g, a), 'h' + j); });
@@ -354,8 +499,9 @@ body.ed.m-edit .phone{cursor:default}
     var colC = [], cells = [];
     for (var i = 0; i < M; i++) {
       O(el('div', 'nm', g, PEOPLE[i]), 'n' + i); colC.push(O(cell(g, 34, ch, 'pc', k ? sfmt(COL[k][i]) : fmt(COL[k][i])), 'p' + k + '.' + i)); el('div', '', g);
-      for (var j = 0; j < N; j++) { var v = lay(k, i, j), d = O(cell(g, cw, ch, 'plain', k ? sfmt(v) : fmt(v)), 'l' + k + '.' + i + '.' + j); paint(d, k ? div(v) : seq(v)); cells.push(d); }
+      for (var j = 0; j < N; j++) { var v = lay(k, i, j), d = O(cell(g, cw, ch, 'plain', k ? sfmt(v) : fmt(v)), 'l' + k + '.' + i + '.' + j); paint(d, k ? div(v) : seq(v)); if (factorsOnly) d.style.opacity = 0; else cells.push(d); }
     }
+    var all = []; Array.prototype.forEach.call(g.querySelectorAll('[data-o^="l' + k + '."]'), function (d) { all.push(d); }); boxCells(g, all, null, 'l' + k);
     return { g: g, rowC: rowC, colC: colC, cells: cells };
   }
   function numGrid(parent, key, title, fn, cw, signed, raw, ch) {
@@ -365,20 +511,24 @@ body.ed.m-edit .phone{cursor:default}
     var pre = { ratings: 'r', original: 'r', layer1: 'l0.', rebuilt: 'l0.', layer2: 'l1.' }[key];
     for (var q = 0; q < M * N; q++) { var d = cell(g, cw, ch || 23, 'plain', ''); if (pre) O(d, pre + ((q / N) | 0) + '.' + (q % N)); d.style.fontSize = '9.5px'; d.style.letterSpacing = '-.2px'; cs.push(d); }
     function set(fn2, raw2) { cs.forEach(function (d, q) { var v = fn2((q / N) | 0, q % N); paint(d, signed ? div(v) : seq(v)); d.textContent = raw2 ? v : signed ? sfmt(v) : fmt(v); }); }
-    set(fn, raw); return { set: set, lb: lb, w: w };
+    set(fn, raw); boxCells(g, cs, null, pre ? pre.replace('.', '') : key); return { set: set, lb: lb, w: w };
   }
   // merged genre labels spanning the movie columns; lead = number of columns before the movies
   function genreRow(g, lead) { for (var q = 0; q < lead; q++) el('div', '', g); GENRES.forEach(function (gr, q) { var d = O(TX(el('div', 'gh', g), 'genre' + q, gr[0]), 'g' + q); d.style.gridColumn = 'span ' + gr[1]; }); }
+  // the same badge in red with an X, for a wrong pick
+  function cross(parent) { var b = el('div', 'no', parent); b.innerHTML = '<svg width="13" height="13" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l8 8M13 5l-8 8"/></svg>'; if (INSTANT) return; try { b.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.25)', offset: .6 }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' }); } catch (e) {} }
   function check(parent) { var b = el('div', 'ok', parent); b.innerHTML = '<svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5l3.2 3.2L14 5.5"/></svg>'; if (INSTANT) return; try { b.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.25)', offset: .6 }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' }); } catch (e) {} }
-  function quiz(parent, options, success) {
-    var box = K(el('div', 'opts', parent), 'opts'), fb = K(el('div', 'fb', parent), 'fb'), done = false, bs = [], tries = 0, at = cur, sl = S[cur];
+  function quiz(parent, options, success, onPick) {
+    // no feedback text after a pick: a wrong answer gets a red X (its text goes quiet), the right one a green check
+    var box = K(el('div', 'opts', parent), 'opts'), done = false, bs = [], tries = 0, at = cur, sl = S[cur];
     options.forEach(function (o, q) {
       var b = el('button', 'opt', box); b.type = 'button'; TX(b, 'opt' + q, o.t); bs.push(b);
       b.addEventListener('click', function () {
         if (done) return;
         tries++; TRACK.answer(at, sl, q, b.textContent, o.ok, tries, bs.map(function (x) { return x.textContent; }));
-        if (o.ok) { done = true; b.style.borderColor = 'var(--green)'; check(b); bs.forEach(function (x) { if (x !== b) x.style.opacity = .4; }); TX(fb, 'fb.ok', success); }
-        else { b.style.opacity = .4; TX(fb, 'fb.no', 'Not quite, try again.'); }
+        if (onPick) onPick(q, !!o.ok);
+        if (o.ok) { done = true; b.style.borderColor = 'var(--green)'; check(b); bs.forEach(function (x) { if (x !== b) x.style.opacity = .4; }); }
+        else if (!b.querySelector('.no')) { b.style.borderColor = 'var(--red)'; b.style.color = 'var(--muted)'; cross(b); }
         applyAll();
       });
     });
@@ -392,6 +542,21 @@ body.ed.m-edit .phone{cursor:default}
   }
   function chip(parent, k) { var c = el('div', 'chip', parent); TX(el('span', '', c), 'chip' + (k + 1), 'Layer ' + (k + 1)); return c; }
 
+  // ---------- column and row values are colored by value, on the same scale as their layer's matrix ----------
+  // Layer 1 numbers use the ratings scale; Layer 2 numbers use the blue/red plus-or-minus scale.
+  // The layer comes from data-layer, or from the object id (p0./t0. = layer 1, p1./t1. = layer 2).
+  function tintFactors(root) {
+    Array.prototype.forEach.call(root.querySelectorAll('.pc,.tc'), function (d) {
+      var v = parseFloat(d.textContent.trim().replace('−', '-'));
+      if (!isFinite(v)) { d.style.background = ''; return; }
+      var L = d.getAttribute('data-layer');
+      if (L == null) { var m = /^[pt](\d)\./.exec(d.getAttribute('data-o') || ''); L = m ? m[1] : (v < 0 ? '1' : '0'); }
+      paint(d, L === '0' ? seq(v) : div(v));
+    });
+  }
+  var tintQueued = false;
+  try { new MutationObserver(function () { if (tintQueued) return; tintQueued = true; requestAnimationFrame(function () { tintQueued = false; tintFactors(phone); }); }).observe(phone, { childList: true, characterData: true, subtree: true }); } catch (e) {}
+
   // ---------- shared state ----------
   var you = {}; you[HERO[0]] = null; you[HERO[1]] = null;
   function rated(o) { var r = {}; Object.keys(o).forEach(function (k) { if (o[k] != null) r[k] = o[k]; }); return r; }
@@ -399,13 +564,14 @@ body.ed.m-edit .phone{cursor:default}
 
   // ---------- slides ----------
   // Every piece the editor can touch gets a key (K) or a key plus default text (TX).
-  var HEAD = { 1: 'Ratings are a matrix', 2: 'Layers have meaning', 3: 'Predicting ratings' };
+  var HEAD = { 1: 'Ratings are a matrix', 2: 'Layers automatically detect patterns', 3: 'Predicting a missing rating', 4: 'Describing your taste' };
   var S = [];
 
   S.push({
     id: 'hero', name: 'Hero', big: 'Predicting movie taste with SVD', lead: '',
     build: function (st) {
-      var t = table(st, { groups: GENRES, ch: 27, cw: 42 }); K(t.g, 'table');
+      // the lesson's payoff up front: your two numbers, each layer, and the predictions they make (same picture as 'Predicting new movies')
+      var obs = heroObs(); rebuildGrid(st, obs, fit(obs), [1, 2, 5], 'Prediction', false, true, [0, 2, 4, 5], false, { youFirst: true, frame: true, cw: 29 });
     }
   });
 
@@ -415,60 +581,136 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'layers', name: 'SVD makes layers', sec: 1, lead: 'Just like the image, SVD decomposes the ratings into a sequence of layers.',
+    id: 'ideas', name: 'Table of contents', title: 'Table of contents', lead: 'These 3 ideas explain how SVD predicts taste:',
     build: function (st) {
-      st.style.gap = '10px';
-      numGrid(st, 'ratings', 'Ratings', function (i, j) { return R[i][j]; }, 24, false, true, 20);
-      var ar = TX(el('div', 'hd', st), 'arrow', '↓  SVD'); ar.style.fontSize = '13px';
-      var duo = K(el('div', '', st), 'layers'); duo.style.cssText = 'display:flex;gap:8px';
-      var a = numGrid(duo, 'layer1', 'Layer 1', function (i, j) { return lay(0, i, j); }, 25, false, false, 20), b = numGrid(duo, 'layer2', 'Layer 2', function (i, j) { return lay(1, i, j); }, 25, true, false, 20);
-      var more = TX(el('div', 'cap', st), 'more', '+ 4 more layers');
-      stagger([a.w, b.w, more], 350, 300);
-    }
-  });
-
-  S.push({
-    id: 'adding', name: 'Adding layers', sec: 1, lead: 'Adding the layers together gets closer to the original.',
-    build: function (st) {
-      var duo = K(el('div', '', st), 'grids'); duo.style.cssText = 'display:flex;gap:8px';
-      numGrid(duo, 'original', 'Original', function (i, j) { return R[i][j]; }, 25, false, true);
-      var rb = numGrid(duo, 'rebuilt', null, function (i, j) { return rebuilt(1, i, j); }, 25); rb.lb.textContent = '1 layer';
-      var stops = K(el('div', 'pre', st), 'stops'), tiles = [];
-      [1, 2, 3, 6].forEach(function (k) {
-        var nm = k === 6 ? 'All 6 layers' : k + (k === 1 ? ' layer' : ' layers'), tl = el('button', k === 1 ? 'on' : '', stops, nm); tl.type = 'button'; tiles.push(tl);
-        tl.addEventListener('click', function () { tiles.forEach(function (x) { x.className = x === tl ? 'on' : ''; }); rb.lb.textContent = nm; rb.set(function (i, j) { return rebuilt(k, i, j); }, k === 6); });
+      // a card of three rows, each with a tiny version of a lesson visual (same card as part 1's three ideas slide)
+      var card = K(el('div', '', st), 'card'); card.style.cssText = 'width:100%;max-width:322px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);background:var(--card);padding:4px 16px;text-align:left';
+      function mini(cols, rows, color) { var g = document.createElement('span'); g.style.cssText = 'display:grid;gap:1px;grid-template-columns:repeat(' + cols + ',9px);background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden'; for (var q = 0; q < cols * rows; q++) { var c = document.createElement('i'); c.style.cssText = 'width:9px;height:8px;background:linear-gradient(' + color(q % cols, (q / cols) | 0) + ',' + color(q % cols, (q / cols) | 0) + '),var(--card)'; g.appendChild(c); } return g; }
+      function box() { var b = document.createElement('div'); b.style.cssText = 'width:84px;height:52px;display:flex;align-items:center;justify-content:center;gap:5px;flex:none;position:relative'; return b; }
+      function cellS(txt, cls, w) { var c = document.createElement('span'); c.className = 'cl ' + cls; c.textContent = txt; c.style.cssText = 'width:' + (w || 22) + 'px;height:18px;font-size:10px;border-radius:4px'; return c; }
+      // 1. each layer as its column (people) and row (movies), the way the Layer slides draw them: Layer 1 + Layer 2
+      function sw(c) { var q = document.createElement('i'); q.style.cssText = 'display:block;width:6px;height:6px;border-radius:1.5px;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12);background:' + c; return q; }
+      function factors(colv, rowv, colC, rowC) {
+        var g = document.createElement('span'); g.style.cssText = 'display:grid;grid-template-columns:6px ' + rowv.length * 7 + 'px;grid-template-rows:6px ' + colv.length * 7 + 'px;gap:3px';
+        g.appendChild(document.createElement('span'));
+        var r = document.createElement('span'); r.style.cssText = 'display:flex;gap:1px'; rowv.forEach(function (v) { r.appendChild(sw(rowC(v))); }); g.appendChild(r);
+        var c = document.createElement('span'); c.style.cssText = 'display:flex;flex-direction:column;gap:1px'; colv.forEach(function (v) { c.appendChild(sw(colC(v))); }); g.appendChild(c);
+        var m = document.createElement('span'); m.style.cssText = 'border:1px solid var(--line);border-radius:2px'; g.appendChild(m);
+        return g;
+      }
+      var i1 = box(); i1.style.gap = '4px';
+      i1.appendChild(factors(COL[0].slice(0, 4), ROW[0].slice(0, 4).map(function () { return 1; }), seq, function () { return 'var(--card)'; }));
+      var pl = document.createElement('span'); pl.textContent = '+'; pl.style.cssText = 'font-size:11px;color:var(--muted)'; i1.appendChild(pl);
+      i1.appendChild(factors(COL[1].slice(0, 4), [ROW[1][0], ROW[1][1], ROW[1][3], ROW[1][4]], div, div));
+      // 2. a person above their two numbers, Layer 1 and Layer 2 side by side as columns
+      var i2 = box(); i2.style.flexDirection = 'column'; i2.style.gap = '4px';
+      i2.innerHTML = '<svg width="14" height="20" viewBox="0 0 18 26" aria-hidden="true"><circle cx="9" cy="6" r="5" fill="var(--muted)"/><path d="M1 25c0-6 3.6-10 8-10s8 4 8 10z" fill="var(--muted)"/></svg>';
+      var st2 = document.createElement('span'); st2.style.cssText = 'display:flex;gap:3px'; st2.appendChild(cellS('2.9', 'pc', 28)); st2.lastChild.setAttribute('data-layer', 0); st2.appendChild(cellS('−2.1', 'pc', 28)); st2.lastChild.setAttribute('data-layer', 1); i2.appendChild(st2);
+      // 3. a missing rating becomes a prediction
+      var i3 = box(); i3.style.flexDirection = 'column'; i3.style.gap = '3px';
+      var mt = document.createElement('span'); mt.textContent = 'La La Land'; mt.style.cssText = 'font-size:9px;font-weight:600;color:var(--muted);white-space:nowrap;line-height:1'; i3.appendChild(mt);
+      var pr3 = document.createElement('span'); pr3.style.cssText = 'display:flex;align-items:center;gap:5px'; i3.appendChild(pr3);
+      pr3.appendChild(cellS('?', 'q')); var ar = document.createElement('span'); ar.textContent = '→'; ar.style.cssText = 'font-size:12px;color:var(--muted)'; pr3.appendChild(ar); var p4 = cellS('4', 'plain pr'); paint(p4, seq(4)); pr3.appendChild(p4);
+      [[i1, 'Layers automatically detect patterns'], [i2, 'Learning your taste'], [i3, 'Predicting a missing rating']].forEach(function (r, n) {
+        var row = K(el('div', '', card), 'idea' + n); row.style.cssText = 'display:flex;gap:20px;align-items:center;padding:12px 0;' + (n ? 'border-top:1px solid var(--line)' : '');
+        row.appendChild(r[0]); var t = TX(el('div', '', row), 'idea' + n + '.text', r[1]); t.style.cssText = 'font-weight:600;font-size:15px;color:var(--ink);line-height:1.3';
       });
+      stagger([].slice.call(card.children), 120, 150);
     }
   });
 
   S.push({
     id: 'layer1', name: 'Layer 1', sec: 2, badge: 1, lead: 'Layer 1 is a <span class="cp">column</span> times a <span class="ct">row</span>: a number for each person and a number for each movie.',
-    build: function (st) { var v = layerView(st, 0, GENRES); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200); stagger(v.cells, 18, 700); }
+    build: function (st) {
+      // the matrix sits where it does on the other Layer slides; "Here's Layer 1" floats halfway between the title and it
+      var v = layerView(st, 0, GENRES, true); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200);
+      midLabel(st, 'middle', 'Here’s Layer 1', v.g);
+    }
   });
 
   S.push({
-    id: 'check1', name: 'Check: layer 1', quiz: true, title: 'Check your understanding', lead: 'What is layer 1\u2019s column closest to?',
+    id: 'layer1-product', name: 'Layer 1’s matrix', sec: 2, badge: 1, lead: 'Recall that we multiply the <span class="ct">row</span> and <span class="cp">column</span> together to get our full Layer 1 matrix values.',
     build: function (st) {
-      // exact values to two decimals: close to each average, but not the same thing
-      var g = K(el('div', 'g', st), 'rows'); g.style.gridTemplateColumns = '34px repeat(6,29px) 4px 42px 42px';
+      // after the check: Layer 1's column glides back into the matrix (Carol and Dave rejoin),
+      // then the row comes back in, then the products fill in
+      var v = layerView(st, 0, GENRES); K(v.g, 'matrix');
+      if (!INSTANT) {
+        // coming from the slide that already shows the row (Layer 1's column and row), the row just stays put
+        var rowShown = fromSid === 'layer1';
+        (rowShown ? v.cells : v.rowC.concat(v.cells)).forEach(function (d) { d.style.opacity = 0; });
+        setTimeout(function () {
+          if (!v.g.isConnected) return; if (!rowShown) stagger(v.rowC, 50, 0);
+          setTimeout(function () { if (v.g.isConnected) stagger(v.cells, 18, 0); }, rowShown ? 0 : 700);
+        }, MORPH ? DUR + 60 : 300);
+      }
+    }
+  });
+
+  S.push({
+    id: 'check-l1col', name: 'Check: layer 1 column', quiz: true, glide: true, title: 'Check your understanding', lead: 'Let’s focus on the values in Layer 1’s <span class="cp">column</span>. What do they most closely represent?',
+    build: function (st) {
+      // layer 1's column (glides in from the left of the matrix) beside each person's raw ratings, no movie headers
+      var g = K(el('div', 'g', st), 'rows'); g.style.cssText = 'grid-template-columns:40px 34px 14px repeat(6,32px);row-gap:3px;column-gap:2px;position:relative';
+      // a quiet label over the ratings, and a thin frame around them (grid rows 2-6 = the people rows and the ⋮ row)
+      var fr = el('div', '', g); fr.style.cssText = 'position:absolute;grid-row:2/7;grid-column:4/-1;inset:-5px;border:1px solid var(--line);border-radius:9px;pointer-events:none';
+      var l1 = TX(el('div', '', g), 'l1.label', 'Layer 1'); l1.style.cssText = 'grid-column:2;text-align:center;font-size:11px;line-height:1.2;color:var(--muted);padding-bottom:9px;white-space:nowrap;align-self:end';
+      var ol = TX(el('div', '', g), 'orig.label', 'Ratings'); ol.style.cssText = 'grid-column:4/-1;text-align:center;font-size:11px;line-height:1.2;color:var(--muted);padding-bottom:9px;align-self:end';
+      // the middle people (Carol, Dave) are left out to save room: a ⋮ row stands in for them
+      [0, 1, -1, 4, 5].forEach(function (i) {
+        if (i < 0) { var dots = el('div', '', g, '⋮'); dots.style.cssText = 'grid-column:2;text-align:center;color:var(--muted);font-size:13px;line-height:12px'; dots.style.gridColumn = '2'; var rest = el('div', '', g); rest.style.cssText = 'grid-column:4/-1;text-align:center;color:var(--muted);font-size:13px;line-height:12px'; rest.textContent = '⋮'; return; }
+        O(el('div', 'nm', g, PEOPLE[i]), 'n' + i);
+        O(cell(g, 34, 24, 'pc', fmt(COL[0][i])), 'p0.' + i);
+        el('div', '', g);
+        for (var j = 0; j < N; j++) paint(O(cell(g, 32, 24, 'plain', R[i][j]), 'r' + i + '.' + j), seq(R[i][j]));
+      });
+      // no success text, just the check mark
+      quiz(st, [{ t: 'How much they prefer action over romance' }, { t: 'How high they typically rate movies', ok: true }, { t: 'How many movies they gave a 5' }], '');
+    }
+  });
+
+  S.push({
+    id: 'layer1-meaning', name: 'What Layer 1 says', sec: 2, badge: 1, lead: 'Layer 1 assigns each movie the user’s typical rating, regardless of genre.',
+    // same matrix as the slide before, so nothing moves; only the sentence changes
+    build: function (st) { var v = layerView(st, 0, GENRES); K(v.g, 'matrix'); }
+  });
+
+  S.push({
+    id: 'layer1-residual', name: 'What Layer 1 leaves', sec: 2, badge: 1, lead: 'The residual is what’s left: the original minus Layer 1.',
+    build: function (st) {
+      // Just the residual. The names, genre labels and movie titles glide over from the Layer 1 slide (same ids),
+      // each Layer 1 cell becomes its residual cell, and the purple column and teal row fade away.
+      var cw = 40, ch = 28, g = el('div', 'g', st); K(g, 'matrix'); g.style.gridTemplateColumns = '44px repeat(6,' + cw + 'px)';
       genreRow(g, 1);
-      el('div', '', g); TX(el('div', 'hd', g), 'avg.label', 'Average'); TX(el('div', 'hd', g), 'col.label', 'Layer 1');
+      el('div', '', g); MOVIES.forEach(function (m, j) { O(el('div', 'hd mv', g, m), 'h' + j); });
       for (var i = 0; i < M; i++) {
         O(el('div', 'nm', g, PEOPLE[i]), 'n' + i);
-        for (var j = 0; j < N; j++) paint(O(cell(g, 29, 22, 'plain', R[i][j]), 'r' + i + '.' + j), seq(R[i][j]));
-        el('div', '', g);
-        var avg = R[i].reduce(function (a, b) { return a + b; }, 0) / N;
-        cell(g, 42, 22, 'plain', avg.toFixed(2));
-        O(cell(g, 42, 22, 'pc', (F[0].u[i] * F[0].s * m1).toFixed(2)), 'p0.' + i);
+        for (var j = 0; j < N; j++) { var v = r1d(R[i][j] - lay(0, i, j)), d = O(cell(g, cw, ch, 'plain', sfmt(v)), 'l0.' + i + '.' + j); paint(d, div(v)); }
       }
-      quiz(st, [{ t: 'Each person\u2019s average rating', ok: true }, { t: 'How many action movies they gave a 5' }, { t: 'Their rating for Titanic' }], 'Layer 1 captures each person\u2019s typical rating: how generous or harsh they are.');
-      st.style.gap = '12px'; Array.prototype.forEach.call(st.querySelectorAll('.opt'), function (b) { b.style.padding = '9px 14px'; }); st.querySelector('.opts').style.gap = '6px';
+    }
+  });
+
+  S.push({
+    id: 'layer2-factors', name: 'Layer 2', sec: 2, badge: 1, lead: '',
+    build: function (st) {
+      // shown the same way as Layer 1 on slide 6: just its column and row, with the sentence between the title and the matrix
+      var v = layerView(st, 1, GENRES, true); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200);
+      midLabel(st, 'middle', 'Here’s Layer 2, which best approximates the residual.', v.g);
     }
   });
 
   S.push({
     id: 'layer2', name: 'Layer 2', sec: 2, badge: 1, lead: 'Layer 2’s <span class="cp">column</span> is positive for some people and negative for others. Its <span class="ct">row</span> splits the movies the same way.',
-    build: function (st) { var v = layerView(st, 1, GENRES); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200); stagger(v.cells, 18, 700); }
+    build: function (st) {
+      var v = layerView(st, 1, GENRES); K(v.g, 'matrix');
+      if (INSTANT) return;
+      // coming from Layer 2's column and row (slide before), those stay put and the products cascade in once the glide settles
+      var kept = fromSid === 'layer2-factors';
+      (kept ? v.cells : v.rowC.concat(v.colC, v.cells)).forEach(function (d) { d.style.opacity = 0; });
+      setTimeout(function () {
+        if (!v.g.isConnected) return; if (!kept) stagger(v.rowC.concat(v.colC), 40, 0);
+        setTimeout(function () { if (v.g.isConnected) stagger(v.cells, 18, 0); }, kept ? 0 : 500);
+      }, MORPH ? DUR + 60 : 300);
+    }
   });
 
   S.push({
@@ -481,83 +723,503 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'predict', name: 'Predicting', sec: 3, badge: 2, lead: 'Here are your two ratings from the start.',
-    beats: ['They set <span class="cp">your number</span> in each layer’s column.', 'Multiply your layer 1 number by layer 1’s <span class="ct">row</span>.', 'Do the same for layer 2.', 'Add the two layers: these are SVD’s predictions.'],
-    build: function (st, api) {
-      var obs = heroObs(), c = fit(obs), cw = 38, ch = 26;
-      var g = K(el('div', 'g', st), 'grid'); g.style.gridTemplateColumns = '58px repeat(6,' + cw + 'px)'; g.style.rowGap = '3px';
-      genreRow(g, 1); el('div', '', g); MOVIES.forEach(function (a, j) { O(el('div', 'hd mv', g, a), 'h' + j); });
-      el('div', 'nm you', g, 'You'); var yc = []; for (var j = 0; j < N; j++) yc.push(O(cell(g, cw, ch, 'q', '?'), 'y' + j)); setYou(yc, obs, null);
-      function gap() { var d = el('div', '', g); d.style.cssText = 'grid-column:1/-1;height:8px'; return d; }
-      gap();
-      var chipRow = el('div', '', g); chipRow.style.cssText = 'grid-column:1/-1;display:flex;gap:18px;justify-content:center;opacity:0';
-      [0, 1].forEach(function (k) { cell(chip(chipRow, k), 44, ch, 'pc', k ? sfmt(c[1]) : fmt(c[0])); });
-      gap();
-      function block(k) {
-        var nodes = [el('div', '', g)]; ROW[k].forEach(function (v, j) { nodes.push(O(cell(g, cw, ch - 2, 'tc', rfmt(v)), 't' + k + '.' + j)); });
-        nodes.push(TX(el('div', 'nm', g), 'side' + (k + 1), 'Layer ' + (k + 1))); for (var j = 0; j < N; j++) { var v = part(c, k, j), d = cell(g, cw, ch, 'plain', k ? sfmt(v) : fmt(v)); paint(d, k ? div(v) : seq(v)); nodes.push(d); }
-        nodes.forEach(function (n) { n.style.opacity = 0; }); return nodes;
+    id: 'hidden-genres', name: 'SVD found the genres', sec: 4, badge: 2, lead: 'It’s important to note that SVD found these 2 layers by only looking at the numbers in the matrix. It had no concept of movie titles and genres, but it was able to pick apart preferences for a particular genre based on patterns in the data.',
+    build: function (st) {
+      // just the bare ratings: the numbers are all SVD ever sees (no titles, no genres)
+      var cw = 38, g = el('div', 'g', st); K(g, 'matrix'); g.style.gridTemplateColumns = 'repeat(6,' + cw + 'px)'; g.style.gap = '5px'; // room for the outlines
+      var cs = [];
+      for (var i = 0; i < M; i++) { cs.push([]); for (var j = 0; j < N; j++) { var d = O(cell(g, cw, 26, 'plain', R[i][j]), 'r' + i + '.' + j); paint(d, seq(R[i][j])); cs[i].push(d); } }
+      boxCells(g, [].concat.apply([], cs), null, 'r');
+      // the pattern SVD picked up: two blocks of high ratings, people who agree on the same three movies (no labels, just outlines)
+      var blk = function (r0, r1, c0, c1) { var a = []; for (var i = r0; i <= r1; i++) for (var j = c0; j <= c1; j++) a.push(cs[i][j]); return a; };
+      boxCells(g, blk(0, 1, 0, 2), 'border:1.5px dashed var(--ink)'); boxCells(g, blk(2, 3, 3, 5), 'border:1.5px dashed var(--ink)');
+    }
+  });
+
+  S.push({
+    id: 'check2-col', name: 'Check: layer 2 column', quiz: true, title: 'Check your understanding', lead: 'What best describes what the layer 2 column captures about each person?',
+    build: function (st) {
+      // the twin of the row check before it: Layer 2's column, one value per person, beside their ratings
+      // (framed, with Action / Romance over them, like the Layer 1 check) so the learner can see what the sign tracks
+      var g = K(el('div', 'g', st), 'column'); g.style.cssText = 'grid-template-columns:44px 36px 14px repeat(6,30px);row-gap:3px;column-gap:2px;position:relative';
+      var fr = el('div', '', g); fr.style.cssText = 'position:absolute;grid-row:2/9;grid-column:4/-1;inset:-5px;border:1px solid var(--line);border-radius:9px;pointer-events:none';
+      var lab = 'text-align:center;font-size:11px;line-height:1.2;color:var(--muted);padding-bottom:9px;align-self:end;white-space:nowrap';
+      el('div', '', g); TX(el('div', '', g), 'l2.label', 'Layer 2').style.cssText = 'grid-column:2;' + lab; el('div', '', g); TX(el('div', '', g), 'ratings.label', 'Ratings').style.cssText = 'grid-column:4/-1;' + lab;
+      genreRow(g, 3);
+      PEOPLE.forEach(function (p, i) {
+        O(el('div', 'nm', g, p), 'n' + i); O(cell(g, 36, 22, 'pc', sfmt(COL[1][i])), 'p1.' + i); el('div', '', g);
+        for (var j = 0; j < N; j++) paint(O(cell(g, 30, 22, 'plain', R[i][j]), 'r' + i + '.' + j), seq(R[i][j]));
+      });
+      quiz(st, [{ t: 'How high they rate movies overall' }, { t: 'How many movies they rated' }, { t: 'Whether they prefer action or romance', ok: true }], 'Positive leans action, negative leans romance. Near 0 means no preference.');
+    }
+  });
+
+  // ===== Idea 2 · Describing your taste =====
+  // one movie from each genre for the learner to rate (Terminator, Titanic)
+  // A two-movie table: each movie's Layer 1 and Layer 2 values, then someone's ratings and the estimates their two numbers rebuild.
+  function tasteGrid(parent, who, pre) {
+    var js = HERO, cw = 60, g = el('div', 'g', parent); K(g, 'taste'); g.style.cssText = 'grid-template-columns:66px repeat(2,' + cw + 'px);row-gap:4px;column-gap:8px';
+    el('div', '', g); js.forEach(function (j, q) { var gh = el('div', 'gh', g, GENRES[q][0]); gh.style.margin = '0 2px 2px'; });
+    // titles wrap at the same width as in the big tables, so "Termi-nator" keeps its two-line shape from slide to slide
+    el('div', '', g); js.forEach(function (j) { var h = O(el('div', 'hd mv', g, MOVIES[j]), 'h' + j); h.style.maxWidth = '36px'; h.style.justifySelf = 'center'; });
+    var rows = [0, 1].map(function (k) { var lb = TX(el('div', 'nm', g), 'row' + (k + 1) + '.label', 'Layer ' + (k + 1)); lb.style.fontSize = '11px'; return js.map(function (j) { return O(cell(g, cw, 22, 'tc', rfmt(ROW[k][j])), 't' + k + '.' + j); }); });
+    var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:6px';
+    el('div', 'nm you', g, who); var you = js.map(function (j) { return O(cell(g, cw, 26, 'q', '?'), pre + 'y' + j); });
+    var el2 = TX(el('div', 'nm', g), 'est.label', 'Estimate'), est = js.map(function (j) { return O(cell(g, cw, 26, 'q', '?'), pre + 'e' + j); });
+    el('div', '', g); var fx = js.map(function () { var d = el('div', '', g); d.style.cssText = 'font:500 10px/1.2 "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);text-align:center;min-height:12px;white-space:nowrap'; return d; });
+    return {
+      g: g, rows: rows, you: you, est: est, fx: fx, estRow: [el2].concat(est, fx),
+      rate: function (obs) { js.forEach(function (j, q) { var d = you[q]; if (obs[j] != null) { d.className = 'cl plain mine'; paint(d, seq(obs[j])); d.textContent = obs[j]; } else { d.className = 'cl q'; d.style.background = ''; d.textContent = '?'; } }); },
+      // estimate = Layer 1 part + Layer 2 part; the line under each shows the two parts
+      fill: function (c) {
+        js.forEach(function (j, q) {
+          var d = est[q]; if (!c) { d.className = 'cl q'; d.style.background = ''; d.textContent = '?'; fx[q].textContent = ''; return; }
+          var a = part(c, 0, j), b = part(c, 1, j), v = r1d(a + b); d.className = 'cl plain pr'; paint(d, seq(v)); d.textContent = fmt(v);
+          fx[q].textContent = fmt(a) + (b < 0 ? ' − ' : ' + ') + fmt(Math.abs(b));
+        });
       }
-      var b1 = block(0); gap(); var b2 = block(1);
-      api.beat = function (b) {
-        if (b === 1) { chipRow.style.transition = INSTANT ? 'none' : 'opacity .5s'; chipRow.style.opacity = 1; }
-        if (b === 2) stagger(b1, 35);
-        if (b === 3) stagger(b2, 35);
-        if (b === 4) { setYou(yc, obs, c); stagger(yc.filter(function (d, j) { return obs[j] == null; }), 120); }
-      };
-    }
-  });
+    };
+  }
+  // "Layer 1 [n]  Layer 2 [n]" for one person
+  function tasteNums(parent, pre) {
+    var row = K(el('div', '', parent), 'nums'); row.style.cssText = 'display:flex;gap:18px;justify-content:center';
+    var cc = [0, 1].map(function (k) { var d = O(cell(chip(row, k), 44, 26, 'pc', '?'), pre + 'c' + k); d.setAttribute('data-layer', k); return d; });
+    return { row: row, set: function (c) { cc[0].textContent = c ? fmt(c[0]) : '?'; cc[1].textContent = c ? sfmt(c[1]) : '?'; } };
+  }
 
   S.push({
-    id: 'check3', name: 'Check: predicting', quiz: true, title: 'Check your understanding', lead: 'Someone rates Terminator 1 and Titanic 5. What will SVD predict for La La Land?',
+    id: 'taste-two', name: 'Taste is two numbers', sec: 4, badge: 2, lead: 'Think of Layer 1 and Layer 2 as containing values that describe your taste in movies.',
     build: function (st) {
-      var obs = {}; obs[1] = 1; obs[4] = 5; var c = fit(obs), g = K(el('div', 'g', st), 'row'); g.style.gridTemplateColumns = 'repeat(6,42px)';
-      MOVIES.forEach(function (a, j) { O(el('div', 'hd mv', g, a), 'h' + j); }); var yc = []; for (var j = 0; j < N; j++) yc.push(O(cell(g, 42, 28, 'q', '?'), 'y' + j)); setYou(yc, obs, null, [5]);
-      var guess = predict(c, 5), box = quiz(st, [{ t: 'About 1' }, { t: 'About 3' }, { t: 'About ' + Math.round(guess), ok: true }], 'They lean romance, so SVD predicts ' + fmt(guess) + ' for La La Land.');
-      box.addEventListener('click', function () { if (box.querySelector('.ok')) setYou(yc, obs, c); });
-    }
-  });
-
-  S.push({
-    id: 'playground', name: 'Playground', title: 'Playground', lead: 'Tap any movie in your row to rate it.',
-    build: function (st) {
-      var PRE = [['Action fan', { 1: 5, 4: 1 }], ['Romance fan', { 1: 1, 4: 5 }], ['Likes it all', { 1: 5, 4: 5 }], ['Two romance movies', { 3: 5, 4: 5 }]];
-      var pre = K(el('div', 'pre', st), 'presets'), obs = {}, bs = [];
-      var t = table(st, { you: true, ch: 24, cw: 40 }); K(t.g, 'table');
-      var chips = K(el('div', '', st), 'chips'); chips.style.cssText = 'display:flex;gap:18px;justify-content:center;min-height:28px';
-      var cc = [0, 1].map(function (k) { return cell(chip(chips, k), 44, 26, 'pc', ''); });
-      function upd() { var c = fit(obs); setYou(t.you, obs, c); t.you.forEach(function (d) { d.style.cursor = 'pointer'; }); cc[0].textContent = c ? fmt(c[0]) : '?'; cc[1].textContent = c ? sfmt(c[1]) : '?'; }
-      PRE.forEach(function (p, q) { var b = el('button', q ? '' : 'on', pre); b.type = 'button'; TX(b, 'preset' + q, p[0]); bs.push(b); b.addEventListener('click', function () { obs = JSON.parse(JSON.stringify(p[1])); bs.forEach(function (x) { x.className = x === b ? 'on' : ''; }); upd(); }); });
-      t.you.forEach(function (d, j) { d.addEventListener('click', function () { var v = obs[j] == null ? 1 : obs[j] + 1; if (v > 5) delete obs[j]; else obs[j] = v; bs.forEach(function (x) { x.className = ''; }); upd(); }); });
-      obs = JSON.parse(JSON.stringify(PRE[0][1])); upd();
-    }
-  });
-
-  S.push({
-    id: 'next', name: 'Next up', title: 'Next up', lead: 'SVD finds layers like these in all kinds of tables. In part 3, we’ll look at the math behind it.',
-    build: function (st) {
-      var L = [['Documents', 'words', 'topics'], ['Days', 'stocks', 'market moves'], ['Genes', 'patients', 'biological processes']];
-      var box = K(el('div', '', st), 'list'); box.style.cssText = 'display:flex;flex-direction:column;gap:16px;width:100%;max-width:300px';
-      L.forEach(function (r, q) {
-        var row = K(el('div', '', box), 'item' + q); row.style.cssText = 'display:flex;align-items:center;gap:12px';
-        var ic = el('div', '', row); ic.style.cssText = 'display:grid;grid-template-columns:repeat(4,10px);gap:1px;flex:none;border:1px solid var(--line);background:var(--line);border-radius:3px;overflow:hidden';
-        for (var z = 0; z < 12; z++) { var d = el('div', '', ic, (z * 7) % 5 + 1); d.style.cssText = 'width:10px;height:9px;background:var(--card);display:flex;align-items:center;justify-content:center;font:600 6px "IBM Plex Mono",ui-monospace,monospace;color:var(--muted)'; }
-        var tx = TX(el('div', '', row), 'item' + q + '.text', r[0] + ' × ' + r[1] + '<br><span style="color:var(--muted)">→ ' + r[2] + '</span>'); tx.style.cssText = 'font-size:14px;line-height:1.35';
+      // everyone's two numbers side by side (Layer 2 glides in from the checks before)
+      var g = K(el('div', 'g', st), 'nums'); g.style.cssText = 'grid-template-columns:50px 116px 116px;row-gap:4px;column-gap:6px;justify-items:center';
+      el('div', '', g); [0, 1].forEach(function (k) { var d = TX(el('div', 'hd', g), 'col' + (k + 1) + '.label', 'Layer ' + (k + 1)); d.style.fontSize = '11px'; });
+      PEOPLE.forEach(function (p, i) { var n = O(el('div', 'nm', g, p), 'n' + i); n.style.justifySelf = 'start'; [0, 1].forEach(function (k) { O(cell(g, 42, 24, 'pc', k ? sfmt(COL[1][i]) : fmt(COL[0][i])), 'p' + k + '.' + i); }); });
+      // a made-up new person, set apart by a dashed line (not part of the data), with a note under each value saying what it means
+      var sep = el('div', '', g); sep.style.cssText = 'grid-column:1/-1;width:100%;border-top:1px dashed var(--line);margin:8px 0 4px';
+      var nn = el('div', 'nm', g, 'Maya'); nn.style.justifySelf = 'start';
+      [3.5, 1.2].forEach(function (v, k) { var d = cell(g, 42, 24, 'pc', k ? sfmt(v) : fmt(v)); d.setAttribute('data-layer', k); });
+      el('div', '', g);
+      [['note1', 'Her typical rating<br>for any movie'], ['note2', 'Her genre preference']].forEach(function (nt) {
+        var w = el('div', '', g); w.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:3px;align-self:start';
+        var tick = el('div', '', w); tick.style.cssText = 'width:1px;height:8px;background:var(--muted)';
+        var tx = TX(el('div', '', w), nt[0], nt[1]); tx.style.cssText = 'font-size:11px;line-height:1.3;color:var(--muted);text-align:center;white-space:nowrap';
       });
     }
   });
 
+  // Two people with both of their numbers, beside both layers' movie values: answering takes reading Layer 1 and Layer 2 together
+  function bothCheck(st, people) {
+    // kept quiet on purpose: no labels at all. Both layers' movie rows sit on top, Layer 1 then Layer 2, in the same order
+    // as each person's two values left to right, so which is which is implied
+    var g = K(el('div', 'g', st), 'grid'); g.style.cssText = 'grid-template-columns:40px 34px 34px 6px repeat(6,30px);row-gap:3px;column-gap:2px';
+    el('div', '', g); el('div', '', g).style.gridColumn = 'span 2'; el('div', '', g);
+    GENRES.forEach(function (gr, q) { var d = O(TX(el('div', 'gh', g), 'genre' + q, gr[0]), 'g' + q); d.style.gridColumn = 'span ' + gr[1]; });
+    el('div', '', g); el('div', '', g); el('div', '', g); el('div', '', g);
+    MOVIES.forEach(function (m, j) { O(el('div', 'hd mv', g, m), 'h' + j); });
+    [0, 1].forEach(function (k) {
+      for (var q = 0; q < 4; q++) el('div', '', g);
+      ROW[k].forEach(function (v, j) { O(cell(g, 30, 22, 'tc', rfmt(v)), 't' + k + '.' + j); });
+    });
+    var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:6px';
+    people.forEach(function (i) {
+      O(el('div', 'nm', g, PEOPLE[i]), 'n' + i);
+      [0, 1].forEach(function (k) { O(cell(g, 34, 24, 'pc', k ? sfmt(COL[1][i]) : fmt(COL[0][i])), 'p' + k + '.' + i); });
+      for (var q = 0; q < 7; q++) el('div', '', g);
+    });
+  }
+
+
+  S.push({
+    id: 'check-l1one', name: 'Check: same lean, different level', quiz: true, title: 'Check your understanding', lead: 'What do these values say about how Erin and Frank rate movies?',
+    build: function (st) {
+      // similar Layer 2 (both near 0), very different Layer 1
+      bothCheck(st, [4, 5]);
+      quiz(st, [{ t: 'Erin prefers action, Frank prefers romance' }, { t: 'Neither leans toward a genre, but Erin rates higher overall', ok: true }, { t: 'Both prefer action, Erin more strongly' }], '');
+    }
+  });
+
+  S.push({
+    id: 'check-l2one', name: 'Check: same level, different lean', quiz: true, title: 'Check your understanding', lead: 'What do these values say about Alice and Carol’s taste in movies?',
+    build: function (st) {
+      // same Layer 1, opposite Layer 2
+      bothCheck(st, [0, 2]);
+      quiz(st, [{ t: 'Alice rates higher overall than Carol' }, { t: 'They rate about the same overall, but Alice leans action and Carol romance', ok: true }, { t: 'They rate about the same overall, but Alice leans romance and Carol action' }], '');
+    }
+  });
+
+  S.push({
+    id: 'taste-rate', name: 'Rate two movies', sec: 4, badge: 2, lead: '',
+    build: function (st) {
+      // the two layer rows' spots hold Alice's and Carol's ratings for these movies instead (the two opposite tastes from the check
+      // before), so the table isn't half empty and keeps its shape for the next slide; the estimate row stays hidden
+      var t = tasteGrid(st, 'You', ''); t.estRow.forEach(function (d) { d.style.opacity = 0; });
+      var labels = [].slice.call(t.g.children).filter(function (d) { return /^Layer \d$/.test(d.textContent); });
+      [0, 2].forEach(function (i, k) {
+        var lb = labels[k]; lb.removeAttribute('data-tk'); lb.removeAttribute('data-k'); lb.textContent = PEOPLE[i]; lb.style.fontSize = ''; O(lb, 'n' + i);
+        t.rows[k].forEach(function (d, q) { var j = HERO[q], v = R[i][j]; d.className = 'cl plain'; d.removeAttribute('data-layer'); d.style.height = '26px'; d.textContent = v; paint(d, seq(v)); O(d, 'r' + i + '.' + j); });
+      });
+      var pk = K(el('div', '', st), 'pick'); pk.style.cssText = 'display:flex;flex-direction:column;gap:10px;align-items:center';
+      // the instruction sits right above the buttons it's about
+      var ask = TX(el('div', '', pk), 'pick.text', 'Rate one movie from each genre.'); ask.style.cssText = 'font-size:15px;margin-bottom:4px';
+      HERO.forEach(function (j) {
+        var row = el('div', 'pk', pk); row.style.flexDirection = 'row'; row.style.gap = '10px';
+        var lb = el('div', 'lb', row, MOVIES[j].replace('­', '')); lb.style.width = '70px'; lb.style.textAlign = 'right';
+        var bs = el('div', 'bs', row), btn = [];
+        for (var r = 1; r <= 5; r++) (function (r) {
+          var b = el('button', you[j] === r ? 'on' : '', bs, r); b.type = 'button'; btn.push(b);
+          b.addEventListener('click', function () { you[j] = r; btn.forEach(function (x, q) { x.className = q === r - 1 ? 'on' : ''; }); t.rate(rated(you)); });
+        })(r);
+      });
+      t.rate(rated(you));
+    }
+  });
+
+  S.push({
+    id: 'taste-fit', name: 'Find your two numbers', sec: 4, badge: 2, lead: 'Now that you’ve rated a movie from each genre, SVD can work out your two numbers: the start of your taste profile.',
+    build: function (st) {
+      var obs = heroObs(), c = fit(obs);   // if nothing was rated, 5 and 1
+      // your two ratings, the same little table as the slide before
+      var r = el('div', 'g', st); K(r, 'ratings'); r.style.cssText = 'grid-template-columns:50px repeat(2,60px);row-gap:4px;column-gap:8px';
+      el('div', '', r); HERO.forEach(function (j, q) { var gh = el('div', 'gh', r, GENRES[q][0]); gh.style.margin = '0 2px 2px'; });
+      el('div', '', r); HERO.forEach(function (j) { var h = O(el('div', 'hd mv', r, MOVIES[j]), 'h' + j); h.style.maxWidth = '36px'; h.style.justifySelf = 'center'; });
+      el('div', 'nm you', r, 'You'); HERO.forEach(function (j) { var d = O(cell(r, 60, 26, 'plain mine', obs[j]), 'y' + j); paint(d, seq(obs[j])); });
+      // two numbers per person, shown as on "Taste is two numbers", with a row for you
+      var g = el('div', 'g', st); K(g, 'nums'); g.style.cssText = 'grid-template-columns:50px 46px 46px;row-gap:4px;column-gap:10px;justify-items:center;margin-top:10px';
+      el('div', '', g); [0, 1].forEach(function (k) { var d = TX(el('div', 'hd', g), 'col' + (k + 1) + '.label', 'Layer ' + (k + 1)); d.style.fontSize = '11px'; });
+      [0, 2].forEach(function (i) { var n = O(el('div', 'nm', g, PEOPLE[i]), 'n' + i); n.style.justifySelf = 'start'; [0, 1].forEach(function (k) { O(cell(g, 42, 24, 'pc', k ? sfmt(COL[1][i]) : fmt(COL[0][i])), 'p' + k + '.' + i); }); });
+      var yn = el('div', 'nm you', g, 'You'); yn.style.justifySelf = 'start';
+      // your two numbers pop in a moment after the slide appears, so they read as newly worked out
+      // "?" placeholders hold your spots until the values pop in over them (same grid cell)
+      var ph = [0, 1].map(function (k) { var q = cell(g, 42, 24, 'q', '?'); q.style.gridArea = '4 / ' + (k + 2); return q; });
+      var yc = [0, 1].map(function (k) { var d = O(cell(g, 42, 24, 'pc', k ? sfmt(c[1]) : fmt(c[0])), 'c' + k); d.setAttribute('data-layer', k); d.style.gridArea = '4 / ' + (k + 2); return d; });
+      if (INSTANT) ph.forEach(function (q) { q.style.visibility = 'hidden'; });
+      else yc.forEach(function (d, k) { var mo = new MutationObserver(function () { if (d.style.opacity === '1') { ph[k].animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); mo.disconnect(); } }); mo.observe(d, { attributes: true, attributeFilter: ['style'] }); });
+      if (!INSTANT) { yc.forEach(function (d) { d.style.opacity = 0; }); setTimeout(function () { if (!g.isConnected) return; yc.forEach(function (d, k) { setTimeout(function () { d.style.transition = 'none'; d.style.opacity = 1; try { d.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: .6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 450, easing: 'ease-out' }); } catch (e) {} }, k * 180); }); }, MORPH ? DUR + 250 : 500); }
+    }
+  });
+
+  // Each layer drawn the way the Layer slides draw it: your value as the column (left), the movies' values as the row (top),
+  // products where they meet. Layer 1 + Layer 2 side by side; the sum on its own row below, with a line from each movie's two
+  // parts to its sum. predicted = dashed sum cells (a prediction); otherwise solid (a rebuilt rating).
+  function rebuildGrid(st, obs, c, js, sumLabel, showRatings, predicted, people, unknown, opt) {
+    people = people || []; opt = opt || {};
+    // opt.bare: other people are names only (no values), leaving room for opt.factors: lines from each movie's layer value and your value into the product they make
+    var w = K(el('div', '', st), 'sum'); w.style.cssText = 'position:relative;display:flex;flex-direction:column;align-items:center;gap:30px';
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none'; svg.setAttribute('data-fresh', 'lines'); w.appendChild(svg);
+    var top = el('div', '', w); top.style.cssText = 'display:flex;align-items:flex-end;gap:8px;position:relative';
+    var cw = opt.cw || 32, small = 'font-size:10.5px;color:var(--muted);text-align:center;white-space:nowrap', prods = [[], []], rowv = [[], []], yourv = [], plus = null, allp = [[], []];
+    function heads(g) { js.forEach(function (j) { var h = el('div', 'hd mv', g, MOVIES[j]); h.style.cssText = 'font-size:8.5px;line-height:1.1;max-width:' + cw + 'px;justify-self:center;align-self:end'; }); }
+    // other people (from the ratings table) above you, names on the left of Layer 1 only
+    var rows = people.map(function (i) { return { name: PEOPLE[i], c: [COL[0][i], COL[1][i]], id: i, you: false }; }).concat([{ name: opt.name || 'You', c: c, you: true }]);
+    // opt.youFirst: your row sits right under the movie values, so each product is directly below one factor and beside the other
+    if (opt.youFirst) rows.unshift(rows.pop());
+    [0, 1].forEach(function (k) {
+      if (k) { var op = el('div', '', top, '+'); op.style.cssText = 'font-size:18px;line-height:24px;color:var(--muted)'; if (opt.youFirst) { op.style.alignSelf = 'flex-start'; plus = op; } }
+      var col = el('div', '', top); col.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:4px';
+      TX(el('div', '', col), 'layer' + (k + 1) + '.label', 'Layer ' + (k + 1)).style.cssText = small;
+      var nameCol = k === 0 && (people.length || opt.name);
+      var g = el('div', 'g', col); g.style.cssText = 'grid-template-columns:' + (nameCol ? '38px ' : '') + cw + 'px ' + (opt.factors ? 14 : 2) + 'px repeat(' + js.length + ',' + cw + 'px);row-gap:3px;column-gap:2px';
+      function lead(n) { if (nameCol) el('div', '', g); for (var q = 0; q < n; q++) el('div', '', g); }
+      lead(2); heads(g);
+      if (opt.factors === 'x') { if (nameCol) el('div', '', g); var xm = el('div', '', g, '×'); xm.style.cssText = 'font-size:15px;color:var(--muted);text-align:center;line-height:22px'; el('div', '', g); } else lead(2);
+      js.forEach(function (j) { rowv[k].push(O(cell(g, cw, 22, 'tc', rfmt(ROW[k][j])), 't' + k + '.' + j)); });
+      if (opt.frame) { var gap = el('div', '', g); gap.style.cssText = 'grid-column:1/-1;height:4px'; }
+      rows.forEach(function (r) {
+        // a dashed divider sets you apart from the others, and the others are dimmed so you stand out
+        // room for the divider (drawn once, straight across both layers, in draw())
+        if (r.you && people.length && !opt.youFirst) { var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:7px'; }
+        var dim = function (d) { if (!r.you) d.style.opacity = .25; return d; };
+        if (nameCol) { var nm = dim(el('div', r.you ? 'nm you' : 'nm', g, r.name)); nm.style.fontSize = '11px'; if (!r.you) O(nm, 'n' + r.id); }
+        var v = dim(cell(g, cw, 24, 'pc', k ? sfmt(r.c[1]) : fmt(r.c[0]))); if (r.you) yourv[k] = v;
+        // opt.bare: the others keep their own Layer 1 / Layer 2 value (dimmed) but their products are left empty, making room for the lines
+        if (opt.bare && !r.you) { v.setAttribute('data-layer', k); O(v, 'p' + k + '.' + r.id); for (var q = 0; q < js.length + 1; q++) { var b = el('div', '', g); b.style.height = '24px'; } return; } v.setAttribute('data-layer', k); O(v, r.you ? 'c' + k : 'p' + k + '.' + r.id); el('div', '', g);
+        js.forEach(function (j) { var x = part(r.c, k, j), d; if (r.you && unknown) d = cell(g, cw, 24, 'q', '?'); else { d = dim(cell(g, cw, 24, 'plain', k ? sfmt(x) : fmt(x))); paint(d, k ? div(x) : seq(x)); } allp[k].push(d); if (r.you) prods[k].push(d); });
+      });
+    });
+    var sums = [];
+    {
+    if (opt.frame) [0, 1].forEach(function (k) { boxCells(allp[k][0].parentNode, allp[k], null, 'rb' + k); });
+    // the sum's cells sit tight together like matrix cells
+    var bw = 36, bot = el('div', 'g', w); bot.setAttribute('data-fresh', 'sums'); bot.style.cssText = 'position:relative;grid-template-columns:72px 8px repeat(' + js.length + ',' + bw + 'px) 80px;row-gap:3px;column-gap:2px;align-items:center;justify-items:center';
+    var sl = TX(el('div', 'nm', bot), 'sum.label', sumLabel); sl.style.cssText = 'justify-self:end;white-space:nowrap'; el('div', '', bot);
+    sums = js.map(function (j) { if (unknown || opt.askSum) return O(cell(bot, bw, 26, 'q', '?'), (predicted ? 'y' : 'e') + j); var x = r1d(part(c, 0, j) + part(c, 1, j)), d = O(cell(bot, bw, 26, predicted && obs[j] == null ? 'plain pr' : 'plain', fmt(x)), (predicted ? 'y' : 'e') + j); /* a movie you rated is recreated (solid), not predicted */ paint(d, seq(x)); return d; });
+    el('div', '', bot);
+    if (showRatings) {
+      var yl = TX(el('div', 'nm', bot), 'yours.label', 'You rated'); yl.style.cssText = 'justify-self:end;white-space:nowrap'; el('div', '', bot);
+      js.forEach(function (j) { var d = O(cell(bot, bw, 26, 'plain mine', obs[j]), 'y' + j); paint(d, seq(obs[j])); });
+      el('div', '', bot);
+    }
+      // opt.noSum: keep the rows' space (so the picture doesn't move on the next slide) but don't show them
+      if (opt.noSum) { bot.style.visibility = 'hidden'; sums = []; bot.querySelectorAll('[data-o]').forEach(function (x) { x.removeAttribute('data-o'); }); }
+    }
+    // lines from your Layer 1 part and Layer 2 part for each movie down to its sum; one subtle color per movie so the two pairs read apart
+    var LINE = ['#A8805C', '#6F86A3', '#86956A'];
+    function draw() {
+      if (!w.isConnected) return;
+      var wr = w.getBoundingClientRect(), z = (wr.width / w.offsetWidth) || 1, out = '';
+      // keep the + level with your row when your row is first
+      if (plus) { var yr0 = yourv[0].getBoundingClientRect(), tp = top.getBoundingClientRect(); plus.style.marginTop = ((yr0.top - tp.top) / z) + 'px'; }
+      if (opt.factors === 'band' && !unknown) [0, 1].forEach(function (k) {
+        var yv = yourv[k].getBoundingClientRect(), L = prods[k][js.length - 1].getBoundingClientRect();
+        var R = function (x, y, ww, hh) { out += '<rect x="' + x + '" y="' + y + '" width="' + ww + '" height="' + hh + '" rx="6" fill="var(--ink)" opacity=".06"/>'; };
+        R((yv.left - wr.left) / z - 2, (yv.top - wr.top) / z - 2, (L.right - yv.left) / z + 4, yv.height / z + 4);
+        var X = function (x, y) { out += '<text x="' + x + '" y="' + y + '" text-anchor="middle" dominant-baseline="central" font-size="14" fill="var(--muted)">×</text>'; };
+        js.forEach(function (j, q) { var t = rowv[k][q].getBoundingClientRect(), pp = prods[k][q].getBoundingClientRect(); R((t.left - wr.left) / z - 2, (t.top - wr.top) / z - 2, t.width / z + 4, (pp.bottom - t.top) / z + 4);
+          X((t.left + t.width / 2 - wr.left) / z, ((t.bottom + pp.top) / 2 - wr.top) / z); });
+      });
+      if ((opt.factors === true || opt.factors === 'one') && !unknown) [0, 1].forEach(function (k) {
+        var yv = yourv[k].getBoundingClientRect(), ax = (yv.left + yv.width / 2 - wr.left) / z, ay = (yv.top - wr.top) / z - 1;
+        js.forEach(function (j, q) {
+          if (opt.factors === 'one' && q) return;
+          var p = prods[k][q].getBoundingClientRect(), px = (p.left + p.width / 2 - wr.left) / z, py = (p.top - wr.top) / z - 1;
+          var t = rowv[k][q].getBoundingClientRect(), tx = (t.left + t.width / 2 - wr.left) / z, ty = (t.bottom - wr.top) / z + 1;
+          var st2 = ' stroke="' + LINE[q % 3] + '" stroke-width="1.3" opacity=".8" fill="none"';
+          out += '<line x1="' + tx + '" y1="' + ty + '" x2="' + px + '" y2="' + py + '"' + st2 + '/>';
+          if (q === 0) { var my = (yv.top + yv.height / 2 - wr.top) / z; out += '<line x1="' + ((yv.right - wr.left) / z + 1) + '" y1="' + my + '" x2="' + ((p.left - wr.left) / z - 1) + '" y2="' + my + '"' + st2 + '/>'; } // the neighbouring movie: a short straight link
+          else out += '<path d="M' + ax + ' ' + ay + ' Q' + ((ax + px) / 2) + ' ' + (ay - 40) + ' ' + px + ' ' + py + '"' + st2 + '/>';
+        });
+      });
+      // opt.frame: a faint box around each layer's products, setting the matrix apart from its row and column
+      if (!unknown && sums.length) js.forEach(function (j, q) {
+        var t = sums[q].getBoundingClientRect(), tx = (t.left + t.width / 2 - wr.left) / z, ty = (t.top - wr.top) / z - 1;
+        [0, 1].forEach(function (k) { var r = prods[k][q].getBoundingClientRect(), fx = (r.left + r.width / 2 - wr.left) / z, fy = (r.bottom - wr.top) / z + 1; out += '<line x1="' + fx + '" y1="' + fy + '" x2="' + tx + '" y2="' + ty + '" stroke="' + LINE[q % 3] + '" stroke-width="1.3" opacity=".8"/>'; });
+      });
+      // one unbroken divider between the others and you, across both layers
+      if (people.length && !opt.bare && !opt.youFirst) {
+        var tr = top.getBoundingClientRect(), yr = prods[0][0].getBoundingClientRect(), dy = (yr.top - wr.top) / z - 5;
+        out += '<line x1="' + (tr.left - wr.left) / z + '" y1="' + dy + '" x2="' + (tr.right - wr.left) / z + '" y2="' + dy + '" stroke="var(--line)" stroke-width="1"/>';
+      }
+      svg.innerHTML = out;
+    }
+    draw(); requestAnimationFrame(draw); setTimeout(draw, MORPH ? DUR + 80 : 60);
+    return w;
+  }
+  // a small key: solid = a rating you gave, dashed = a prediction
+  function predKey(st) {
+    var k = K(el('div', '', st), 'key'); k.style.cssText = 'display:flex;gap:18px;justify-content:center;align-items:center;font-size:11.5px;color:var(--muted)';
+    [['plain mine', '4', 'key.rated', 'your rating'], ['plain pr', '3.7', 'key.pred', 'prediction']].forEach(function (r) {
+      var w = el('div', '', k); w.style.cssText = 'display:flex;align-items:center;gap:6px'; cell(w, 22, 16, r[0], ''); TX(el('span', '', w), r[2], r[3]);
+    });
+  }
+
+  S.push({
+    id: 'taste-layers', name: 'Your row in each layer', sec: 4, badge: 2, lead: 'We can add Layer 1 and Layer 2 together to recreate our original rating pretty accurately.',
+    build: function (st) { var obs = heroObs(); rebuildGrid(st, obs, fit(obs), HERO, 'Recreated', true, false, [0, 2, 4], false, { youFirst: true, frame: true, noSum: true }); }
+  });
+
+  S.push({
+    id: 'taste-rebuild', name: 'Recreating your ratings', sec: 4, badge: 2, same: 'taste-layers', lead: 'We can add Layer 1 and Layer 2 together to recreate our original rating pretty accurately.',
+    build: function (st) { var obs = heroObs(); rebuildGrid(st, obs, fit(obs), HERO, 'Recreated', true, false, [0, 2, 4], false, { youFirst: true, frame: true }); }
+  });
+
+  S.push({
+    id: 'check-recreate', name: 'Check: recreating a rating', quiz: true, title: 'Check your understanding', lead: 'Here are Alice’s Layer 1 and Layer 2 values for Titanic. What is her recreated rating?',
+    build: function (st) {
+      // Alice (action fan, rated Titanic 1) on Titanic: Layer 1 part + Layer 2 part; the wrong picks multiply the parts, or stop at Layer 1
+      var cc = [COL[0][0], COL[1][0]], a = part(cc, 0, 4), b = part(cc, 1, 4);
+      rebuildGrid(st, {}, cc, [4], 'Recreated', false, false, [], false, { youFirst: true, frame: true, name: 'Alice', askSum: true });
+      var vals = [r1d(a + b), r1d(a * b), a];
+      var box = quiz(st, [{ t: fmt(vals[0]), ok: true }, { t: sfmt(vals[1]) }, { t: fmt(vals[2]) }], '', function (q, ok) {
+        if (!ok) return;
+        // the right answer's cell travels up into the Recreated slot and fills it
+        var src = box.children[q].querySelector('.cl'), slot = st.querySelector('[data-o="e4"]'); if (!src || !slot) return;
+        var a = src.getBoundingClientRect(), b = slot.getBoundingClientRect(), fly = src.cloneNode(true);
+        fly.style.cssText += ';position:fixed;margin:0;z-index:50;pointer-events:none;left:' + a.left + 'px;top:' + a.top + 'px;width:' + a.width + 'px;height:' + a.height + 'px';
+        document.body.appendChild(fly);
+        var fill = function () { slot.className = 'cl plain'; slot.textContent = fmt(vals[0]); paint(slot, seq(vals[0])); if (fly.parentNode) fly.remove(); };
+        if (INSTANT) return fill();
+        fly.animate([{ left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' }, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px' }], { duration: 650, easing: EASE, fill: 'forwards' }).onfinish = fill;
+      });
+      // each choice is a rating cell, like the Recreated cell it would fill
+      box.style.cssText = 'display:flex;flex-direction:row;justify-content:center;gap:12px';
+      [].slice.call(box.children).forEach(function (bt, q) {
+        var txt = bt.textContent; bt.removeAttribute('data-tk'); bt.removeAttribute('data-k'); bt.textContent = '';
+        bt.style.cssText = 'width:auto;flex:none;padding:8px 12px;display:flex;justify-content:center;position:relative';
+        var d = cell(bt, 40, 26, 'plain', txt); paint(d, seq(vals[q]));
+      });
+    }
+  });
+
+  S.push({
+    id: 'predict-gap', name: 'Movies you haven’t rated', sec: 3, badge: 3, lead: 'Even though you haven’t yet rated Mad Max or La La Land, we can generate predictions for them based on your values for Layer 1 and Layer 2.',
+    build: function (st) { var obs = heroObs(); rebuildGrid(st, obs, fit(obs), [2, 5], 'Prediction', false, true, [0, 2, 4], true, { youFirst: true, frame: true }); }
+  });
+
+  S.push({
+    id: 'predict-new', name: 'Predicting new movies', sec: 3, badge: 3, same: 'predict-gap', lead: 'Combine Layer 1 and Layer 2 for Mad Max and La La Land the same way we did before. Now these values represent predictions.',
+    build: function (st) { var obs = heroObs(); rebuildGrid(st, obs, fit(obs), [2, 5], 'Prediction', false, true, [0, 2, 4], false, { youFirst: true, frame: true }); }
+  });
+
+  S.push({
+    id: 'predict-real', name: 'Recommendations', sec: 3, badge: 3, lead: 'This is the core idea behind recommendations on services like Netflix: predicting how much you’ll like what you haven’t watched yet, from the ratings you’ve already given.',
+    build: function (st) {
+      // the whole table with you in it: your two ratings, and a prediction for everything else
+      var obs = heroObs(), t = table(st, { you: true, groups: true, ch: 24, cw: 40 }); K(t.g, 'table'); dimOthers(t); setYou(t.you, obs, fit(obs)); predKey(st);
+    }
+  });
+
+  S.push({
+    id: 'playground', name: 'Playground', title: 'Playground', lead: 'Rate one movie in each genre, and see how those ratings produce predictions for the unrated movies.',
+    build: function (st) {
+      // your row starts empty. Tap a movie in it to pick it, then choose a rating below. Predictions fill the rest once
+      // there's at least one rating in each genre. Everyone else is dimmed: they're the reference, you're the subject.
+      var obs = {}, sel = 0, t = table(st, { you: true, groups: true, ch: 24, cw: 40 }); K(t.g, 'table');
+      dimOthers(t);
+      predKey(st);
+      // the rating picker: the chosen movie's name, then every rating as its own button
+      var pk = K(el('div', 'pk', st), 'pick'); pk.style.marginTop = '4px';
+      var row = el('div', '', pk); row.style.cssText = 'display:flex;align-items:center;gap:10px';
+      var lb = el('div', 'lb', row); lb.style.cssText = 'width:74px;text-align:right;font-size:12.5px;color:var(--ink)';
+      var bs = el('div', 'bs', row), btn = [];
+      for (var r = 1; r <= 5; r++) (function (r) { var b = el('button', '', bs, r); b.type = 'button'; btn.push(b); b.addEventListener('click', function () {
+        if (obs[sel] === r) delete obs[sel];
+        else {
+          obs[sel] = r;
+          // first rating in a genre: hop over to the first movie of the other genre if it has no rating yet
+          var other = sel < 3 ? [3, 4, 5] : [0, 1, 2];
+          if (!other.some(function (j) { return obs[j] != null; })) setTimeout(function () { sel = other[0]; upd(); }, 350);
+        }
+        upd();
+      }); })(r);
+      var hint = el('div', 'lb', pk); hint.style.cssText = 'font-size:11px;color:var(--muted);min-height:14px';
+      function both() { var a = 0, m = 0; Object.keys(obs).forEach(function (j) { if (+j < 3) a++; else m++; }); return a && m; }
+      function upd() {
+        var c = both() ? fit(obs) : null; setYou(t.you, obs, c);
+        t.you.forEach(function (d, j) { d.style.cursor = 'pointer'; d.style.outline = j === sel ? '2px solid var(--ink)' : ''; d.style.outlineOffset = '2px'; });
+        lb.textContent = MOVIES[sel].replace('\u00ad', ''); btn.forEach(function (b, q) { b.className = obs[sel] === q + 1 ? 'on' : ''; });
+        hint.textContent = obs[sel] != null ? 'Tap again to clear' : '';
+      }
+      t.you.forEach(function (d, j) { d.addEventListener('click', function () { sel = j; upd(); }); });
+      upd();
+    }
+  });
+
+  // ---- the math teaser from part 1 (circle → ellipse, A = σ1 u1 v1ᵀ + σ2 u2 v2ᵀ), copied as is ----
+  function nextVis() {
+  var A = [[0.6, 1.9], [0.9, 0.7]];
+  var TEAL = '#0E9F8E', PURP = '#8B5CF6';
+  function svd() {
+    var a = A[0][0], b = A[0][1], c = A[1][0], d = A[1][1], p = a * a + c * c, q = a * b + c * d, r = b * b + d * d, T = p + r, D = p * r - q * q;
+    var disc = Math.sqrt(Math.max(0, T * T / 4 - D)), l1 = T / 2 + disc, l2 = T / 2 - disc;
+    var v1 = Math.abs(q) > 1e-9 ? [l1 - r, q] : (p >= r ? [1, 0] : [0, 1]), n = Math.hypot(v1[0], v1[1]); v1 = [v1[0] / n, v1[1] / n]; if (v1[0] + v1[1] < 0) v1 = [-v1[0], -v1[1]];
+    var v2 = [-v1[1], v1[0]], s1 = Math.sqrt(l1), s2 = Math.sqrt(Math.max(0, l2));
+    function mul(v) { return [a * v[0] + b * v[1], c * v[0] + d * v[1]]; }
+    var u1 = mul(v1).map(function (x) { return x / s1; }), u2 = mul(v2).map(function (x) { return x / s2; });
+    return { s1: s1, s2: s2, v1: v1, v2: v2, u1: u1, u2: u2 };
+  }
+  var S = svd();
+  function f1(x) { return (Math.round(x * 10) / 10).toFixed(1).replace('-', '−'); }
+  function f2(x) { var t = (Math.round(x * 100) / 100).toFixed(2).replace('-', '−'); return t.replace(/^(−?)0\./, '$1.'); }
+  function mulA(v) { return [A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]]; }
+  var N = 36, CIRC = [], ELL = [];
+  for (var i = 0; i < N; i++) { var th = 2 * Math.PI * i / N, x = Math.cos(th), y = Math.sin(th); CIRC.push([x, y]); ELL.push(mulA([x, y])); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function mixc(t) { var a = [14, 159, 142], b = [139, 92, 246]; return 'rgb(' + a.map(function (v, k) { return Math.round(lerp(v, b[k], t)); }).join(',') + ')'; }
+  function ease(p) { return p < .5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p); }
+  function tween(ms, cb, done) { var t0 = performance.now(); (function st(now) { var p = Math.min(1, (now - t0) / ms); cb(ease(p)); if (p < 1) requestAnimationFrame(st); else if (done) done(); })(t0); }
+
+  /* ---- svg helpers (cx,cy centre; u pixels per unit) ---- */
+  function X(cx, u, x) { return (cx + x * u).toFixed(1); }
+  function Y(cy, u, y) { return (cy - y * u).toFixed(1); }
+  function arrow(cx, cy, u, p, col, w, op) {
+    var x2 = cx + p[0] * u, y2 = cy - p[1] * u, a = Math.atan2(y2 - cy, x2 - cx), h = 8, sp = 0.45, bx = x2 - Math.cos(a) * h * 0.6, by = y2 - Math.sin(a) * h * 0.6;
+    return '<g opacity="' + (op == null ? 1 : op) + '"><line x1="' + cx + '" y1="' + cy + '" x2="' + bx.toFixed(1) + '" y2="' + by.toFixed(1) + '" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"/><polygon points="' + x2.toFixed(1) + ',' + y2.toFixed(1) + ' ' + (x2 - Math.cos(a - sp) * h).toFixed(1) + ',' + (y2 - Math.sin(a - sp) * h).toFixed(1) + ' ' + (x2 - Math.cos(a + sp) * h).toFixed(1) + ',' + (y2 - Math.sin(a + sp) * h).toFixed(1) + '" fill="' + col + '"/></g>';
+  }
+  function head(x, y, a, col, h) { var sp = 0.45; return '<polygon points="' + x.toFixed(1) + ',' + y.toFixed(1) + ' ' + (x - Math.cos(a - sp) * h).toFixed(1) + ',' + (y - Math.sin(a - sp) * h).toFixed(1) + ' ' + (x - Math.cos(a + sp) * h).toFixed(1) + ',' + (y - Math.sin(a + sp) * h).toFixed(1) + '" fill="' + col + '"/>'; }
+  function cross(cx, cy, rx, ry) { return '<path d="M' + (cx - rx) + ' ' + cy + 'H' + (cx + rx) + 'M' + cx + ' ' + (cy - ry) + 'V' + (cy + ry) + '" stroke="var(--line)" stroke-width="1"/>'; }
+  function dots(cx, cy, u, arr, r, col) { return arr.map(function (p) { return '<circle cx="' + X(cx, u, p[0]) + '" cy="' + Y(cy, u, p[1]) + '" r="' + r + '" fill="' + col + '"/>'; }).join(''); }
+  function outline(cx, cy, u, arr, col, w, dash) { return '<path d="M' + arr.map(function (p) { return X(cx, u, p[0]) + ' ' + Y(cy, u, p[1]); }).join('L') + 'Z" fill="none" stroke="' + col + '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>'; }
+  function txt(x, y, s, col, size, anchor, mono) { return '<text x="' + x + '" y="' + y + '" fill="' + col + '" font-size="' + (size || 11) + '" text-anchor="' + (anchor || 'middle') + '" font-family="' + (mono ? '\'IBM Plex Mono\',monospace' : 'Figtree,sans-serif') + '" font-weight="600">' + s + '</text>'; }
+
+  /* ---- equation ---- */
+  function eqEl(interactive) {
+    var d = document.createElement('div'); d.className = 'eq';
+    function w(cls, h, key) { return interactive ? '<button type="button" class="' + cls + '" data-k="' + key + '">' + h + '</button>' : '<span class="' + cls + '">' + h + '</span>'; }
+    d.innerHTML = '<span>A</span><span class="op">=</span>' +
+      '<span class="term t1">' + w('s', 'σ<sub>1</sub>', 's1') + w('u', 'u<sub>1</sub>', 'u1') + w('v', 'v<sub>1</sub><sup>T</sup>', 'v1') + '<small>Layer 1</small></span>' +
+      '<span class="op">+</span>' +
+      '<span class="term t2">' + w('s', 'σ<sub>2</sub>', 's2') + w('u', 'u<sub>2</sub>', 'u2') + w('v', 'v<sub>2</sub><sup>T</sup>', 'v2') + '<small>Layer 2</small></span>';
+    return d;
+  }
+  function eqSet(d, o) {
+    function on(sel, v) { var e = d.querySelectorAll(sel); for (var k = 0; k < e.length; k++) e[k].classList.toggle('on', !!v); }
+    on('.t1 .u', o.u1); on('.t1 .v', o.v1); on('.t1 .s', o.s1); on('.t2 .u', o.u2); on('.t2 .v', o.v2); on('.t2 .s', o.s2);
+    var t1 = d.querySelector('.t1'), t2 = d.querySelector('.t2'); t1.classList.toggle('dim', o.t1 === false); t2.classList.toggle('dim', o.t2 !== true); t1.classList.toggle('ring', !!o.ring);
+    d.querySelector('.t1 small').style.opacity = o.lab ? 1 : 0; d.querySelector('.t2 small').style.opacity = o.lab ? 1 : 0;
+  }
+
+  var o = { U: 28, cx1: 82, cx2: 240, cy: 92, cr: 80, cv: 80, h: 184, w: 322 };
+  var wrap = document.createElement('div'); wrap.className = 'nxv'; wrap.style.cssText = 'margin:auto 0;align-self:center;width:322px;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:6px';
+  var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), eq = eqEl(false), U = o.U, cx1 = o.cx1, cx2 = o.cx2, cy = o.cy;
+  svg.setAttribute('viewBox', '0 0 ' + o.w + ' ' + o.h); eq.style.fontSize = '25px';
+  var t1 = [S.u1[0] * S.s1, S.u1[1] * S.s1], t2 = [S.u2[0] * S.s2, S.u2[1] * S.s2], mid2 = (cx1 + cx2) / 2;
+  var s = cross(cx1, cy, o.cr, o.cv) + cross(cx2, cy, o.cr, o.cv) + outline(cx1, cy, U, CIRC, 'var(--line)', 1.5) + dots(cx1, cy, U, CIRC, 2.3, 'var(--muted)') + outline(cx2, cy, U, ELL, 'var(--line)', 1.5) + dots(cx2, cy, U, ELL, 2.3, 'var(--muted)');
+  var mnx = Math.min.apply(null, ELL.map(function (p) { return p[0]; })), ax1 = cx1 + U * 1.4, ax2 = cx2 + U * mnx - U * .3;
+  s += '<path d="M' + ax1 + ' ' + cy + 'H' + (ax2 - 6) + '" stroke="var(--muted)" stroke-width="1.5"/>' + head(ax2, cy, 0, 'var(--muted)', 9) + txt(mid2, cy - 9, 'A', 'var(--muted)', 14);
+  s += '<line x1="' + X(cx2, U, -t2[0]) + '" y1="' + Y(cy, U, -t2[1]) + '" x2="' + X(cx2, U, t2[0]) + '" y2="' + Y(cy, U, t2[1]) + '" stroke="var(--muted)" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>' + arrow(cx1, cy, U, S.v2, 'var(--muted)', 2.4, .55);
+  s += '<line x1="' + X(cx2, U, -t1[0]) + '" y1="' + Y(cy, U, -t1[1]) + '" x2="' + X(cx2, U, t1[0]) + '" y2="' + Y(cy, U, t1[1]) + '" stroke="' + PURP + '" stroke-width="3" stroke-linecap="round"/>' + arrow(cx2, cy, U, t1, PURP, 3) + arrow(cx1, cy, U, S.v1, TEAL, 3.2);
+  var qx0 = +X(cx1, U, S.v1[0]), qy0 = +Y(cy, U, S.v1[1]), qx1 = +X(cx2, U, t1[0]), qy1 = +Y(cy, U, t1[1]), qcx = mid2, qcy = cy - U * 2.6, ta = Math.atan2(qy1 - qcy, qx1 - qcx), ex = qx1 - Math.cos(ta) * 9, ey = qy1 - Math.sin(ta) * 9;
+  s += '<path d="M' + qx0 + ' ' + qy0 + 'Q' + qcx + ' ' + qcy + ' ' + ex.toFixed(1) + ' ' + ey.toFixed(1) + '" fill="none" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3 3"/>' + head(ex + Math.cos(ta) * 2, ey + Math.sin(ta) * 2, ta, 'var(--muted)', 8);
+  svg.innerHTML = s;
+  eqSet(eq, { u1: true, v1: true, s1: true, t1: true, t2: false, ring: true, lab: true });
+  eq.querySelector('.t2').classList.remove('dim'); eq.querySelector('.t2').style.opacity = .5;
+  wrap.appendChild(svg); wrap.appendChild(eq);
+  return wrap;
+  }
+  (function () { var st = document.createElement('style'); st.textContent = '\n.nxv .eq{font-family:"STIX Two Text","Times New Roman",Georgia,serif;font-style:italic;font-size:25px;display:flex;align-items:flex-start;justify-content:center;gap:10px;white-space:nowrap;padding:2px 0 24px}\n.nxv .eq .op{font-style:normal;opacity:.8}\n.nxv .eq sub{font-size:.58em;font-style:normal;vertical-align:-.28em;margin-left:1px}\n.nxv .eq sup{font-size:.58em;font-style:normal;vertical-align:.55em}\n.nxv .eq .term{position:relative;display:inline-flex;transition:opacity .5s;padding:0 6px;border-radius:10px}\n.nxv .eq .term.dim{opacity:.38}\n.nxv .eq .term.ring{box-shadow:0 0 0 1.5px var(--ink) inset}\n.nxv .eq .term small{position:absolute;left:0;right:0;top:100%;text-align:center;font:400 12px Figtree,sans-serif;font-style:normal;color:var(--muted);margin-top:2px}\n.nxv .eq .u,.eq .v,.eq .s{transition:color .5s;background:none;border:0;padding:0;color:inherit;font:inherit}\n.nxv .eq .u.on{color:#8B5CF6}\n.nxv .eq .v.on{color:#0E9F8E}\n.nxv .eq .s.on{font-weight:700}\n.nxv svg{display:block;width:100%;height:auto;overflow:visible}\n'; document.head.appendChild(st); })();
+
+  S.push({
+    id: 'next', name: 'Next up', title: 'Next up', lead: 'In part 3, we’ll look at the math behind SVD.',
+    build: function (st) { K(st.appendChild(nextVis()), 'math'); }
+  });
+
+  function tween(ms, fn, done) {
+    if (INSTANT) { fn(1); if (done) done(); return; }
+    var t0 = null; function step(ts) { if (t0 == null) t0 = ts; var t = Math.min(1, (ts - t0) / ms), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; fn(e); if (t < 1) requestAnimationFrame(step); else if (done) done(); }
+    requestAnimationFrame(step);
+  }
+  // ---------- layout templates ----------
+  function layoutOf(s) { if (s.layout) return s.layout; if (s.quiz) return 'check'; if (s.big) return 'center'; return 'statement'; }
+  // A sentence that floats halfway between the slide title and a visual, without moving the visual,
+  // so the visual sits exactly where it does on the neighbouring slides.
+  function midLabel(st, key, text, anchor) {
+    var d = K(TX(el('div', 'midlabel', st), key, text), key);
+    function place() {
+      if (!d.isConnected) return; var t = head.querySelector('.ttl'); if (!t || !anchor.isConnected) return;
+      var z = (stage.getBoundingClientRect().width / stage.offsetWidth) || 1, sr = stage.getBoundingClientRect(), tb = t.getBoundingClientRect().bottom, at = anchor.getBoundingClientRect().top;
+      d.style.top = (((tb + at) / 2 - sr.top) / z - d.offsetHeight / 2) + 'px';
+    }
+    place(); requestAnimationFrame(place); return d;
+  }
+
   // ---------- navigation ----------
   var head = document.getElementById('head'), stage = document.getElementById('stage'), nextB = document.getElementById('next'), backB = document.getElementById('back'), bar = document.getElementById('bar');
-  var cur = 0, beat = 0, api = {}, leadEl = null;
-  S.forEach(function (s, i) { var d = el('div', 'sl', bar); el('div', 'sq', d, s.quiz ? '?' : ''); el('div', 'sg', d); d.addEventListener('click', function () { go(i); }); });
+  var cur = 0, beat = 0, api = {}, leadEl = null, fromSid = '';
+  function buildBar() { bar.innerHTML = ''; S.forEach(function (s, i) { var d = el('div', 'sl', bar); el('div', 'sq', d, s.quiz ? '?' : ''); el('div', 'sg', d); d.addEventListener('click', function () { go(i); }); }); }
+  // ---------- slide order: the editor can rearrange slides; the order is saved in the edits as _order.list.ids ----------
+  // Slides missing from the saved list (e.g. added in code later) stay right after the slide they followed originally.
+  var ORIG = S.slice();
+  function applyOrder() {
+    var ids = getE('_order', 'list').ids, byId = {}; ORIG.forEach(function (x) { byId[x.id] = x; });
+    var out = (Array.isArray(ids) ? ids : []).filter(function (id, q, a) { return byId[id] && a.indexOf(id) === q; }).map(function (id) { return byId[id]; });
+    ORIG.forEach(function (x, q) { if (out.indexOf(x) >= 0) return; var prev = q ? out.indexOf(ORIG[q - 1]) : -1; out.splice(prev + 1, 0, x); });
+    var curId = S[cur] && S[cur].id; S.length = 0; out.forEach(function (x) { S.push(x); });
+    var c2 = S.map(function (x) { return x.id; }).indexOf(curId); if (c2 >= 0) cur = c2;
+    buildBar(); setBar();
+  }
   function setBar() { Array.prototype.forEach.call(bar.children, function (d, k) { d.className = 'sl' + (k < cur ? ' done' : '') + (k === cur ? ' cur' : ''); }); }
   function render(quiet) {
-    var s = S[cur]; SID = s.id; head.innerHTML = ''; stage.innerHTML = ''; stage.style.gap = ''; beat = 0; api = {};
+    var s = S[cur]; BOXN = 0; fromSid = SID; SID = s.id; head.innerHTML = ''; stage.innerHTML = ''; stage.style.gap = ''; stage.style.justifyContent = ''; stage.style.paddingTop = ''; beat = 0; api = {};
     if (s.big) { var b = O(TX(el('div', 'ttl big', head), 'title', s.big), 'title'); }
     else { var t = O(K(el('div', 'ttl', head), 'title'), 'title'); if (s.sec) { el('div', 'badge', t, s.badge || s.sec); TX(el('div', '', t), 'sec' + s.sec, HEAD[s.sec], '_sections'); } else TX(el('div', '', t), 'title.text', s.title); }
     leadEl = K(el('div', 'lead', head), 'lead'); TX(leadEl, 'lead', s.lead || '');
+    var lay = layoutOf(s); phone.classList.remove('L-statement', 'L-check', 'L-center'); phone.classList.add('L-' + lay);
     s.build(stage, api);
+    if (lay === 'check') {
+      // answers and feedback go in the lower area, centered in whatever space the visual leaves
+      var low = el('div', 'checklow', stage); ['.opts', '.fb'].forEach(function (q) { var n = stage.querySelector(q); if (n) low.appendChild(n); });
+    }
+    tintFactors(phone); // right away too, so glide copies made from the new slide already have their colors
     applyAll();
     backB.style.display = cur ? '' : 'none'; nextB.style.display = cur === S.length - 1 ? 'none' : ''; nextB.textContent = cur === 0 ? 'Start learning' : 'Next';
     setBar(); try { history.replaceState(null, '', location.pathname + location.search + '#' + (cur + 1)); } catch (e) {}
@@ -581,21 +1243,68 @@ body.ed.m-edit .phone{cursor:default}
   function objects() { var m = {}; Array.prototype.forEach.call(phone.querySelectorAll('[data-o]'), function (n) { if (shown(n)) m[n.getAttribute('data-o')] = { n: n, r: n.getBoundingClientRect() }; }); return m; }
   function ghost(n, r) {
     var g = n.cloneNode(true); g.removeAttribute('id');
+    // the copy lives outside the slide, so carry over styles it would otherwise inherit from its parents (e.g. the head's centered text)
+    var cs = getComputedStyle(n); ['textAlign', 'color', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight', 'letterSpacing', 'whiteSpace'].forEach(function (k) { g.style[k] = cs[k]; });
     g.style.cssText += ';position:fixed;margin:0;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;box-sizing:border-box;translate:none;transform-origin:0 0;opacity:1;visibility:visible;transition:none;pointer-events:none;grid-column:auto';
     return g;
   }
+  // how see-through an object looks inside its slide (its own opacity times its parents'), ignoring the slide-wide fade
+  function eff(n) { var o = 1; for (var x = n; x && x !== stage && x !== head && x.nodeType === 1; x = x.parentNode) o *= parseFloat(x.style.opacity !== '' ? x.style.opacity : getComputedStyle(x).opacity) || 0; /* the set value, not one mid-transition */ return o; }
   function sameLook(a, b) { return a.textContent === b.textContent && a.className === b.className; }
   function go(i) {
     if (busy || i < 0 || i >= S.length || i === cur) return;
-    var calm = INSTANT || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    // check slides start fresh: moving into or out of one is a plain crossfade (no glide), unless the slide opts in with glide: true
+    var quizHop = (S[i].quiz && !S[i].glide) || (S[cur].quiz && !S[cur].glide);
+    var calm = INSTANT || quizHop || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     if (INSTANT) { cur = i; head.style.opacity = stage.style.opacity = 1; render(); return; }
-    if (calm) { busy = true; head.style.transition = stage.style.transition = 'opacity .25s'; head.style.opacity = 0; stage.style.opacity = 0; setTimeout(function () { cur = i; head.style.opacity = 1; render(); busy = false; }, 260); return; }
+    // same picture, values filled in: render in place under a copy of the old slide and fade the copy away (one crossfade, unchanged parts stay still)
+    if (!calm && (S[i].same === S[cur].id || S[cur].same === S[i].id)) {
+      busy = true;
+      var olds = [head, stage].map(function (n) {
+        var c = n.cloneNode(true), p = n.offsetParent || n.parentNode;
+        c.style.cssText += ';position:absolute;margin:0;left:' + n.offsetLeft + 'px;top:' + n.offsetTop + 'px;width:' + n.offsetWidth + 'px;height:' + n.offsetHeight + 'px;pointer-events:none;z-index:5;opacity:1;transition:none';
+        c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(function (x) { x.removeAttribute('id'); });
+        p.appendChild(c); return c;
+      });
+      var before = objects();
+      cur = i; head.style.transition = stage.style.transition = 'none'; head.style.opacity = stage.style.opacity = 1; render(true);
+      // the lead may be a different number of lines, which moves the picture: shift the old copy so the shared parts line up exactly
+      var after = objects(), k = Object.keys(before).filter(function (id) { return id !== 'title' && after[id]; })[0];
+      if (k) { var dy = after[k].r.top - before[k].r.top; olds[1].style.top = (parseFloat(olds[1].style.top) + dy) + 'px'; }
+      // picture: one crossfade. lead text: old out, then new in, so the two sentences never overlap
+      olds[1].animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease-in-out', fill: 'forwards' });
+      // parts that weren't showing before (new rows, lines) fade in rather than appearing under the fading copy
+      stage.querySelectorAll('[data-fresh]').forEach(function (n) {
+        var was = olds[1].querySelector('[data-fresh="' + n.getAttribute('data-fresh') + '"]');
+        if (n.tagName.toLowerCase() === 'svg' || !was || was.style.visibility === 'hidden') n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease-in-out' });
+      });
+      var sameText = olds[0].textContent === head.textContent;
+      olds[0].animate([{ opacity: 1 }, { opacity: 0 }], { duration: sameText ? 1 : 180, easing: 'ease-in', fill: 'forwards' });
+      if (!sameText) head.querySelector('.lead').animate([{ opacity: 0 }, { opacity: 1 }], { delay: 200, duration: 280, easing: 'ease-out', fill: 'backwards' });
+      setTimeout(function () { olds.forEach(function (c) { c.remove(); }); busy = false; }, 730);
+      return;
+    }
+    if (calm) {
+      busy = true; head.style.transition = stage.style.transition = 'opacity .25s'; head.style.opacity = 0; stage.style.opacity = 0;
+      setTimeout(function () {
+        cur = i; render(true); head.style.transition = stage.style.transition = 'none'; head.style.opacity = stage.style.opacity = 0; void stage.offsetWidth;
+        head.style.transition = stage.style.transition = 'opacity .4s ease'; head.style.opacity = stage.style.opacity = 1; busy = false;
+      }, 260);
+      return;
+    }
     busy = true;
     var src = objects(), ov = document.createElement('div'), gh = {};
     ov.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;z-index:40;pointer-events:none'; document.body.appendChild(ov);
-    Object.keys(src).forEach(function (id) { var g = ghost(src[id].n, src[id].r); ov.appendChild(g); gh[id] = g; src[id].n.style.visibility = 'hidden'; });
-    head.style.transition = stage.style.transition = 'opacity .25s'; head.style.opacity = 0; stage.style.opacity = 0;
-    setTimeout(function () {
+    Object.keys(src).forEach(function (id) { src[id].o = eff(src[id].n); var g = ghost(src[id].n, src[id].r); g.style.opacity = src[id].o; ov.appendChild(g); gh[id] = g; src[id].n.style.visibility = 'hidden'; });
+    // the old slide's other content fades out from a copy, while the new slide is built right away underneath,
+    // so moving objects and leftovers that have nowhere to go both start at once (no moment where only the movers show)
+    var olds = [head, stage].map(function (n) {
+      var c = n.cloneNode(true), p = n.offsetParent || n.parentNode;
+      c.style.cssText += ';position:absolute;margin:0;left:' + n.offsetLeft + 'px;top:' + n.offsetTop + 'px;width:' + n.offsetWidth + 'px;height:' + n.offsetHeight + 'px;pointer-events:none;z-index:5;opacity:1;transition:none';
+      c.removeAttribute('id'); [].forEach.call(c.querySelectorAll('[id],[data-o],[data-k],[data-tk]'), function (x) { x.removeAttribute('id'); x.removeAttribute('data-o'); x.removeAttribute('data-k'); x.removeAttribute('data-tk'); });
+      p.appendChild(c); c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); return c;
+    });
+    (function () {
       cur = i; MORPH = true; render(true); MORPH = false;
       head.style.transition = stage.style.transition = 'none'; head.style.opacity = stage.style.opacity = 1;
       var tg = objects(); head.style.opacity = stage.style.opacity = 0;
@@ -603,22 +1312,31 @@ body.ed.m-edit .phone{cursor:default}
         var g = gh[id], t = tg[id];
         if (t && id === 'title' && t.n.textContent !== src[id].n.textContent) t = null; // different words: fade, don't morph
         if (t === null) delete tg[id];
-        if (!t) { g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); return; }
-        t.n.style.visibility = 'hidden';
-        var a = src[id].r, b = t.r, dx = b.left - a.left, dy = b.top - a.top, sx = b.width / a.width, sy = b.height / a.height;
-        g.animate([{ transform: 'none' }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')' }], { duration: DUR, easing: EASE, fill: 'forwards' });
-        if (!sameLook(src[id].n, t.n)) {
-          var g2 = ghost(t.n, b); ov.appendChild(g2);
-          g2.animate([{ transform: 'translate(' + (-dx) + 'px,' + (-dy) + 'px) scale(' + (1 / sx) + ',' + (1 / sy) + ')', opacity: 0 }, { opacity: 0, offset: 0.35 }, { transform: 'none', opacity: 1 }], { duration: DUR, easing: EASE, fill: 'forwards' });
-          g.animate([{ opacity: 1 }, { opacity: 1, offset: 0.35 }, { opacity: 0 }], { duration: DUR, fill: 'forwards' });
+        var oa = src[id].o;
+        if (!t) { g.animate([{ opacity: oa }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); return; }
+        var ob = eff(t.n); t.n.style.visibility = 'hidden';
+        var a = src[id].r, b = t.r, dx = b.left - a.left, dy = b.top - a.top;
+        var resized = Math.abs(b.width - a.width) > 0.5 || Math.abs(b.height - a.height) > 0.5;
+        if (!resized && sameLook(src[id].n, t.n)) {
+          // same size and look: just slide it
+          g.animate([{ transform: 'none', opacity: oa }, { transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: ob }], { duration: DUR, easing: EASE, fill: 'forwards' });
+          return;
         }
+        // Size or look changes: move the real box (no scale transform, so text and borders never stretch),
+        // and fade from the old copy to a copy of the new object riding the same box. The last frame is exactly the new object.
+        var box = [{ left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' }, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px' }];
+        var g2 = ghost(t.n, a); g2.style.opacity = 0; ov.appendChild(g2);
+        g.animate(box, { duration: DUR, easing: EASE, fill: 'forwards' });
+        g2.animate(box, { duration: DUR, easing: EASE, fill: 'forwards' });
+        g.animate([{ opacity: oa }, { opacity: 0 }], { duration: DUR * 0.8, easing: 'ease-in-out', fill: 'forwards' });
+        g2.animate([{ opacity: 0 }, { opacity: ob }], { duration: DUR * 0.8, easing: 'ease-in-out', fill: 'forwards' });
       });
       setTimeout(function () { stage.style.transition = 'opacity .4s ease'; head.style.transition = 'opacity .4s ease'; stage.style.opacity = 1; head.style.opacity = 1; }, 220);
       setTimeout(function () {
         Object.keys(tg).forEach(function (id) { tg[id].n.style.visibility = ''; });
-        if (ov.parentNode) ov.parentNode.removeChild(ov); busy = false;
+        if (ov.parentNode) ov.parentNode.removeChild(ov); olds.forEach(function (c) { c.remove(); }); busy = false;
       }, DUR + 40);
-    }, 260);
+    })();
   }
   function setLead(b) { var s = S[cur]; if (b === 0) TX(leadEl, 'lead', s.lead || ''); else TX(leadEl, 'lead.b' + b, s.beats[b - 1]); applyAll(); }
   function advance() {
@@ -637,8 +1355,11 @@ body.ed.m-edit .phone{cursor:default}
     applyAll: applyAll, refreshTexts: refreshTexts, getE: getE,
     edits: function () { return EDITS; }, setEdits: function (e) { EDITS = e || {}; },
     setDraft: function (d) { DRAFT = d || {}; }, setInstant: function (v) { INSTANT = !!v; },
+    // re-read the slide order from the edits (and draft) and redraw the progress bar; returns the slide ids in order
+    reorder: function () { applyOrder(); return S.map(function (x) { return x.id; }); }, origIds: function () { return ORIG.map(function (x) { return x.id; }); },
     onRender: null, onBeat: null, trackForTesting: function () { TRACK.set(true); }
   };
+  applyOrder();
   var h = parseInt((location.hash || '').slice(1), 10); cur = h >= 1 && h <= S.length ? h - 1 : 0;
   if (/[?&]edit\b/.test(location.search)) INSTANT = true;
   render();
@@ -730,7 +1451,7 @@ body.ed.m-edit .phone{cursor:default}
     if (!Object.keys(d).length) delete DRAFT[s][k]; if (!Object.keys(DRAFT[s]).length) delete DRAFT[s];
     persist();
   }
-  function persist() { lsSet(LS.draft, DRAFT); A.setDraft(DRAFT); A.refreshTexts(); A.applyAll(); renderInsp(); renderSide(); status(); }
+  function persist() { lsSet(LS.draft, DRAFT); A.setDraft(DRAFT); A.reorder(); fillSlideSel(); A.refreshTexts(); A.applyAll(); renderInsp(); renderSide(); status(); }
   function undo() { if (!undoS.length) return toast('Nothing to undo'); redoS.push(JSON.stringify(DRAFT)); DRAFT = JSON.parse(undoS.pop()); persist(); }
   function redo() { if (!redoS.length) return toast('Nothing to redo'); undoS.push(JSON.stringify(DRAFT)); DRAFT = JSON.parse(redoS.pop()); persist(); }
   function changes() {
@@ -745,6 +1466,7 @@ body.ed.m-edit .phone{cursor:default}
     return out;
   }
   function describe(c) {
+    if (c.s === '_order') return 'Slide order: ' + (c.v === null ? 'reset' : 'changed');
     var what = c.f === 'html' ? (c.v === null ? 'text reset' : 'text') : c.f === 'hidden' ? (c.v ? 'deleted' : 'restored') : (c.v === null ? 'position reset' : 'moved');
     var sl = A.slides.filter(function (x) { return x.id === c.s; })[0];
     return (sl ? sl.name : c.s === '_sections' ? 'All slides' : c.s) + ' › ' + c.k + ': ' + what;
@@ -1032,28 +1754,54 @@ body.ed.m-edit .phone{cursor:default}
   });
   document.getElementById('ed-zoom').addEventListener('change', function (e) { setZoom(parseFloat(e.target.value)); });
   var slideSel = document.getElementById('ed-slide');
-  slideSel.innerHTML = A.slides.map(function (s, i) { return '<option value="' + i + '">' + (i + 1) + '. ' + esc(s.name) + '</option>'; }).join('');
+  function fillSlideSel() { slideSel.innerHTML = A.slides.map(function (s, i) { return '<option value="' + i + '">' + (i + 1) + '. ' + esc(s.name) + '</option>'; }).join(''); slideSel.value = String(A.cur); }
+  fillSlideSel();
+  // ---------- slide order ----------
+  function orderIds() { return A.slides.map(function (s) { return s.id; }); }
+  function setOrder(ids) { var same = JSON.stringify(ids) === JSON.stringify(A.origIds()); setFields('_order', 'list', { ids: same ? undefined : ids }); }
+  function moveSlide(from, to) {
+    var ids = orderIds(); if (from === to || to < 0 || to >= ids.length) return;
+    var id = ids.splice(from, 1)[0]; ids.splice(to, 0, id); setOrder(ids);
+    var at = A.slides.map(function (s) { return s.id; }).indexOf(id); if (at >= 0 && at !== A.cur) A.go(at); else A.rerender(); // re-render: updates the URL number and the progress bar
+  }
   slideSel.addEventListener('change', function () { A.go(+slideSel.value); });
 
   // ---------- slide list ----------
   function renderSide() {
     side.innerHTML = '<h4 style="font-size:11px;color:var(--em);margin:4px 8px 8px;font-weight:600">Slides</h4>' + A.slides.map(function (s, i) {
-      return '<div class="it' + (i === A.cur ? ' on' : '') + '" data-i="' + i + '"><span class="n">' + (i + 1) + '</span><span>' + esc(s.name) + '</span>' + (DRAFT[s.id] ? '<span class="dot" title="Unsaved changes"></span>' : '') + '</div>';
+      return '<div class="it' + (i === A.cur ? ' on' : '') + '" draggable="true" data-i="' + i + '"><span class="n">' + (i + 1) + '</span><span>' + esc(s.name) + '</span>' + (DRAFT[s.id] ? '<span class="dot" title="Unsaved changes"></span>' : '') + '</div>';
     }).join('');
     slideSel.value = String(A.cur);
   }
   side.addEventListener('click', function (e) { var it = e.target.closest('.it'); if (it) A.go(+it.getAttribute('data-i')); });
+  // drag a slide in the list to move it (wide screens; the inspector has Move earlier / later for touch)
+  var dragFrom = -1;
+  side.addEventListener('dragstart', function (e) { var it = e.target.closest('.it'); if (!it) return; dragFrom = +it.getAttribute('data-i'); try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragFrom)); } catch (er) {} });
+  side.addEventListener('dragover', function (e) { var it = e.target.closest('.it'); if (!it || dragFrom < 0) return; e.preventDefault(); Array.prototype.forEach.call(side.querySelectorAll('.it'), function (x) { x.style.boxShadow = ''; }); var r = it.getBoundingClientRect(), below = e.clientY > r.top + r.height / 2; it.style.boxShadow = below ? 'inset 0 -2px 0 var(--eb)' : 'inset 0 2px 0 var(--eb)'; });
+  side.addEventListener('drop', function (e) {
+    var it = e.target.closest('.it'); if (!it || dragFrom < 0) return; e.preventDefault();
+    var r = it.getBoundingClientRect(), to = +it.getAttribute('data-i') + (e.clientY > r.top + r.height / 2 ? 1 : 0); if (to > dragFrom) to--;
+    var f = dragFrom; dragFrom = -1; moveSlide(f, to);
+  });
+  side.addEventListener('dragend', function () { dragFrom = -1; Array.prototype.forEach.call(side.querySelectorAll('.it'), function (x) { x.style.boxShadow = ''; }); });
 
   // ---------- inspector ----------
   function renderInsp() {
     var s = A.slides[A.cur], h = [];
     h.push('<div class="sec"><h4>Slide ' + (A.cur + 1) + ' of ' + A.slides.length + '</h4><div class="big">' + esc(s.name) + '</div>');
+    var reordered = JSON.stringify(orderIds()) !== JSON.stringify(A.origIds());
+    h.push('<div class="row" style="margin-top:8px"><button class="edb" style="background:var(--eh)" id="ei-up"' + (A.cur ? '' : ' disabled') + '>↑ Move earlier</button><button class="edb" style="background:var(--eh)" id="ei-down"' + (A.cur < A.slides.length - 1 ? '' : ' disabled') + '>↓ Move later</button>' + (reordered ? '<button class="edb" id="ei-reset-order">Reset order</button>' : '') + '</div>');
     if (s.beats) { h.push('<div style="margin-top:10px"><h4>Steps</h4><div class="steps">'); for (var b = 0; b <= s.beats.length; b++) h.push('<button class="edb' + (A.beat === b ? ' on' : '') + '" data-beat="' + b + '">' + (b ? b : 'Start') + '</button>'); h.push('</div></div>'); }
     h.push('</div>');
     if (sel && sel.isConnected) {
       var pk = posKey(sel), e = A.getE(pk.s, pk.k), isT = sel.hasAttribute('data-tk');
       h.push('<div class="sec"><h4>Selected</h4><div class="big">' + esc(nameOf(sel)) + '</div><div class="key">' + esc(pk.s + ' › ' + pk.k) + '</div></div>');
-      h.push('<div class="sec"><h4>Position offset</h4><div class="row"><label class="f"><span>X</span><input type="number" step="1" id="ei-x" value="' + (e.dx || 0) + '"></label><label class="f"><span>Y</span><input type="number" step="1" id="ei-y" value="' + (e.dy || 0) + '"></label></div>');
+      // exact position: the element's top-left corner inside the phone frame, in lesson pixels (zoom doesn't change it)
+      var ap = absPos(sel);
+      h.push('<div class="sec"><h4>Position</h4><div class="row"><label class="f"><span>X</span><input type="number" step="1" id="ei-ax" value="' + ap.x + '"></label><label class="f"><span>Y</span><input type="number" step="1" id="ei-ay" value="' + ap.y + '"></label></div>');
+      h.push('<div class="row" style="margin-top:6px"><label class="f"><span>W</span><input type="number" id="ei-w" value="' + ap.w + '" readonly tabindex="-1"></label><label class="f"><span>H</span><input type="number" id="ei-h" value="' + ap.h + '" readonly tabindex="-1"></label></div>');
+      h.push('<div class="muted" style="margin-top:6px">Center ' + ap.cx + ', ' + ap.cy + ' · frame 350 × ' + ap.ph + '</div></div>');
+      h.push('<div class="sec"><h4>Offset from its default spot</h4><div class="row"><label class="f"><span>X</span><input type="number" step="1" id="ei-x" value="' + (e.dx || 0) + '"></label><label class="f"><span>Y</span><input type="number" step="1" id="ei-y" value="' + (e.dy || 0) + '"></label></div>');
       h.push('<div class="row" style="margin-top:8px;justify-content:space-between"><div class="pad"><span></span><button class="edb" data-n="0,-1" aria-label="Up">↑</button><span></span><button class="edb" data-n="-1,0" aria-label="Left">←</button><button class="edb" data-n="0,1" aria-label="Down">↓</button><button class="edb" data-n="1,0" aria-label="Right">→</button></div>');
       h.push('<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end"><div class="seg"><button class="edb' + (nudgeStep === 1 ? ' on' : '') + '" data-step="1">1px</button><button class="edb' + (nudgeStep === 10 ? ' on' : '') + '" data-step="10">10px</button></div>' + ((e.dx || e.dy) ? '<button class="edb" id="ei-reset-pos">Reset position</button>' : '') + '</div></div></div>');
       if (isT) { var tk = txtKey(sel), te = A.getE(tk.s, tk.k); h.push('<div class="sec"><h4>Text</h4><div class="row"><button class="edb" style="background:var(--eh)" id="ei-edit">' + (editing ? 'Editing…' : 'Edit text') + '</button>' + (te.html != null ? '<button class="edb" id="ei-reset-text">Reset text</button>' : '') + '</div>' + (tk.s === '_sections' ? '<div class="muted" style="margin-top:6px">This title is shared by every slide in the section.</div>' : '') + '</div>'); }
@@ -1078,11 +1826,28 @@ body.ed.m-edit .phone{cursor:default}
     if (b.id === 'ei-reset-pos' && sel) { var k = posKey(sel); setFields(k.s, k.k, { dx: undefined, dy: undefined }); }
     else if (b.id === 'ei-edit' && sel) startText(sel);
     else if (b.id === 'ei-reset-text' && sel) { var t = txtKey(sel); setFields(t.s, t.k, { html: undefined }); }
+    else if (b.id === 'ei-up') moveSlide(A.cur, A.cur - 1);
+    else if (b.id === 'ei-down') moveSlide(A.cur, A.cur + 1);
+    else if (b.id === 'ei-reset-order') { var id = A.slides[A.cur].id; setFields('_order', 'list', { ids: undefined }); var at = orderIds().indexOf(id); if (at >= 0 && at !== A.cur) A.go(at); }
     else if (b.id === 'ei-del') del();
     else if (b.id === 'ei-save') openSave();
     else if (b.id === 'ei-discard') { if (!discardArm) { discardArm = true; renderInsp(); setTimeout(function () { discardArm = false; renderInsp(); }, 3000); } else { discardArm = false; pushUndo(); DRAFT = {}; persist(); toast('Discarded. Undo brings them back.'); } }
   });
+  // where an element sits inside the phone frame, in lesson pixels
+  function absPos(n) {
+    var r = n.getBoundingClientRect(), p = phone.getBoundingClientRect(), z = (p.width / phone.offsetWidth) || 1, q = function (v) { return Math.round(v / z * 10) / 10; };
+    var x = q(r.left - p.left), y = q(r.top - p.top), w = q(r.width), h = q(r.height);
+    return { x: x, y: y, w: w, h: h, cx: Math.round((x + w / 2) * 10) / 10, cy: Math.round((y + h / 2) * 10) / 10, ph: Math.round(phone.offsetHeight) };
+  }
   insp.addEventListener('change', function (e) {
+    if (sel && (e.target.id === 'ei-ax' || e.target.id === 'ei-ay')) {
+      // typing an exact position moves the element there by changing its offset
+      var kk = posKey(sel), cur = A.getE(kk.s, kk.k), ap = absPos(sel);
+      var nx = +document.getElementById('ei-ax').value, ny = +document.getElementById('ei-ay').value;
+      var r1 = function (v) { return Math.round(v * 10) / 10; }; // tenths, so the element lands exactly on the typed spot
+      setFields(kk.s, kk.k, { dx: r1((cur.dx || 0) + (isFinite(nx) ? nx - ap.x : 0)), dy: r1((cur.dy || 0) + (isFinite(ny) ? ny - ap.y : 0)) });
+      return;
+    }
     if (!sel || (e.target.id !== 'ei-x' && e.target.id !== 'ei-y')) return;
     var k = posKey(sel), x = Math.round(+document.getElementById('ei-x').value || 0), y = Math.round(+document.getElementById('ei-y').value || 0);
     setFields(k.s, k.k, { dx: x, dy: y });
@@ -1098,9 +1863,9 @@ body.ed.m-edit .phone{cursor:default}
     return 'GitHub returned an error (' + status + '). Try again in a moment.';
   }
   function summary() {
-    var c = changes(), t = c.filter(function (x) { return x.f === 'html'; }).length, p = c.filter(function (x) { return x.f === 'pos'; }).length, d = c.filter(function (x) { return x.f === 'hidden'; }).length, parts = [];
-    if (t) parts.push(t + ' text'); if (p) parts.push(p + ' position'); if (d) parts.push(d + ' delete/restore');
-    var slides = []; c.forEach(function (x) { var sl = A.slides.filter(function (s) { return s.id === x.s; })[0]; var nm = sl ? sl.name : 'all slides'; if (slides.indexOf(nm) < 0) slides.push(nm); });
+    var c = changes(), t = c.filter(function (x) { return x.f === 'html'; }).length, p = c.filter(function (x) { return x.f === 'pos'; }).length, d = c.filter(function (x) { return x.f === 'hidden'; }).length, o = c.filter(function (x) { return x.s === '_order'; }).length, parts = [];
+    if (t) parts.push(t + ' text'); if (p) parts.push(p + ' position'); if (d) parts.push(d + ' delete/restore'); if (o) parts.push('slide order');
+    var slides = []; c.forEach(function (x) { var sl = A.slides.filter(function (s) { return s.id === x.s; })[0]; var nm = sl ? sl.name : x.s === '_order' ? 'slide order' : 'all slides'; if (slides.indexOf(nm) < 0) slides.push(nm); });
     return 'Edit SVD part 2: ' + slides.join(', ') + '\n\n' + parts.join(', ') + ' change' + (c.length > 1 ? 's' : '') + ', made in the lesson editor.';
   }
   async function saveToGitHub(message) {
