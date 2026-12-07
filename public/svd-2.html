@@ -170,8 +170,7 @@ body.ed.m-edit .phone{cursor:default}
  },
  "layer2": {
   "lead": {
-   "html": "Layer 2 corrects for layer 1 by taking an individual’s preferences for genre into account.",
-   "dy": 10
+   "html": "Here’s Layer 2 as found by SVD. Layer 2 corrects for layer 1 by taking an individual’s preferences for genre into account."
   }
  },
  "check2": {
@@ -220,11 +219,6 @@ body.ed.m-edit .phone{cursor:default}
    "html": "Here’s the residual, which shows Layer 1 subtracted from the original. What do you notice?"
   }
  },
- "layer2-factors": {
-  "middle": {
-   "html": "Here’s Layer 2 as found by SVD."
-  }
- },
  "check2-col": {
   "opts": {
    "dy": -16
@@ -247,7 +241,6 @@ body.ed.m-edit .phone{cursor:default}
     "check-l1col",
     "layer1-meaning",
     "layer1-residual",
-    "layer2-factors",
     "layer2",
     "check2",
     "check2-col",
@@ -695,27 +688,13 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'layer2-factors', fit: false, name: 'Layer 2', sec: 2, badge: 1, lead: '',
-    build: function (st) {
-      // shown the same way as Layer 1 on slide 6: just its column and row, with the sentence between the title and the matrix
-      var v = layerView(st, 1, GENRES, true); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200);
-      midLabel(st, 'middle', 'Here’s Layer 2 as found by SVD.', v.g);
-    }
-  });
-
-  S.push({
-    id: 'layer2', name: 'Layer 2', sec: 2, badge: 1, lead: 'Layer 2’s <span class="cp">column</span> is positive for some people and negative for others. Its <span class="ct">row</span> splits the movies the same way.',
+    id: 'layer2', name: 'Layer 2', sec: 2, badge: 1, lead: 'Here’s Layer 2 as found by SVD. Layer 2’s <span class="cp">column</span> is positive for some people and negative for others. Its <span class="ct">row</span> splits the movies the same way.',
     build: function (st) {
       var v = layerView(st, 1, GENRES); K(v.g, 'matrix');
       if (INSTANT) return;
-      // coming from Layer 2's column and row (slide before), those stay put and the products cascade in once the glide settles
-      var kept = fromSid === 'layer2-factors';
-      if (kept) { var bx = v.g.querySelector('.mbox'); if (bx) bx.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: MORPH ? DUR + 60 : 300, easing: 'ease-in-out', fill: 'backwards' }); }
-      (kept ? v.cells : v.rowC.concat(v.colC, v.cells)).forEach(function (d) { d.style.opacity = 0; });
-      setTimeout(function () {
-        if (!v.g.isConnected) return; if (!kept) stagger(v.rowC.concat(v.colC), 40, 0);
-        setTimeout(function () { if (v.g.isConnected) stagger(v.cells, 18, 0); }, kept ? 0 : 500);
-      }, MORPH ? DUR + 60 : 300);
+      // the column, the row and the products all fade in together
+      var all = v.rowC.concat(v.colC, v.cells); all.forEach(function (d) { d.style.opacity = 0; });
+      setTimeout(function () { if (v.g.isConnected) stagger(all, 10, 0); }, MORPH ? DUR + 60 : 300);
     }
   });
 
