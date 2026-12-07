@@ -858,7 +858,11 @@ body.ed.m-edit .phone{cursor:default}
       [0, 2].forEach(function (i) { var n = O(el('div', 'nm', g, PEOPLE[i]), 'n' + i); n.style.justifySelf = 'start'; [0, 1].forEach(function (k) { O(cell(g, 42, 24, 'pc', k ? sfmt(COL[1][i]) : fmt(COL[0][i])), 'p' + k + '.' + i); }); });
       var yn = el('div', 'nm you', g, 'You'); yn.style.justifySelf = 'start';
       // your two numbers pop in a moment after the slide appears, so they read as newly worked out
-      var yc = [0, 1].map(function (k) { var d = O(cell(g, 42, 24, 'pc', k ? sfmt(c[1]) : fmt(c[0])), 'c' + k); d.setAttribute('data-layer', k); return d; });
+      // "?" placeholders hold your spots until the values pop in over them (same grid cell)
+      var ph = [0, 1].map(function (k) { var q = cell(g, 42, 24, 'q', '?'); q.style.gridArea = '4 / ' + (k + 2); return q; });
+      var yc = [0, 1].map(function (k) { var d = O(cell(g, 42, 24, 'pc', k ? sfmt(c[1]) : fmt(c[0])), 'c' + k); d.setAttribute('data-layer', k); d.style.gridArea = '4 / ' + (k + 2); return d; });
+      if (INSTANT) ph.forEach(function (q) { q.style.visibility = 'hidden'; });
+      else yc.forEach(function (d, k) { var mo = new MutationObserver(function () { if (d.style.opacity === '1') { ph[k].animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); mo.disconnect(); } }); mo.observe(d, { attributes: true, attributeFilter: ['style'] }); });
       if (!INSTANT) { yc.forEach(function (d) { d.style.opacity = 0; }); setTimeout(function () { if (!g.isConnected) return; yc.forEach(function (d, k) { setTimeout(function () { d.style.transition = 'none'; d.style.opacity = 1; try { d.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: .6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 450, easing: 'ease-out' }); } catch (e) {} }, k * 180); }); }, MORPH ? DUR + 250 : 500); }
     }
   });
