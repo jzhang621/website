@@ -405,9 +405,12 @@ body.ed.m-edit .phone{cursor:default}
   function applyAll() {
     Array.prototype.forEach.call(phone.querySelectorAll('[data-k]'), function (n) {
       var e = getE(n.getAttribute('data-s') || SID, n.getAttribute('data-k'));
-      n.style.translate = (e.dx || e.dy) ? (e.dx || 0) + 'px ' + (e.dy || 0) + 'px' : '';
+      // the spacing rule places the title and lead itself (see fitLayout)
+      var ruled = S[cur] && S[cur].fit !== false && n.parentNode === head;
+      n.style.translate = !ruled && (e.dx || e.dy) ? (e.dx || 0) + 'px ' + (e.dy || 0) + 'px' : '';
       n.classList.toggle('ed-hidden', !!e.hidden);
     });
+    if (S[cur] && stage.isConnected) fitLayout(S[cur]);
   }
   function refreshTexts() {
     Array.prototype.forEach.call(phone.querySelectorAll('[data-tk]'), function (n) {
@@ -620,7 +623,7 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'layer1', name: 'Layer 1', sec: 2, badge: 1, lead: 'Layer 1 is a <span class="cp">column</span> times a <span class="ct">row</span>: a number for each person and a number for each movie.',
+    id: 'layer1', fit: false, name: 'Layer 1', sec: 2, badge: 1, lead: 'Layer 1 is a <span class="cp">column</span> times a <span class="ct">row</span>: a number for each person and a number for each movie.',
     build: function (st) {
       // the matrix sits where it does on the other Layer slides; "Here's Layer 1" floats halfway between the title and it
       var v = layerView(st, 0, GENRES, true); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200);
@@ -647,7 +650,7 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'check-l1col', name: 'Check: layer 1 column', quiz: true, glide: true, title: 'Check your understanding', lead: 'Let’s focus on the values in Layer 1’s <span class="cp">column</span>. What do they most closely represent?',
+    id: 'check-l1col', fit: false, name: 'Check: layer 1 column', quiz: true, glide: true, title: 'Check your understanding', lead: 'Let’s focus on the values in Layer 1’s <span class="cp">column</span>. What do they most closely represent?',
     build: function (st) {
       // layer 1's column (glides in from the left of the matrix) beside each person's raw ratings, no movie headers
       var g = K(el('div', 'g', st), 'rows'); g.style.cssText = 'grid-template-columns:40px 34px 14px repeat(6,32px);row-gap:3px;column-gap:2px;position:relative';
@@ -690,7 +693,7 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'layer2-factors', name: 'Layer 2', sec: 2, badge: 1, lead: '',
+    id: 'layer2-factors', fit: false, name: 'Layer 2', sec: 2, badge: 1, lead: '',
     build: function (st) {
       // shown the same way as Layer 1 on slide 6: just its column and row, with the sentence between the title and the matrix
       var v = layerView(st, 1, GENRES, true); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200);
@@ -723,7 +726,7 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'hidden-genres', name: 'SVD found the genres', sec: 4, badge: 2, lead: 'It’s important to note that SVD found these 2 layers by only looking at the numbers in the matrix. It had no concept of movie titles and genres, but it was able to pick apart preferences for a particular genre based on patterns in the data.',
+    id: 'hidden-genres', fit: false, name: 'SVD found the genres', sec: 4, badge: 2, lead: 'It’s important to note that SVD found these 2 layers by only looking at the numbers in the matrix. It had no concept of movie titles and genres, but it was able to pick apart preferences for a particular genre based on patterns in the data.',
     build: function (st) {
       // just the bare ratings: the numbers are all SVD ever sees (no titles, no genres)
       var cw = 38, g = el('div', 'g', st); K(g, 'matrix'); g.style.gridTemplateColumns = 'repeat(6,' + cw + 'px)'; g.style.gap = '5px'; // room for the outlines
@@ -1052,7 +1055,7 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'predict-real', name: 'Recommendations', sec: 3, badge: 3, lead: 'This is the core idea behind recommendations on services like Netflix: predicting how much you’ll like what you haven’t watched yet, from the ratings you’ve already given.',
+    id: 'predict-real', fit: false, name: 'Recommendations', sec: 3, badge: 3, lead: 'This is the core idea behind recommendations on services like Netflix: predicting how much you’ll like what you haven’t watched yet, from the ratings you’ve already given.',
     build: function (st) {
       // the whole table with you in it: your two ratings, and a prediction for everything else
       var obs = heroObs(), t = table(st, { you: true, groups: true, ch: 24, cw: 40 }); K(t.g, 'table'); dimOthers(t); setYou(t.you, obs, fit(obs)); predKey(st);
@@ -1060,7 +1063,7 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'playground', name: 'Playground', title: 'Playground', lead: 'Rate one movie in each genre, and see how those ratings produce predictions for the unrated movies.',
+    id: 'playground', fit: false, name: 'Playground', title: 'Playground', lead: 'Rate one movie in each genre, and see how those ratings produce predictions for the unrated movies.',
     build: function (st) {
       // your row starts empty. Tap a movie in it to pick it, then choose a rating below. Predictions fill the rest once
       // there's at least one rating in each genre. Everyone else is dimmed: they're the reference, you're the subject.
@@ -1181,6 +1184,39 @@ body.ed.m-edit .phone{cursor:default}
   }
   // ---------- layout templates ----------
   function layoutOf(s) { if (s.layout) return s.layout; if (s.quiz) return 'check'; if (s.big) return 'center'; return 'statement'; }
+  // ---------- spacing rule (the layout template, enforced in code) ----------
+  // Every slide is title, lead, visual, footer. On every slide:
+  //   title starts 32 from the top (.head padding), lead sits 12 under the title (.head gap),
+  //   the visual sits at least 24 under the lead and at least 24 above the footer,
+  //   and any spare room in between goes 40% above the visual (never more than 48 above) and 60% below.
+  // Hand-set offsets on the title and lead are ignored so those two distances never drift.
+  // A slide can opt out with fit: false (it keeps its hand-placed layout).
+  var FIT = { gapMin: 24, gapMax: 48, above: 0.4, footMin: 24 };
+  function fitLayout(s) {
+    stage.style.translate = '';
+    if (s.fit === false) return;
+    [head.querySelector('.ttl'), leadEl].forEach(function (n) { if (n) n.style.translate = ''; });
+    var z = (stage.getBoundingClientRect().width / stage.offsetWidth) || 1;
+    // where the text ends: the lead's last line (it may reserve extra empty height), or the title if there is no lead
+    var tb = head.querySelector('.ttl').getBoundingClientRect().bottom, textBot = tb;
+    if (leadEl && leadEl.textContent.trim() && !leadEl.classList.contains('ed-hidden')) { var rg = document.createRange(); rg.selectNodeContents(leadEl); var rr = rg.getBoundingClientRect(); if (rr.height) textBot = rr.bottom; }
+    // the visual: everything drawn in the stage, faded-in-later parts included
+    var t = 1e9, b = -1e9;
+    Array.prototype.forEach.call(stage.querySelectorAll('*'), function (n) {
+      if (n.closest('.midlabel,.ed-hidden')) return;
+      var cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden') return;
+      var r = n.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return;
+      var leaf = !n.children.length || n instanceof SVGElement;
+      var painted = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderBottomWidth) > 0 || cs.boxShadow !== 'none';
+      if (!leaf && !painted) return; if (n.tagName.toLowerCase() === 'svg' && !n.querySelector('*')) return;
+      t = Math.min(t, r.top); b = Math.max(b, r.bottom);
+    });
+    if (t > b) return;
+    var footTop = document.querySelector('.foot').getBoundingClientRect().top;
+    var area = (footTop - FIT.footMin * z) - (textBot + FIT.gapMin * z), spare = area - (b - t);
+    var gap = FIT.gapMin + Math.max(0, Math.min(FIT.gapMax - FIT.gapMin, FIT.above * spare / z));
+    stage.style.translate = '0 ' + Math.round(((textBot + gap * z) - t) / z) + 'px';
+  }
   // A sentence that floats halfway between the slide title and a visual, without moving the visual,
   // so the visual sits exactly where it does on the neighbouring slides.
   function midLabel(st, key, text, anchor) {
@@ -1222,6 +1258,7 @@ body.ed.m-edit .phone{cursor:default}
     }
     tintFactors(phone); // right away too, so glide copies made from the new slide already have their colors
     applyAll();
+    fitLayout(s);
     backB.style.display = cur ? '' : 'none'; nextB.style.display = cur === S.length - 1 ? 'none' : ''; nextB.textContent = cur === 0 ? 'Start learning' : 'Next';
     setBar(); try { history.replaceState(null, '', location.pathname + location.search + '#' + (cur + 1)); } catch (e) {}
     if (INSTANT || quiet) { stage.style.transition = leadEl.style.transition = 'none'; stage.style.opacity = leadEl.style.opacity = 1; }
@@ -1364,6 +1401,7 @@ body.ed.m-edit .phone{cursor:default}
   var h = parseInt((location.hash || '').slice(1), 10); cur = h >= 1 && h <= S.length ? h - 1 : 0;
   if (/[?&]edit\b/.test(location.search)) INSTANT = true;
   render();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitLayout(S[cur]); });
 })();
 </script>
 <script>
