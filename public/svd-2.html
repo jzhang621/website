@@ -838,7 +838,11 @@ body.ed.m-edit .phone{cursor:default}
       var t = tasteGrid(st, 'Sam', 's'); t.rate(obs);
       // tapping a pair shows what it would rebuild, so a wrong pair visibly misses Sam's ratings
       var P = [[3, 2], fit(obs), [3, -2]];
-      quiz(st, P.map(function (c, q) { return { t: 'Layer 1: ' + fmt(c[0]) + '   ·   Layer 2: ' + sfmt(c[1]), ok: q === 1 }; }), '', function (q) { t.fill(P[q]); });
+      // each choice is a pair of value cells, colored the same way as everyone's two numbers (Layer 1 then Layer 2)
+      var pair = function (c) { return '<span style="display:flex;gap:6px;justify-content:center">' + [0, 1].map(function (k) { return '<span class="cl pc" data-layer="' + k + '" style="width:44px;height:24px">' + (k ? sfmt(c[1]) : fmt(c[0])) + '</span>'; }).join('') + '</span>'; };
+      var box = quiz(st, P.map(function (c, q) { return { t: pair(c), ok: q === 1 }; }), '', function (q) { t.fill(P[q]); });
+      box.style.alignItems = 'center'; box.style.gap = '8px';
+      Array.prototype.forEach.call(box.children, function (b) { b.style.width = 'auto'; b.style.padding = '7px 14px'; });
     }
   });
 
