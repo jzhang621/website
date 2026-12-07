@@ -260,7 +260,6 @@ body.ed.m-edit .phone{cursor:default}
     "check-l2one",
     "taste-rate",
     "taste-fit",
-    "check-sam",
     "playground",
     "next"
    ]
@@ -913,35 +912,17 @@ body.ed.m-edit .phone{cursor:default}
   }
 
   S.push({
-    id: 'taste-rebuild', name: 'Rebuilding your ratings', sec: 4, badge: 2, lead: 'Your two numbers rebuild your ratings: Layer 1 plus Layer 2, the same way the layers rebuilt the whole table.',
-    build: function (st) { var obs = heroObs(); rebuildGrid(st, obs, fit(obs), HERO, 'Estimate', true, false, [0, 2, 4]); }
+    id: 'taste-rebuild', name: 'Recreating your ratings', sec: 4, badge: 2, lead: 'Your two numbers recreate your ratings: Layer 1 plus Layer 2, the same way the layers recreated the whole table.',
+    build: function (st) { var obs = heroObs(); rebuildGrid(st, obs, fit(obs), HERO, 'Recreated', true, false, [0, 2, 4]); }
   });
 
   S.push({
-    id: 'check-sam', name: 'Check: Sam’s two numbers', quiz: true, title: 'Check your understanding', lead: 'Sam rates Terminator 5 and Titanic 5. What are his Layer 1 and Layer 2 values?',
-    build: function (st) {
-      var obs = {}; obs[HERO[0]] = 5; obs[HERO[1]] = 5;
-      // just Sam's two ratings (the layer rows and estimate are hidden; the choices are his two values)
-      var t = tasteGrid(st, 'Sam', 's'); t.rate(obs); t.estRow.forEach(function (d) { d.style.display = 'none'; });
-      t.rows.forEach(function (r) { r.forEach(function (d) { d.style.display = 'none'; }); });
-      [].slice.call(t.g.children).forEach(function (d) { if (/^Layer \d$/.test(d.textContent) || (d.style.gridColumn === '1 / -1' && !d.children.length)) d.style.display = 'none'; });
-      var P = [[3, 2], fit(obs), [3, -2]];
-      // each choice is a pair of value cells, colored the same way as everyone's two numbers (Layer 1 then Layer 2)
-      var pair = function (c) { return '<span style="display:flex;gap:6px;justify-content:center">' + [0, 1].map(function (k) { return '<span class="cl pc" data-layer="' + k + '" style="width:44px;height:24px">' + (k ? sfmt(c[1]) : fmt(c[0])) + '</span>'; }).join('') + '</span>'; };
-      var box = quiz(st, P.map(function (c, q) { return { t: pair(c), ok: q === 1 }; }), '');
-      box.style.alignItems = 'center'; box.style.gap = '8px';
-      Array.prototype.forEach.call(box.children, function (b) { b.style.width = 'auto'; b.style.padding = '7px 14px'; });
-    }
-  });
-
-  // ===== Idea 3 · Predicting a missing rating =====
-  S.push({
-    id: 'predict-gap', name: 'Movies you haven’t rated', sec: 3, badge: 3, lead: 'You haven’t rated Mad Max or La La Land, so they’re blank. But your two numbers are known.',
+    id: 'predict-gap', name: 'Movies you haven’t rated', sec: 3, badge: 3, lead: 'You haven’t rated Mad Max or La La Land. But your Layer 1 and Layer 2 values are already known.',
     build: function (st) { var obs = heroObs(); rebuildGrid(st, obs, fit(obs), [2, 5], 'Prediction', false, true, [0, 2, 4], true); }
   });
 
   S.push({
-    id: 'predict-new', name: 'Predicting new movies', sec: 3, badge: 3, lead: 'Multiply and add, exactly as before. Now the result is a prediction for a movie you haven’t seen.',
+    id: 'predict-new', name: 'Predicting new movies', sec: 3, badge: 3, lead: 'Combining Layer 1 and Layer 2 the same way we recreated your ratings fills in the blanks. Those values are your predictions.',
     build: function (st) { var obs = heroObs(); rebuildGrid(st, obs, fit(obs), [2, 5], 'Prediction', false, true, [0, 2, 4]); }
   });
 
