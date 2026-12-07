@@ -440,13 +440,13 @@ body.ed.m-edit .phone{cursor:default}
 
   // ratings table: header, 6 people, optional "You" row
   // a faint rounded border around a matrix's own cells, so they read apart from the row and column around them
-  function boxCells(g, cells) {
+  function boxCells(g, cells, look) {
     if (!cells.length) return;
-    g.style.position = 'relative'; var b = O(el('div', 'mbox', g), 'box' + (BOXN++)); b.style.cssText = 'position:absolute;pointer-events:none';
+    g.style.position = 'relative'; var b = el('div', 'mbox', g); if (!look) O(b, 'box' + (BOXN++)); b.style.cssText = 'position:absolute;pointer-events:none';
     function place() {
       var l = 1e9, t = 1e9, r = -1e9, d = -1e9;
       cells.forEach(function (c) { l = Math.min(l, c.offsetLeft); t = Math.min(t, c.offsetTop); r = Math.max(r, c.offsetLeft + c.offsetWidth); d = Math.max(d, c.offsetTop + c.offsetHeight); });
-      if (r <= l) return; b.style.cssText = 'position:absolute;pointer-events:none;border:1px solid var(--line);border-radius:7px;left:' + (l - 3) + 'px;top:' + (t - 3) + 'px;width:' + (r - l + 6) + 'px;height:' + (d - t + 6) + 'px';
+      if (r <= l) return; b.style.cssText = 'position:absolute;pointer-events:none;' + (look || 'border:1px solid var(--line)') + ';border-radius:7px;left:' + (l - 3) + 'px;top:' + (t - 3) + 'px;width:' + (r - l + 6) + 'px;height:' + (d - t + 6) + 'px';
     }
     place(); requestAnimationFrame(place); setTimeout(place, 700);
   }
@@ -717,8 +717,13 @@ body.ed.m-edit .phone{cursor:default}
     id: 'hidden-genres', name: 'SVD found the genres', sec: 4, badge: 2, lead: 'It’s important to note that SVD found these 2 layers by only looking at the numbers in the matrix. It had no concept of movie titles and genres, but it was able to pick apart preferences for a particular genre based on patterns in the data.',
     build: function (st) {
       // just the bare ratings: the numbers are all SVD ever sees (no titles, no genres)
-      var cw = 38, g = el('div', 'g', st); K(g, 'matrix'); g.style.gridTemplateColumns = 'repeat(6,' + cw + 'px)';
-      for (var i = 0; i < M; i++) for (var j = 0; j < N; j++) paint(O(cell(g, cw, 26, 'plain', R[i][j]), 'r' + i + '.' + j), seq(R[i][j]));
+      var cw = 38, g = el('div', 'g', st); K(g, 'matrix'); g.style.gridTemplateColumns = 'repeat(6,' + cw + 'px)'; g.style.gap = '5px'; // room for the outlines
+      var cs = [];
+      for (var i = 0; i < M; i++) { cs.push([]); for (var j = 0; j < N; j++) { var d = O(cell(g, cw, 26, 'plain', R[i][j]), 'r' + i + '.' + j); paint(d, seq(R[i][j])); cs[i].push(d); } }
+      boxCells(g, [].concat.apply([], cs));
+      // the pattern SVD picked up: two blocks of high ratings, people who agree on the same three movies (no labels, just outlines)
+      var blk = function (r0, r1, c0, c1) { var a = []; for (var i = r0; i <= r1; i++) for (var j = c0; j <= c1; j++) a.push(cs[i][j]); return a; };
+      boxCells(g, blk(0, 1, 0, 2), 'border:1.5px dashed var(--ink)'); boxCells(g, blk(2, 3, 3, 5), 'border:1.5px dashed var(--ink)');
     }
   });
 
