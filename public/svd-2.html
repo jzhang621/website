@@ -741,15 +741,16 @@ body.ed.m-edit .phone{cursor:default}
 
   // Two people with both of their numbers, beside both layers' movie values: answering takes reading Layer 1 and Layer 2 together
   function bothCheck(st, people) {
+    // kept quiet on purpose: "Layer" once over the people's two values (1, 2, like Action / Romance over the movies),
+    // and only Layer 2's movie row, whose + / − values show which way each genre points (Layer 1's are all about 1)
     var g = K(el('div', 'g', st), 'grid'); g.style.cssText = 'grid-template-columns:40px 34px 34px 6px repeat(6,30px);row-gap:3px;column-gap:2px';
-    genreRow(g, 4);
-    el('div', '', g); [0, 1].forEach(function (k) { var d = TX(el('div', 'hd', g), 'col' + (k + 1) + '.label', 'Layer ' + (k + 1)); d.style.cssText = 'align-self:end;font-size:9px;white-space:nowrap'; }); el('div', '', g);
+    el('div', '', g); var lh = TX(el('div', 'gh', g), 'layer.label', 'Layer'); lh.style.gridColumn = 'span 2'; el('div', '', g);
+    GENRES.forEach(function (gr, q) { var d = O(TX(el('div', 'gh', g), 'genre' + q, gr[0]), 'g' + q); d.style.gridColumn = 'span ' + gr[1]; });
+    el('div', '', g); [0, 1].forEach(function (k) { var d = el('div', 'hd', g, String(k + 1)); d.style.cssText = 'align-self:end;font-size:11px'; }); el('div', '', g);
     MOVIES.forEach(function (m, j) { O(el('div', 'hd mv', g, m), 'h' + j); });
-    [0, 1].forEach(function (k) {
-      var lb = TX(el('div', 'nm', g), 'row' + (k + 1) + '.label', 'Layer ' + (k + 1)); lb.style.cssText = 'font-size:9px;white-space:nowrap';
-      el('div', '', g); el('div', '', g); el('div', '', g);
-      ROW[k].forEach(function (v, j) { O(cell(g, 30, 22, 'tc', rfmt(v)), 't' + k + '.' + j); });
-    });
+    var lb = TX(el('div', 'nm', g), 'row2.label', 'Layer 2'); lb.style.cssText = 'font-size:9px;white-space:nowrap';
+    el('div', '', g); el('div', '', g); el('div', '', g);
+    ROW[1].forEach(function (v, j) { O(cell(g, 30, 22, 'tc', rfmt(v)), 't1.' + j); });
     var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:6px';
     people.forEach(function (i) {
       O(el('div', 'nm', g, PEOPLE[i]), 'n' + i);
@@ -757,6 +758,7 @@ body.ed.m-edit .phone{cursor:default}
       for (var q = 0; q < 7; q++) el('div', '', g);
     });
   }
+
 
   S.push({
     id: 'check-l1one', name: 'Check: same lean, different level', quiz: true, title: 'Check your understanding', lead: 'What do these values say about how Erin and Frank rate movies?',
