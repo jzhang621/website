@@ -852,7 +852,7 @@ body.ed.m-edit .phone{cursor:default}
     var w = K(el('div', '', st), 'sum'); w.style.cssText = 'position:relative;display:flex;flex-direction:column;align-items:center;gap:30px';
     var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none'; w.appendChild(svg);
     var top = el('div', '', w); top.style.cssText = 'display:flex;align-items:flex-end;gap:8px;position:relative';
-    var cw = 32, small = 'font-size:10.5px;color:var(--muted);text-align:center;white-space:nowrap', prods = [[], []], rowv = [[], []], yourv = [], plus = null;
+    var cw = 32, small = 'font-size:10.5px;color:var(--muted);text-align:center;white-space:nowrap', prods = [[], []], rowv = [[], []], yourv = [], plus = null, allp = [[], []];
     function heads(g) { js.forEach(function (j) { var h = el('div', 'hd mv', g, MOVIES[j]); h.style.cssText = 'font-size:8.5px;line-height:1.1;max-width:' + cw + 'px;justify-self:center;align-self:end'; }); }
     // other people (from the ratings table) above you, names on the left of Layer 1 only
     var rows = people.map(function (i) { return { name: PEOPLE[i], c: [COL[0][i], COL[1][i]], id: i, you: false }; }).concat([{ name: 'You', c: c, you: true }]);
@@ -877,18 +877,23 @@ body.ed.m-edit .phone{cursor:default}
         var v = dim(cell(g, cw, 24, 'pc', k ? sfmt(r.c[1]) : fmt(r.c[0]))); if (r.you) yourv[k] = v;
         // opt.bare: the others keep their own Layer 1 / Layer 2 value (dimmed) but their products are left empty, making room for the lines
         if (opt.bare && !r.you) { v.setAttribute('data-layer', k); O(v, 'p' + k + '.' + r.id); for (var q = 0; q < js.length + 1; q++) { var b = el('div', '', g); b.style.height = '24px'; } return; } v.setAttribute('data-layer', k); O(v, r.you ? 'c' + k : 'p' + k + '.' + r.id); el('div', '', g);
-        js.forEach(function (j) { var x = part(r.c, k, j), d; if (r.you && unknown) d = cell(g, cw, 24, 'q', '?'); else { d = dim(cell(g, cw, 24, 'plain', k ? sfmt(x) : fmt(x))); paint(d, k ? div(x) : seq(x)); } if (r.you) prods[k].push(d); });
+        js.forEach(function (j) { var x = part(r.c, k, j), d; if (r.you && unknown) d = cell(g, cw, 24, 'q', '?'); else { d = dim(cell(g, cw, 24, 'plain', k ? sfmt(x) : fmt(x))); paint(d, k ? div(x) : seq(x)); } allp[k].push(d); if (r.you) prods[k].push(d); });
       });
     });
+    var sums = [];
+    {
     // the sum's cells sit tight together like matrix cells
     var bw = 36, bot = el('div', 'g', w); bot.style.cssText = 'position:relative;grid-template-columns:72px 8px repeat(' + js.length + ',' + bw + 'px) 80px;row-gap:3px;column-gap:2px;align-items:center;justify-items:center';
     var sl = TX(el('div', 'nm', bot), 'sum.label', sumLabel); sl.style.cssText = 'justify-self:end;white-space:nowrap'; el('div', '', bot);
-    var sums = js.map(function (j) { if (unknown) return O(cell(bot, bw, 26, 'q', '?'), 'e' + j); var x = r1d(part(c, 0, j) + part(c, 1, j)), d = O(cell(bot, bw, 26, predicted ? 'plain pr' : 'plain', fmt(x)), 'e' + j); paint(d, seq(x)); return d; });
+    sums = js.map(function (j) { if (unknown) return O(cell(bot, bw, 26, 'q', '?'), 'e' + j); var x = r1d(part(c, 0, j) + part(c, 1, j)), d = O(cell(bot, bw, 26, predicted ? 'plain pr' : 'plain', fmt(x)), 'e' + j); paint(d, seq(x)); return d; });
     el('div', '', bot);
     if (showRatings) {
       var yl = TX(el('div', 'nm', bot), 'yours.label', 'You rated'); yl.style.cssText = 'justify-self:end;white-space:nowrap'; el('div', '', bot);
       js.forEach(function (j) { var d = O(cell(bot, bw, 26, 'plain mine', obs[j]), 'y' + j); paint(d, seq(obs[j])); });
       el('div', '', bot);
+    }
+      // opt.noSum: keep the rows' space (so the picture doesn't move on the next slide) but don't show them
+      if (opt.noSum) { bot.style.visibility = 'hidden'; sums = []; bot.querySelectorAll('[data-o]').forEach(function (x) { x.removeAttribute('data-o'); }); }
     }
     // lines from your Layer 1 part and Layer 2 part for each movie down to its sum; one subtle color per movie so the two pairs read apart
     var LINE = ['#A8805C', '#6F86A3'];
@@ -917,12 +922,14 @@ body.ed.m-edit .phone{cursor:default}
           else out += '<path d="M' + ax + ' ' + ay + ' Q' + ((ax + px) / 2) + ' ' + (ay - 40) + ' ' + px + ' ' + py + '"' + st2 + '/>';
         });
       });
-      if (!unknown) js.forEach(function (j, q) {
+      // opt.frame: a faint box around each layer's products, setting the matrix apart from its row and column
+      if (opt.frame) [0, 1].forEach(function (k) { var a = allp[k][0].getBoundingClientRect(), b = allp[k][allp[k].length - 1].getBoundingClientRect(); out += '<rect x="' + ((a.left - wr.left) / z - 3) + '" y="' + ((a.top - wr.top) / z - 3) + '" width="' + ((b.right - a.left) / z + 6) + '" height="' + ((b.bottom - a.top) / z + 6) + '" rx="7" fill="none" stroke="var(--line)" stroke-width="1"/>'; });
+      if (!unknown && sums.length) js.forEach(function (j, q) {
         var t = sums[q].getBoundingClientRect(), tx = (t.left + t.width / 2 - wr.left) / z, ty = (t.top - wr.top) / z - 1;
         [0, 1].forEach(function (k) { var r = prods[k][q].getBoundingClientRect(), fx = (r.left + r.width / 2 - wr.left) / z, fy = (r.bottom - wr.top) / z + 1; out += '<line x1="' + fx + '" y1="' + fy + '" x2="' + tx + '" y2="' + ty + '" stroke="' + LINE[q % 2] + '" stroke-width="1.3" opacity=".8"/>'; });
       });
       // one unbroken divider between the others and you, across both layers
-      if (people.length && !opt.bare) {
+      if (people.length && !opt.bare && !opt.youFirst) {
         var tr = top.getBoundingClientRect(), yr = prods[0][0].getBoundingClientRect(), dy = (yr.top - wr.top) / z - 5;
         out += '<line x1="' + (tr.left - wr.left) / z + '" y1="' + dy + '" x2="' + (tr.right - wr.left) / z + '" y2="' + dy + '" stroke="var(--line)" stroke-width="1"/>';
       }
@@ -940,8 +947,13 @@ body.ed.m-edit .phone{cursor:default}
   }
 
   S.push({
-    id: 'taste-rebuild', name: 'Recreating your ratings', sec: 4, badge: 2, lead: 'Your two numbers recreate your ratings: Layer 1 plus Layer 2, the same way the layers recreated the whole table.',
-    build: function (st) { var obs = heroObs(); rebuildGrid(st, obs, fit(obs), HERO, 'Recreated', true, false, [0, 2, 4], false, { bare: true, youFirst: true }); }
+    id: 'taste-layers', name: 'Your row in each layer', sec: 4, badge: 2, lead: 'Your two numbers fill in your row of Layer 1 and Layer 2, just like everyone else’s.',
+    build: function (st) { var obs = heroObs(); rebuildGrid(st, obs, fit(obs), HERO, 'Recreated', true, false, [0, 2, 4], false, { youFirst: true, frame: true, noSum: true }); }
+  });
+
+  S.push({
+    id: 'taste-rebuild', name: 'Recreating your ratings', sec: 4, badge: 2, same: 'taste-layers', lead: 'Your two numbers recreate your ratings: Layer 1 plus Layer 2, the same way the layers recreated the whole table.',
+    build: function (st) { var obs = heroObs(); rebuildGrid(st, obs, fit(obs), HERO, 'Recreated', true, false, [0, 2, 4], false, { youFirst: true, frame: true }); }
   });
 
   S.push({
