@@ -771,7 +771,7 @@ body.ed.m-edit .phone{cursor:default}
     build: function (st) {
       // similar Layer 2 (both near 0), very different Layer 1
       bothCheck(st, [4, 5]);
-      quiz(st, [{ t: 'Erin prefers action, Frank prefers romance' }, { t: 'Neither leans toward a genre, but Erin rates higher overall', ok: true }, { t: 'Both prefer action, Erin more strongly' }, { t: 'Frank rates higher overall' }], '');
+      quiz(st, [{ t: 'Erin prefers action, Frank prefers romance' }, { t: 'Neither leans toward a genre, but Erin rates higher overall', ok: true }, { t: 'Both prefer action, Erin more strongly' }], '');
     }
   });
 
@@ -780,7 +780,7 @@ body.ed.m-edit .phone{cursor:default}
     build: function (st) {
       // same Layer 1, opposite Layer 2
       bothCheck(st, [0, 2]);
-      quiz(st, [{ t: 'Alice rates higher overall than Carol' }, { t: 'Both prefer action equally' }, { t: 'They rate about the same overall, but Alice leans action and Carol romance', ok: true }, { t: 'They rate about the same overall, but Alice leans romance and Carol action' }], '');
+      quiz(st, [{ t: 'Alice rates higher overall than Carol' }, { t: 'They rate about the same overall, but Alice leans action and Carol romance', ok: true }, { t: 'They rate about the same overall, but Alice leans romance and Carol action' }], '');
     }
   });
 
