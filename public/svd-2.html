@@ -261,6 +261,7 @@ body.ed.m-edit .phone{cursor:default}
     "taste-rate",
     "taste-fit",
     "playground",
+    "predict-real",
     "next"
    ]
   }
@@ -463,6 +464,11 @@ body.ed.m-edit .phone{cursor:default}
     boxCells(g, [].concat.apply([], cells));
     if (o.you) { var yn = el('div', 'nm you', g, 'You'); yn.style.marginTop = '6px'; you = []; for (var j = 0; j < N; j++) { var y = O(cell(g, cw, ch, 'q', '?'), 'y' + j); y.style.marginTop = '6px'; you.push(y); } }
     return { g: g, cells: cells, you: you };
+  }
+  // everyone but you fades back, so your row is the subject
+  function dimOthers(t) {
+    t.cells.forEach(function (row) { row.forEach(function (d) { d.style.opacity = .3; }); });
+    PEOPLE.forEach(function (p, i) { var n = t.g.querySelector('[data-o="n' + i + '"]'); if (n) n.style.opacity = .3; });
   }
   function setYou(you, obs, c, ask) {
     for (var j = 0; j < N; j++) {
@@ -1023,7 +1029,7 @@ body.ed.m-edit .phone{cursor:default}
     id: 'predict-real', name: 'Recommendations', sec: 3, badge: 3, lead: 'This is the core idea behind recommendations on services like Netflix: predicting how much you’ll like what you haven’t watched yet, from the ratings you’ve already given.',
     build: function (st) {
       // the whole table with you in it: your two ratings, and a prediction for everything else
-      var obs = heroObs(), t = table(st, { you: true, groups: true, ch: 24, cw: 40 }); K(t.g, 'table'); setYou(t.you, obs, fit(obs)); predKey(st);
+      var obs = heroObs(), t = table(st, { you: true, groups: true, ch: 24, cw: 40 }); K(t.g, 'table'); dimOthers(t); setYou(t.you, obs, fit(obs)); predKey(st);
     }
   });
 
@@ -1033,8 +1039,7 @@ body.ed.m-edit .phone{cursor:default}
       // your row starts empty. Tap a movie in it to pick it, then choose a rating below. Predictions fill the rest once
       // there's at least one rating in each genre. Everyone else is dimmed: they're the reference, you're the subject.
       var obs = {}, sel = 0, t = table(st, { you: true, groups: true, ch: 24, cw: 40 }); K(t.g, 'table');
-      t.cells.forEach(function (row) { row.forEach(function (d) { d.style.opacity = .3; }); });
-      PEOPLE.forEach(function (p, i) { var n = t.g.querySelector('[data-o="n' + i + '"]'); if (n) n.style.opacity = .3; });
+      dimOthers(t);
       predKey(st);
       // the rating picker: the chosen movie's name, then every rating as its own button
       var pk = K(el('div', 'pk', st), 'pick'); pk.style.marginTop = '4px';
