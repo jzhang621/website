@@ -1043,6 +1043,8 @@ body.ed.m-edit .phone{cursor:default}
     g.style.cssText += ';position:fixed;margin:0;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;box-sizing:border-box;translate:none;transform-origin:0 0;opacity:1;visibility:visible;transition:none;pointer-events:none;grid-column:auto';
     return g;
   }
+  // how see-through an object looks inside its slide (its own opacity times its parents'), ignoring the slide-wide fade
+  function eff(n) { var o = 1; for (var x = n; x && x !== stage && x !== head && x.nodeType === 1; x = x.parentNode) o *= parseFloat(getComputedStyle(x).opacity) || 0; return o; }
   function sameLook(a, b) { return a.textContent === b.textContent && a.className === b.className; }
   function go(i) {
     if (busy || i < 0 || i >= S.length || i === cur) return;
@@ -1075,7 +1077,7 @@ body.ed.m-edit .phone{cursor:default}
     busy = true;
     var src = objects(), ov = document.createElement('div'), gh = {};
     ov.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;z-index:40;pointer-events:none'; document.body.appendChild(ov);
-    Object.keys(src).forEach(function (id) { var g = ghost(src[id].n, src[id].r); ov.appendChild(g); gh[id] = g; src[id].n.style.visibility = 'hidden'; });
+    Object.keys(src).forEach(function (id) { src[id].o = eff(src[id].n); var g = ghost(src[id].n, src[id].r); g.style.opacity = src[id].o; ov.appendChild(g); gh[id] = g; src[id].n.style.visibility = 'hidden'; });
     head.style.transition = stage.style.transition = 'opacity .25s'; head.style.opacity = 0; stage.style.opacity = 0;
     setTimeout(function () {
       cur = i; MORPH = true; render(true); MORPH = false;
@@ -1085,13 +1087,14 @@ body.ed.m-edit .phone{cursor:default}
         var g = gh[id], t = tg[id];
         if (t && id === 'title' && t.n.textContent !== src[id].n.textContent) t = null; // different words: fade, don't morph
         if (t === null) delete tg[id];
-        if (!t) { g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); return; }
-        t.n.style.visibility = 'hidden';
+        var oa = src[id].o;
+        if (!t) { g.animate([{ opacity: oa }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); return; }
+        var ob = eff(t.n); t.n.style.visibility = 'hidden';
         var a = src[id].r, b = t.r, dx = b.left - a.left, dy = b.top - a.top;
         var resized = Math.abs(b.width - a.width) > 0.5 || Math.abs(b.height - a.height) > 0.5;
         if (!resized && sameLook(src[id].n, t.n)) {
           // same size and look: just slide it
-          g.animate([{ transform: 'none' }, { transform: 'translate(' + dx + 'px,' + dy + 'px)' }], { duration: DUR, easing: EASE, fill: 'forwards' });
+          g.animate([{ transform: 'none', opacity: oa }, { transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: ob }], { duration: DUR, easing: EASE, fill: 'forwards' });
           return;
         }
         // Size or look changes: move the real box (no scale transform, so text and borders never stretch),
@@ -1100,8 +1103,8 @@ body.ed.m-edit .phone{cursor:default}
         var g2 = ghost(t.n, a); g2.style.opacity = 0; ov.appendChild(g2);
         g.animate(box, { duration: DUR, easing: EASE, fill: 'forwards' });
         g2.animate(box, { duration: DUR, easing: EASE, fill: 'forwards' });
-        g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: DUR * 0.8, easing: 'ease-in-out', fill: 'forwards' });
-        g2.animate([{ opacity: 0 }, { opacity: 1 }], { duration: DUR * 0.8, easing: 'ease-in-out', fill: 'forwards' });
+        g.animate([{ opacity: oa }, { opacity: 0 }], { duration: DUR * 0.8, easing: 'ease-in-out', fill: 'forwards' });
+        g2.animate([{ opacity: 0 }, { opacity: ob }], { duration: DUR * 0.8, easing: 'ease-in-out', fill: 'forwards' });
       });
       setTimeout(function () { stage.style.transition = 'opacity .4s ease'; head.style.transition = 'opacity .4s ease'; stage.style.opacity = 1; head.style.opacity = 1; }, 220);
       setTimeout(function () {
