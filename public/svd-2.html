@@ -1041,7 +1041,16 @@ body.ed.m-edit .phone{cursor:default}
       var row = el('div', '', pk); row.style.cssText = 'display:flex;align-items:center;gap:10px';
       var lb = el('div', 'lb', row); lb.style.cssText = 'width:74px;text-align:right;font-size:12.5px;color:var(--ink)';
       var bs = el('div', 'bs', row), btn = [];
-      for (var r = 1; r <= 5; r++) (function (r) { var b = el('button', '', bs, r); b.type = 'button'; btn.push(b); b.addEventListener('click', function () { if (obs[sel] === r) delete obs[sel]; else obs[sel] = r; upd(); }); })(r);
+      for (var r = 1; r <= 5; r++) (function (r) { var b = el('button', '', bs, r); b.type = 'button'; btn.push(b); b.addEventListener('click', function () {
+        if (obs[sel] === r) delete obs[sel];
+        else {
+          obs[sel] = r;
+          // first rating in a genre: hop over to the first movie of the other genre if it has no rating yet
+          var other = sel < 3 ? [3, 4, 5] : [0, 1, 2];
+          if (!other.some(function (j) { return obs[j] != null; })) setTimeout(function () { sel = other[0]; upd(); }, 350);
+        }
+        upd();
+      }); })(r);
       var hint = el('div', 'lb', pk); hint.style.cssText = 'font-size:11px;color:var(--muted);min-height:14px';
       function both() { var a = 0, m = 0; Object.keys(obs).forEach(function (j) { if (+j < 3) a++; else m++; }); return a && m; }
       function upd() {
