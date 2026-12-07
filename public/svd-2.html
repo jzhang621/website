@@ -728,9 +728,19 @@ body.ed.m-edit .phone{cursor:default}
     id: 'taste-two', name: 'Taste is two numbers', sec: 4, badge: 2, lead: 'Think of Layer 1 and Layer 2 as containing values that describe your taste in movies.',
     build: function (st) {
       // everyone's two numbers side by side (Layer 2 glides in from the checks before)
-      var g = K(el('div', 'g', st), 'nums'); g.style.cssText = 'grid-template-columns:48px 46px 46px;row-gap:4px;column-gap:10px;justify-items:center';
+      var g = K(el('div', 'g', st), 'nums'); g.style.cssText = 'grid-template-columns:50px 116px 116px;row-gap:4px;column-gap:6px;justify-items:center';
       el('div', '', g); [0, 1].forEach(function (k) { var d = TX(el('div', 'hd', g), 'col' + (k + 1) + '.label', 'Layer ' + (k + 1)); d.style.fontSize = '11px'; });
       PEOPLE.forEach(function (p, i) { var n = O(el('div', 'nm', g, p), 'n' + i); n.style.justifySelf = 'start'; [0, 1].forEach(function (k) { O(cell(g, 42, 24, 'pc', k ? sfmt(COL[1][i]) : fmt(COL[0][i])), 'p' + k + '.' + i); }); });
+      // a made-up new person, set apart by a dashed line (not part of the data), with a note under each value saying what it means
+      var sep = el('div', '', g); sep.style.cssText = 'grid-column:1/-1;width:100%;border-top:1px dashed var(--line);margin:8px 0 4px';
+      var nn = el('div', 'nm', g, 'Maya'); nn.style.justifySelf = 'start';
+      [3.5, 1.2].forEach(function (v, k) { var d = cell(g, 42, 24, 'pc', k ? sfmt(v) : fmt(v)); d.setAttribute('data-layer', k); });
+      el('div', '', g);
+      [['note1', 'Her typical rating<br>for any movie'], ['note2', 'Her genre preference<br>+ action · − romance']].forEach(function (nt) {
+        var w = el('div', '', g); w.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:3px;align-self:start';
+        var tick = el('div', '', w); tick.style.cssText = 'width:1px;height:8px;background:var(--muted)';
+        var tx = TX(el('div', '', w), nt[0], nt[1]); tx.style.cssText = 'font-size:11px;line-height:1.3;color:var(--muted);text-align:center;white-space:nowrap';
+      });
     }
   });
 
