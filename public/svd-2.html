@@ -867,19 +867,21 @@ body.ed.m-edit .phone{cursor:default}
       lead(2); js.forEach(function (j) { O(cell(g, cw, 22, 'tc', rfmt(ROW[k][j])), 't' + k + '.' + j); });
       rows.forEach(function (r) {
         // a dashed divider sets you apart from the others, and the others are dimmed so you stand out
-        if (r.you && people.length) { var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;width:100%;border-top:1px dashed var(--line);margin:3px 0'; }
-        var dim = function (d) { if (!r.you) d.style.opacity = .4; return d; };
+        // room for the divider (drawn once, straight across both layers, in draw())
+        if (r.you && people.length) { var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:7px'; }
+        var dim = function (d) { if (!r.you) d.style.opacity = .25; return d; };
         if (nameCol) { var nm = dim(el('div', r.you ? 'nm you' : 'nm', g, r.name)); nm.style.fontSize = '11px'; if (!r.you) O(nm, 'n' + r.id); }
         var v = dim(cell(g, cw, 24, 'pc', k ? sfmt(r.c[1]) : fmt(r.c[0]))); v.setAttribute('data-layer', k); O(v, r.you ? 'c' + k : 'p' + k + '.' + r.id); el('div', '', g);
         js.forEach(function (j) { var x = part(r.c, k, j), d = dim(cell(g, cw, 24, 'plain', k ? sfmt(x) : fmt(x))); paint(d, k ? div(x) : seq(x)); if (r.you) prods[k].push(d); });
       });
     });
-    var bw = 40, bot = el('div', 'g', w); bot.style.cssText = 'position:relative;grid-template-columns:72px repeat(' + js.length + ',' + bw + 'px) 72px;row-gap:5px;column-gap:14px;align-items:center;justify-items:center';
-    var sl = TX(el('div', 'nm', bot), 'sum.label', sumLabel); sl.style.cssText = 'justify-self:end;white-space:nowrap';
+    // the sum's cells sit tight together like matrix cells
+    var bw = 36, bot = el('div', 'g', w); bot.style.cssText = 'position:relative;grid-template-columns:72px 8px repeat(' + js.length + ',' + bw + 'px) 80px;row-gap:3px;column-gap:2px;align-items:center;justify-items:center';
+    var sl = TX(el('div', 'nm', bot), 'sum.label', sumLabel); sl.style.cssText = 'justify-self:end;white-space:nowrap'; el('div', '', bot);
     var sums = js.map(function (j) { var x = r1d(part(c, 0, j) + part(c, 1, j)), d = O(cell(bot, bw, 26, predicted ? 'plain pr' : 'plain', fmt(x)), 'e' + j); paint(d, seq(x)); return d; });
     el('div', '', bot);
     if (showRatings) {
-      var yl = TX(el('div', 'nm', bot), 'yours.label', 'You rated'); yl.style.cssText = 'justify-self:end;white-space:nowrap';
+      var yl = TX(el('div', 'nm', bot), 'yours.label', 'You rated'); yl.style.cssText = 'justify-self:end;white-space:nowrap'; el('div', '', bot);
       js.forEach(function (j) { var d = O(cell(bot, bw, 26, 'plain mine', obs[j]), 'y' + j); paint(d, seq(obs[j])); });
       el('div', '', bot);
     }
@@ -892,6 +894,11 @@ body.ed.m-edit .phone{cursor:default}
         var t = sums[q].getBoundingClientRect(), tx = (t.left + t.width / 2 - wr.left) / z, ty = (t.top - wr.top) / z - 1;
         [0, 1].forEach(function (k) { var r = prods[k][q].getBoundingClientRect(), fx = (r.left + r.width / 2 - wr.left) / z, fy = (r.bottom - wr.top) / z + 1; out += '<line x1="' + fx + '" y1="' + fy + '" x2="' + tx + '" y2="' + ty + '" stroke="' + LINE[q % 2] + '" stroke-width="1.3" opacity=".8"/>'; });
       });
+      // one unbroken divider between the others and you, across both layers
+      if (people.length) {
+        var tr = top.getBoundingClientRect(), yr = prods[0][0].getBoundingClientRect(), dy = (yr.top - wr.top) / z - 5;
+        out += '<line x1="' + (tr.left - wr.left) / z + '" y1="' + dy + '" x2="' + (tr.right - wr.left) / z + '" y2="' + dy + '" stroke="var(--line)" stroke-width="1"/>';
+      }
       svg.innerHTML = out;
     }
     draw(); requestAnimationFrame(draw); setTimeout(draw, MORPH ? DUR + 80 : 60);
