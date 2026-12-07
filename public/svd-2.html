@@ -1028,21 +1028,29 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'playground', name: 'Playground', sec: 3, badge: 3, lead: 'Tap movies in your row to rate them. Once you’ve rated two, the rest get predictions.',
+    id: 'playground', name: 'Playground', title: 'Playground', lead: 'Rate one movie in each genre, and see how those ratings produce predictions for the unrated movies.',
     build: function (st) {
-      // starts empty: your row is all ?, and predictions appear once two movies are rated
-      var obs = {}, t = table(st, { you: true, groups: true, ch: 24, cw: 40 }); K(t.g, 'table'); predKey(st);
-      // your two numbers, shown the same way as everyone's (Layer 1, Layer 2)
-      var g = el('div', 'g', st); K(g, 'nums'); g.style.cssText = 'grid-template-columns:44px 46px 46px;row-gap:4px;column-gap:10px;justify-items:center';
-      el('div', '', g); [0, 1].forEach(function (k) { var d = TX(el('div', 'hd', g), 'col' + (k + 1) + '.label', 'Layer ' + (k + 1)); d.style.fontSize = '11px'; });
-      var yn = el('div', 'nm you', g, 'You'); yn.style.justifySelf = 'start';
-      var cc = [0, 1].map(function (k) { var d = cell(g, 42, 24, 'q', '?'); d.setAttribute('data-layer', k); return d; });
+      // your row starts empty. Tap a movie in it to pick it, then choose a rating below. Predictions fill the rest once
+      // there's at least one rating in each genre. Everyone else is dimmed: they're the reference, you're the subject.
+      var obs = {}, sel = 0, t = table(st, { you: true, groups: true, ch: 24, cw: 40 }); K(t.g, 'table');
+      t.cells.forEach(function (row) { row.forEach(function (d) { d.style.opacity = .3; }); });
+      PEOPLE.forEach(function (p, i) { var n = t.g.querySelector('[data-o="n' + i + '"]'); if (n) n.style.opacity = .3; });
+      predKey(st);
+      // the rating picker: the chosen movie's name, then every rating as its own button
+      var pk = K(el('div', 'pk', st), 'pick'); pk.style.marginTop = '4px';
+      var row = el('div', '', pk); row.style.cssText = 'display:flex;align-items:center;gap:10px';
+      var lb = el('div', 'lb', row); lb.style.cssText = 'width:74px;text-align:right;font-size:12.5px;color:var(--ink)';
+      var bs = el('div', 'bs', row), btn = [];
+      for (var r = 1; r <= 5; r++) (function (r) { var b = el('button', '', bs, r); b.type = 'button'; btn.push(b); b.addEventListener('click', function () { if (obs[sel] === r) delete obs[sel]; else obs[sel] = r; upd(); }); })(r);
+      var hint = el('div', 'lb', pk); hint.style.cssText = 'font-size:11px;color:var(--muted);min-height:14px';
+      function both() { var a = 0, m = 0; Object.keys(obs).forEach(function (j) { if (+j < 3) a++; else m++; }); return a && m; }
       function upd() {
-        var c = Object.keys(obs).length >= 2 ? fit(obs) : null; setYou(t.you, obs, c); t.you.forEach(function (d) { d.style.cursor = 'pointer'; });
-        cc.forEach(function (d, k) { if (c) { d.className = 'cl pc'; d.textContent = k ? sfmt(c[1]) : fmt(c[0]); } else { d.className = 'cl q'; d.style.background = ''; d.textContent = '?'; } });
-        tintFactors(phone);
+        var c = both() ? fit(obs) : null; setYou(t.you, obs, c);
+        t.you.forEach(function (d, j) { d.style.cursor = 'pointer'; d.style.outline = j === sel ? '2px solid var(--ink)' : ''; d.style.outlineOffset = '2px'; });
+        lb.textContent = MOVIES[sel].replace('\u00ad', ''); btn.forEach(function (b, q) { b.className = obs[sel] === q + 1 ? 'on' : ''; });
+        hint.textContent = obs[sel] != null ? 'Tap again to clear' : '';
       }
-      t.you.forEach(function (d, j) { d.addEventListener('click', function () { var v = obs[j] == null ? 1 : obs[j] + 1; if (v > 5) delete obs[j]; else obs[j] = v; upd(); }); });
+      t.you.forEach(function (d, j) { d.addEventListener('click', function () { sel = j; upd(); }); });
       upd();
     }
   });
