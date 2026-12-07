@@ -1221,14 +1221,13 @@ body.ed.m-edit .phone{cursor:default}
     });
     if (t > b) return;
     var footTop = document.querySelector('.foot').getBoundingClientRect().top;
-    // check slides: the answer choices are their own group, anchored footMin above the footer; the visual is placed in the space above them
-    var floor = footTop - FIT.footMin * z, oShift = 0;
-    if (low && lt < lb) { oShift = (floor - lb) / z; floor = lt + oShift * z - FIT.gapMin * z; }
-    var area = (low && lt < lb ? floor : footTop - FIT.footMin * z) - (textBot + FIT.gapMin * z), spare = area - (b - t);
+    // check slides: the visual and its answer choices are one unit (choices FIT.gapMin under the visual); the unit gets the same placement as any visual
+    var hasLow = low && lt < lb, lowH = hasLow ? lb - lt : 0, unitH = (b - t) + (hasLow ? FIT.gapMin * z + lowH : 0);
+    var area = (footTop - FIT.footMin * z) - (textBot + FIT.gapMin * z), spare = area - unitH;
     var gap = FIT.gapMin + Math.max(0, Math.min(FIT.gapMax - FIT.gapMin, FIT.above * spare / z));
     var dy = Math.round(((textBot + gap * z) - t) / z);
     stage.style.translate = '0 ' + dy + 'px';
-    if (low && lt < lb) low.style.translate = '0 ' + Math.round(oShift - dy) + 'px';
+    if (hasLow) low.style.translate = '0 ' + Math.round(((textBot + gap * z + (b - t) + FIT.gapMin * z) - (lt + dy * z)) / z) + 'px';
   }
   // A sentence that floats halfway between the slide title and a visual, without moving the visual,
   // so the visual sits exactly where it does on the neighbouring slides.
