@@ -801,8 +801,14 @@ body.ed.m-edit .phone{cursor:default}
   S.push({
     id: 'taste-rate', name: 'Rate two movies', sec: 4, badge: 2, lead: 'Rate one movie from each genre.',
     build: function (st) {
-      var t = tasteGrid(st, 'You', ''); t.rows.forEach(function (r) { r.forEach(function (d) { d.style.opacity = 0; }); }); t.estRow.forEach(function (d) { d.style.opacity = 0; });
-      [].slice.call(t.g.children).forEach(function (d) { if (/^Layer \d$/.test(d.textContent)) d.style.opacity = 0; });
+      // the two layer rows' spots hold Alice's and Carol's ratings for these movies instead (the two opposite tastes from the check
+      // before), so the table isn't half empty and keeps its shape for the next slide; the estimate row stays hidden
+      var t = tasteGrid(st, 'You', ''); t.estRow.forEach(function (d) { d.style.opacity = 0; });
+      var labels = [].slice.call(t.g.children).filter(function (d) { return /^Layer \d$/.test(d.textContent); });
+      [0, 2].forEach(function (i, k) {
+        var lb = labels[k]; lb.removeAttribute('data-tk'); lb.removeAttribute('data-k'); lb.textContent = PEOPLE[i]; lb.style.fontSize = ''; O(lb, 'n' + i);
+        t.rows[k].forEach(function (d, q) { var j = HERO[q], v = R[i][j]; d.className = 'cl plain'; d.removeAttribute('data-layer'); d.style.height = '26px'; d.textContent = v; paint(d, seq(v)); O(d, 'r' + i + '.' + j); });
+      });
       var pk = K(el('div', '', st), 'pick'); pk.style.cssText = 'display:flex;flex-direction:column;gap:10px;align-items:center';
       HERO.forEach(function (j) {
         var row = el('div', 'pk', pk); row.style.flexDirection = 'row'; row.style.gap = '10px';
