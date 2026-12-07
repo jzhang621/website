@@ -461,7 +461,7 @@ body.ed.m-edit .phone{cursor:default}
   function table(parent, o) {
     var cw = o.cw || 40, ch = o.ch || 28, nw = o.nw || 40, g = el('div', 'g', parent); g.style.gridTemplateColumns = nw + 'px repeat(6,' + cw + 'px)';
     if (o.groups) genreRow(g, 1);
-    el('div', '', g); MOVIES.forEach(function (a, j) { O(el('div', 'hd mv', g, a), 'h' + j); });
+    el('div', '', g); MOVIES.forEach(function (a, j) { var h = O(el('div', 'hd mv', g, a), 'h' + j); h.style.marginBottom = '7px'; /* room above the matrix border */ });
     var cells = [];
     PEOPLE.forEach(function (p, i) {
       O(el('div', 'nm', g, p), 'n' + i); var row = [];
