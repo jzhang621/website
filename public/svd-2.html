@@ -571,7 +571,7 @@ body.ed.m-edit .phone{cursor:default}
     id: 'hero', name: 'Hero', big: 'Predicting movie taste with SVD', lead: '',
     build: function (st) {
       // the lesson's payoff up front: your two numbers, each layer, and the predictions they make (same picture as 'Predicting new movies')
-      var obs = heroObs(); rebuildGrid(st, obs, fit(obs), [0, 2, 5], 'Prediction', false, true, [0, 2, 4, 5], false, { youFirst: true, frame: true, cw: 29 });
+      var obs = heroObs(); rebuildGrid(st, obs, fit(obs), [1, 2, 5], 'Prediction', false, true, [0, 2, 4, 5], false, { youFirst: true, frame: true, cw: 29 });
     }
   });
 
@@ -942,7 +942,7 @@ body.ed.m-edit .phone{cursor:default}
     // the sum's cells sit tight together like matrix cells
     var bw = 36, bot = el('div', 'g', w); bot.setAttribute('data-fresh', 'sums'); bot.style.cssText = 'position:relative;grid-template-columns:72px 8px repeat(' + js.length + ',' + bw + 'px) 80px;row-gap:3px;column-gap:2px;align-items:center;justify-items:center';
     var sl = TX(el('div', 'nm', bot), 'sum.label', sumLabel); sl.style.cssText = 'justify-self:end;white-space:nowrap'; el('div', '', bot);
-    sums = js.map(function (j) { if (unknown || opt.askSum) return O(cell(bot, bw, 26, 'q', '?'), (predicted ? 'y' : 'e') + j); var x = r1d(part(c, 0, j) + part(c, 1, j)), d = O(cell(bot, bw, 26, predicted ? 'plain pr' : 'plain', fmt(x)), (predicted ? 'y' : 'e') + j); paint(d, seq(x)); return d; });
+    sums = js.map(function (j) { if (unknown || opt.askSum) return O(cell(bot, bw, 26, 'q', '?'), (predicted ? 'y' : 'e') + j); var x = r1d(part(c, 0, j) + part(c, 1, j)), d = O(cell(bot, bw, 26, predicted && obs[j] == null ? 'plain pr' : 'plain', fmt(x)), (predicted ? 'y' : 'e') + j); /* a movie you rated is recreated (solid), not predicted */ paint(d, seq(x)); return d; });
     el('div', '', bot);
     if (showRatings) {
       var yl = TX(el('div', 'nm', bot), 'yours.label', 'You rated'); yl.style.cssText = 'justify-self:end;white-space:nowrap'; el('div', '', bot);
