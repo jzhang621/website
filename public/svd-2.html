@@ -988,7 +988,17 @@ body.ed.m-edit .phone{cursor:default}
       var cc = [COL[0][0], COL[1][0]], a = part(cc, 0, 4), b = part(cc, 1, 4);
       rebuildGrid(st, {}, cc, [4], 'Recreated', false, false, [], false, { youFirst: true, frame: true, name: 'Alice', askSum: true });
       var vals = [r1d(a + b), r1d(a * b), a];
-      var box = quiz(st, [{ t: fmt(vals[0]), ok: true }, { t: sfmt(vals[1]) }, { t: fmt(vals[2]) }], '');
+      var box = quiz(st, [{ t: fmt(vals[0]), ok: true }, { t: sfmt(vals[1]) }, { t: fmt(vals[2]) }], '', function (q, ok) {
+        if (!ok) return;
+        // the right answer's cell travels up into the Recreated slot and fills it
+        var src = box.children[q].querySelector('.cl'), slot = st.querySelector('[data-o="e4"]'); if (!src || !slot) return;
+        var a = src.getBoundingClientRect(), b = slot.getBoundingClientRect(), fly = src.cloneNode(true);
+        fly.style.cssText += ';position:fixed;margin:0;z-index:50;pointer-events:none;left:' + a.left + 'px;top:' + a.top + 'px;width:' + a.width + 'px;height:' + a.height + 'px';
+        document.body.appendChild(fly);
+        var fill = function () { slot.className = 'cl plain'; slot.textContent = fmt(vals[0]); paint(slot, seq(vals[0])); if (fly.parentNode) fly.remove(); };
+        if (INSTANT) return fill();
+        fly.animate([{ left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' }, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px' }], { duration: 650, easing: EASE, fill: 'forwards' }).onfinish = fill;
+      });
       // each choice is a rating cell, like the Recreated cell it would fill
       box.style.cssText = 'display:flex;flex-direction:row;justify-content:center;gap:12px';
       [].slice.call(box.children).forEach(function (bt, q) {
@@ -1005,7 +1015,7 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'predict-new', name: 'Predicting new movies', sec: 3, badge: 3, same: 'predict-gap', lead: 'Combining Layer 1 and Layer 2 the same way we recreated your ratings fills in the blanks. Those values are your predictions.',
+    id: 'predict-new', name: 'Predicting new movies', sec: 3, badge: 3, same: 'predict-gap', lead: 'Combine Layer 1 and Layer 2 for Mad Max and La La Land the same way we did before. Now these values represent predictions.',
     build: function (st) { var obs = heroObs(); rebuildGrid(st, obs, fit(obs), [2, 5], 'Prediction', false, true, [0, 2, 4], false, { youFirst: true, frame: true }); }
   });
 
