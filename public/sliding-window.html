@@ -17,7 +17,7 @@
   --ok:#8FB4E8;--onok:#1B1D1A;--tile:#2C2E2A;--fn:#4B4D46;--loopbg:#2C2E2A;--fnt:#ECE9DF;--fa:#B79BD6;--fat:#1B1D1A;--under:#8FB4E8;--small:#B3B4A8;--over:#DB8D5E;--hit:#8DB596;--gold:#FFC24D;--btn:#ECEEF2;--onbtn:#121417;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 var(--font);min-height:100vh}
-.wrap{max-width:600px;margin:0 auto;padding-block:32px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+.wrap{max-width:600px;margin:0 auto;padding-block:56px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
 
 /* one colour tells the state: blue = valid, red = over, green = match */
 #app{--st:var(--ok);--pc:var(--under)}
@@ -429,7 +429,7 @@ button[aria-expanded=true]{border-color:var(--mut)}
 }
 </style>
 
-</head><body><div class="wrap" id="app">
+</head><body><script src="/lesson-home.js"></script><div class="wrap" id="app">
   <header>
     <div class="top"><h1>Sliding window</h1><div class="acts"><button id="ed" hidden>Edit text</button><button id="rs">Reset</button></div></div>
 <nav class="sec" aria-label="Sections"><div class="shd"><div><b class="stt" id="stt">The problem</b></div><div class="sa"><span class="cnt" id="cnt" aria-live="polite">1 / 9</span><button id="rs2" class="rb rs2" aria-label="Reset"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5"/></svg></button><button id="cp" class="rb" aria-label="Previous section" disabled><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button id="cx" class="rb" aria-label="Next section"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div></div><div class="segs"><button id="v0" aria-label="The problem" aria-current="true"></button><button id="v1" aria-label="Why Sliding Window" aria-current="false"></button><button id="v7" aria-label="Why Sliding Window, continued" aria-current="false"></button><button id="v2" aria-label="Try it yourself" aria-current="false"></button><button id="v3" aria-label="Try it yourself, part two" aria-current="false"></button><button id="v4" hidden aria-label="Algorithm" aria-current="false"></button><button id="v5" aria-label="Try it yourself, algorithm" aria-current="false"></button><button id="v8" aria-label="Try it yourself, no match" aria-current="false"></button><button id="v6" aria-label="Code" aria-current="false"></button></div></nav>
