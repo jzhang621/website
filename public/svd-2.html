@@ -671,19 +671,10 @@ body.ed.m-edit .phone{cursor:default}
 
   S.push({
     id: 'hidden-genres', name: 'SVD found the genres', sec: 4, badge: 2, lead: 'It’s important to note that SVD found these 2 layers by only looking at the numbers in the matrix. It had no concept of movie titles and genres, but it was able to pick apart preferences for a particular genre based on patterns in the data.',
-    beats: ['Yet Layer 2’s <span class="ct">row</span> splits the movies into two groups: positive and negative.', 'Those groups are action and romance. SVD found the genres on its own. That’s the hidden pattern.'],
-    build: function (st, api) {
-      // the bare ratings, then Layer 2's row under them, then the titles and genres the row turned out to match
+    build: function (st) {
+      // just the bare ratings: the numbers are all SVD ever sees (no titles, no genres)
       var cw = 38, g = el('div', 'g', st); K(g, 'matrix'); g.style.gridTemplateColumns = 'repeat(6,' + cw + 'px)';
-      var gen = []; GENRES.forEach(function (gr, q) { var d = O(TX(el('div', 'gh', g), 'genre' + q, gr[0]), 'g' + q); d.style.gridColumn = 'span ' + gr[1]; gen.push(d); });
-      var hd = MOVIES.map(function (m, j) { return O(el('div', 'hd mv', g, m), 'h' + j); });
       for (var i = 0; i < M; i++) for (var j = 0; j < N; j++) paint(O(cell(g, cw, 26, 'plain', R[i][j]), 'r' + i + '.' + j), seq(R[i][j]));
-      var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:10px';
-      var lb = TX(el('div', 'hd', g), 'row.label', 'Layer 2 row'); lb.style.cssText = 'grid-column:1/-1;font-size:11px;margin-bottom:2px';
-      var row = ROW[1].map(function (v, j) { return O(cell(g, cw, 24, 'tc', rfmt(v)), 't1.' + j); });
-      var later1 = [lb].concat(row), later2 = gen.concat(hd);
-      later1.concat(later2).forEach(function (d) { d.style.opacity = 0; });
-      api.beat = function (b) { if (b === 1) stagger(later1, 60); if (b === 2) stagger(later2, 50); };
     }
   });
 
@@ -749,7 +740,7 @@ body.ed.m-edit .phone{cursor:default}
       var nn = el('div', 'nm', g, 'Maya'); nn.style.justifySelf = 'start';
       [3.5, 1.2].forEach(function (v, k) { var d = cell(g, 42, 24, 'pc', k ? sfmt(v) : fmt(v)); d.setAttribute('data-layer', k); });
       el('div', '', g);
-      [['note1', 'Her typical rating<br>for any movie'], ['note2', 'Her genre preference<br>+ action · − romance']].forEach(function (nt) {
+      [['note1', 'Her typical rating<br>for any movie'], ['note2', 'Her genre preference']].forEach(function (nt) {
         var w = el('div', '', g); w.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:3px;align-self:start';
         var tick = el('div', '', w); tick.style.cssText = 'width:1px;height:8px;background:var(--muted)';
         var tx = TX(el('div', '', w), nt[0], nt[1]); tx.style.cssText = 'font-size:11px;line-height:1.3;color:var(--muted);text-align:center;white-space:nowrap';
