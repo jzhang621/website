@@ -852,12 +852,14 @@ body.ed.m-edit .phone{cursor:default}
     var w = K(el('div', '', st), 'sum'); w.style.cssText = 'position:relative;display:flex;flex-direction:column;align-items:center;gap:30px';
     var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none'; w.appendChild(svg);
     var top = el('div', '', w); top.style.cssText = 'display:flex;align-items:flex-end;gap:8px;position:relative';
-    var cw = 32, small = 'font-size:10.5px;color:var(--muted);text-align:center;white-space:nowrap', prods = [[], []], rowv = [[], []], yourv = [];
+    var cw = 32, small = 'font-size:10.5px;color:var(--muted);text-align:center;white-space:nowrap', prods = [[], []], rowv = [[], []], yourv = [], plus = null;
     function heads(g) { js.forEach(function (j) { var h = el('div', 'hd mv', g, MOVIES[j]); h.style.cssText = 'font-size:8.5px;line-height:1.1;max-width:' + cw + 'px;justify-self:center;align-self:end'; }); }
     // other people (from the ratings table) above you, names on the left of Layer 1 only
     var rows = people.map(function (i) { return { name: PEOPLE[i], c: [COL[0][i], COL[1][i]], id: i, you: false }; }).concat([{ name: 'You', c: c, you: true }]);
+    // opt.youFirst: your row sits right under the movie values, so each product is directly below one factor and beside the other
+    if (opt.youFirst) rows.unshift(rows.pop());
     [0, 1].forEach(function (k) {
-      if (k) { var op = el('div', '', top, '+'); op.style.cssText = 'font-size:18px;line-height:24px;color:var(--muted)'; }
+      if (k) { var op = el('div', '', top, '+'); op.style.cssText = 'font-size:18px;line-height:24px;color:var(--muted)'; if (opt.youFirst) { op.style.alignSelf = 'flex-start'; plus = op; } }
       var col = el('div', '', top); col.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:4px';
       TX(el('div', '', col), 'layer' + (k + 1) + '.label', 'Layer ' + (k + 1)).style.cssText = small;
       var nameCol = k === 0 && people.length;
@@ -869,7 +871,7 @@ body.ed.m-edit .phone{cursor:default}
       rows.forEach(function (r) {
         // a dashed divider sets you apart from the others, and the others are dimmed so you stand out
         // room for the divider (drawn once, straight across both layers, in draw())
-        if (r.you && people.length) { var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:7px'; }
+        if (r.you && people.length && !opt.youFirst) { var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:7px'; }
         var dim = function (d) { if (!r.you) d.style.opacity = .25; return d; };
         if (nameCol) { var nm = dim(el('div', r.you ? 'nm you' : 'nm', g, r.name)); nm.style.fontSize = '11px'; if (!r.you) O(nm, 'n' + r.id); }
         var v = dim(cell(g, cw, 24, 'pc', k ? sfmt(r.c[1]) : fmt(r.c[0]))); if (r.you) yourv[k] = v;
@@ -893,6 +895,8 @@ body.ed.m-edit .phone{cursor:default}
     function draw() {
       if (!w.isConnected) return;
       var wr = w.getBoundingClientRect(), z = (wr.width / w.offsetWidth) || 1, out = '';
+      // keep the + level with your row when your row is first
+      if (plus) { var yr0 = yourv[0].getBoundingClientRect(), tp = top.getBoundingClientRect(); plus.style.marginTop = ((yr0.top - tp.top) / z) + 'px'; }
       if (opt.factors === 'band' && !unknown) [0, 1].forEach(function (k) {
         var yv = yourv[k].getBoundingClientRect(), L = prods[k][js.length - 1].getBoundingClientRect();
         var R = function (x, y, ww, hh) { out += '<rect x="' + x + '" y="' + y + '" width="' + ww + '" height="' + hh + '" rx="6" fill="var(--ink)" opacity=".06"/>'; };
@@ -937,7 +941,7 @@ body.ed.m-edit .phone{cursor:default}
 
   S.push({
     id: 'taste-rebuild', name: 'Recreating your ratings', sec: 4, badge: 2, lead: 'Your two numbers recreate your ratings: Layer 1 plus Layer 2, the same way the layers recreated the whole table.',
-    build: function (st) { var obs = heroObs(); rebuildGrid(st, obs, fit(obs), HERO, 'Recreated', true, false, [0, 2, 4], false, { bare: true, factors: 'band' }); }
+    build: function (st) { var obs = heroObs(); rebuildGrid(st, obs, fit(obs), HERO, 'Recreated', true, false, [0, 2, 4], false, { bare: true, youFirst: true }); }
   });
 
   S.push({
