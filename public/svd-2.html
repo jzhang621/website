@@ -571,7 +571,7 @@ body.ed.m-edit .phone{cursor:default}
     id: 'hero', name: 'Hero', big: 'Predicting movie taste with SVD', lead: '',
     build: function (st) {
       // the lesson's payoff up front: your two numbers, each layer, and the predictions they make (same picture as 'Predicting new movies')
-      var obs = heroObs(); rebuildGrid(st, obs, fit(obs), [1, 2, 5], 'Prediction', false, true, [0, 2, 4, 5], false, { youFirst: true, frame: true, cw: 29 });
+      var obs = heroObs(); rebuildGrid(st, obs, fit(obs), [1, 2, 5], 'Prediction', false, true, [0, 2, 4, 5], false, { youFirst: true, frame: true, cw: 29, noTrail: [0] });
     }
   });
 
@@ -981,6 +981,7 @@ body.ed.m-edit .phone{cursor:default}
       });
       // opt.frame: a faint box around each layer's products, setting the matrix apart from its row and column
       if (!unknown && sums.length) js.forEach(function (j, q) {
+        if (opt.noTrail && opt.noTrail.indexOf(q) >= 0) return;
         var t = sums[q].getBoundingClientRect(), tx = (t.left + t.width / 2 - wr.left) / z, ty = (t.top - wr.top) / z - 1;
         [0, 1].forEach(function (k) { var r = prods[k][q].getBoundingClientRect(), fx = (r.left + r.width / 2 - wr.left) / z, fy = (r.bottom - wr.top) / z + 1; out += '<line x1="' + fx + '" y1="' + fy + '" x2="' + tx + '" y2="' + ty + '" stroke="' + LINE[q % 3] + '" stroke-width="1.3" opacity=".8"/>'; });
       });
