@@ -922,7 +922,7 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'predict-new', name: 'Predicting new movies', sec: 3, badge: 3, lead: 'Combining Layer 1 and Layer 2 the same way we recreated your ratings fills in the blanks. Those values are your predictions.',
+    id: 'predict-new', name: 'Predicting new movies', sec: 3, badge: 3, same: 'predict-gap', lead: 'Combining Layer 1 and Layer 2 the same way we recreated your ratings fills in the blanks. Those values are your predictions.',
     build: function (st) { var obs = heroObs(); rebuildGrid(st, obs, fit(obs), [2, 5], 'Prediction', false, true, [0, 2, 4]); }
   });
 
@@ -1050,6 +1050,27 @@ body.ed.m-edit .phone{cursor:default}
     var quizHop = (S[i].quiz && !S[i].glide) || (S[cur].quiz && !S[cur].glide);
     var calm = INSTANT || quizHop || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     if (INSTANT) { cur = i; head.style.opacity = stage.style.opacity = 1; render(); return; }
+    // same picture, values filled in: render in place under a copy of the old slide and fade the copy away (one crossfade, unchanged parts stay still)
+    if (!calm && (S[i].same === S[cur].id || S[cur].same === S[i].id)) {
+      busy = true;
+      var olds = [head, stage].map(function (n) {
+        var c = n.cloneNode(true), p = n.offsetParent || n.parentNode;
+        c.style.cssText += ';position:absolute;margin:0;left:' + n.offsetLeft + 'px;top:' + n.offsetTop + 'px;width:' + n.offsetWidth + 'px;height:' + n.offsetHeight + 'px;pointer-events:none;z-index:5;opacity:1;transition:none';
+        c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(function (x) { x.removeAttribute('id'); });
+        p.appendChild(c); return c;
+      });
+      var before = objects();
+      cur = i; head.style.transition = stage.style.transition = 'none'; head.style.opacity = stage.style.opacity = 1; render(true);
+      // the lead may be a different number of lines, which moves the picture: shift the old copy so the shared parts line up exactly
+      var after = objects(), k = Object.keys(before).filter(function (id) { return id !== 'title' && after[id]; })[0];
+      if (k) { var dy = after[k].r.top - before[k].r.top; olds[1].style.top = (parseFloat(olds[1].style.top) + dy) + 'px'; }
+      // picture: one crossfade. lead text: old out, then new in, so the two sentences never overlap
+      olds[1].animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-in-out', fill: 'forwards' });
+      olds[0].animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-in', fill: 'forwards' });
+      head.querySelector('.lead').animate([{ opacity: 0 }, { opacity: 1 }], { delay: 200, duration: 280, easing: 'ease-out', fill: 'backwards' });
+      setTimeout(function () { olds.forEach(function (c) { c.remove(); }); busy = false; }, 480);
+      return;
+    }
     if (calm) { busy = true; head.style.transition = stage.style.transition = 'opacity .25s'; head.style.opacity = 0; stage.style.opacity = 0; setTimeout(function () { cur = i; head.style.opacity = 1; render(); busy = false; }, 260); return; }
     busy = true;
     var src = objects(), ov = document.createElement('div'), gh = {};
