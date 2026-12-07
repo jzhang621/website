@@ -580,7 +580,7 @@ body.ed.m-edit .phone{cursor:default}
 
   S.push({
     id: 'matrix', name: 'Ratings are a matrix', sec: 1, lead: 'Each person is a row and each movie is a column, so the ratings are a matrix.',
-    build: function (st) { K(table(st, { cw: 42, ch: 32 }).g, 'table'); }
+    build: function (st) { K(table(st, { cw: 42, ch: 32, groups: true }).g, 'table'); }
   });
 
   S.push({
