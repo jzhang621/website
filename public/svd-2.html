@@ -533,7 +533,7 @@ body.ed.m-edit .phone{cursor:default}
 
   // ---------- slides ----------
   // Every piece the editor can touch gets a key (K) or a key plus default text (TX).
-  var HEAD = { 1: 'Ratings are a matrix', 2: 'Layers uncover hidden patterns', 3: 'Predicting ratings', 4: 'Describing your taste' };
+  var HEAD = { 1: 'Ratings are a matrix', 2: 'Layers uncover hidden patterns', 3: 'Predicting a missing rating', 4: 'Describing your taste' };
   var S = [];
 
   S.push({
@@ -825,9 +825,8 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'taste-fit', name: 'Find your two numbers', sec: 4, badge: 2, lead: 'Now that you’ve rated a movie from each genre, SVD can work out your two numbers.',
-    beats: ['These two numbers are the start of your taste profile.'],
-    build: function (st, api) {
+    id: 'taste-fit', name: 'Find your two numbers', sec: 4, badge: 2, lead: 'Now that you’ve rated a movie from each genre, SVD can work out your two numbers: the start of your taste profile.',
+    build: function (st) {
       var obs = heroObs(), c = fit(obs);   // if nothing was rated, 5 and 1
       // your two ratings, the same little table as the slide before
       var r = el('div', 'g', st); K(r, 'ratings'); r.style.cssText = 'grid-template-columns:50px repeat(2,60px);row-gap:4px;column-gap:8px';
@@ -839,42 +838,37 @@ body.ed.m-edit .phone{cursor:default}
       el('div', '', g); [0, 1].forEach(function (k) { var d = TX(el('div', 'hd', g), 'col' + (k + 1) + '.label', 'Layer ' + (k + 1)); d.style.fontSize = '11px'; });
       [0, 2].forEach(function (i) { var n = O(el('div', 'nm', g, PEOPLE[i]), 'n' + i); n.style.justifySelf = 'start'; [0, 1].forEach(function (k) { O(cell(g, 42, 24, 'pc', k ? sfmt(COL[1][i]) : fmt(COL[0][i])), 'p' + k + '.' + i); }); });
       var yn = el('div', 'nm you', g, 'You'); yn.style.justifySelf = 'start';
-      var yc = [0, 1].map(function (k) { return O(cell(g, 42, 24, 'q', '?'), 'c' + k); });
-      api.beat = function (b) {
-        if (b !== 1) return;
-        yc.forEach(function (d, k) { d.className = 'cl pc'; d.setAttribute('data-layer', k); d.textContent = k ? sfmt(c[1]) : fmt(c[0]); });
-        tintFactors(phone); stagger(yc, 140);
-      };
+      [0, 1].forEach(function (k) { var d = O(cell(g, 42, 24, 'pc', k ? sfmt(c[1]) : fmt(c[0])), 'c' + k); d.setAttribute('data-layer', k); });
     }
   });
 
-  S.push({
-    id: 'taste-rebuild', name: 'Rebuilding your ratings', sec: 4, badge: 2, lead: 'Your two numbers rebuild your ratings, one layer at a time. Layer 1 first.',
-    beats: ['Then Layer 2 adds your genre lean.', 'Added together, they give back your ratings.'],
-    build: function (st, api) {
-      // laid out like the Layer slides: the movies' values along the top, your number on the left, the products under the movies
-      var obs = heroObs(), c = fit(obs), cw = 58;
-      var g = el('div', 'g', st); K(g, 'rebuild'); g.style.cssText = 'grid-template-columns:56px 46px 4px repeat(2,' + cw + 'px);row-gap:4px;column-gap:6px;justify-items:center';
-      function blank(n) { for (var q = 0; q < n; q++) el('div', '', g); }
-      blank(3); HERO.forEach(function (j) { var h = O(el('div', 'hd mv', g, MOVIES[j]), 'h' + j); h.style.maxWidth = '36px'; });
-      var layer = [0, 1].map(function (k) {
-        var lb = TX(el('div', 'nm', g), 'layer' + (k + 1) + '.label', 'Layer ' + (k + 1)); lb.style.cssText = 'font-size:11px;justify-self:start';
-        blank(2); var row = HERO.map(function (j) { return O(cell(g, cw, 22, 'tc', rfmt(ROW[k][j])), 't' + k + '.' + j); });
-        var you = O(el('div', 'nm you', g, 'You'), 'yl' + k); you.style.justifySelf = 'start';
-        var v = O(cell(g, 42, 24, 'pc', k ? sfmt(c[1]) : fmt(c[0])), 'c' + k); v.setAttribute('data-layer', k); blank(1);
-        var prod = HERO.map(function (j) { var x = part(c, k, j), d = cell(g, cw, 24, 'plain', k ? sfmt(x) : fmt(x)); paint(d, k ? div(x) : seq(x)); return d; });
-        var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:8px';
-        return [lb].concat(row, [you, v], prod, [sp]);
-      });
-      var line = el('div', '', g); line.style.cssText = 'grid-column:1/-1;width:100%;border-top:1px solid var(--line);margin:0 0 4px';
-      var el1 = TX(el('div', 'nm', g), 'est.label', 'Estimate'); el1.style.justifySelf = 'start'; blank(2);
-      var est = HERO.map(function (j) { var x = r1d(part(c, 0, j) + part(c, 1, j)), d = O(cell(g, cw, 26, 'plain pr', fmt(x)), 'e' + j); paint(d, seq(x)); return d; });
+  // Your two numbers times each movie's layer values, laid out like the Layer slides (movie values on top, your number on the left,
+  // products under the movies), then their sum. Used to rebuild movies you rated and to predict ones you didn't.
+  function rebuildGrid(st, obs, c, js, sumLabel, showRatings) {
+    var cw = 58, g = el('div', 'g', st); K(g, 'rebuild'); g.style.cssText = 'grid-template-columns:64px 46px 4px repeat(' + js.length + ',' + cw + 'px);row-gap:4px;column-gap:6px;justify-items:center';
+    function blank(n) { for (var q = 0; q < n; q++) el('div', '', g); }
+    blank(3); js.forEach(function (j) { var h = O(el('div', 'hd mv', g, MOVIES[j]), 'h' + j); h.style.maxWidth = '36px'; });
+    [0, 1].forEach(function (k) {
+      var lb = TX(el('div', 'nm', g), 'layer' + (k + 1) + '.label', 'Layer ' + (k + 1)); lb.style.cssText = 'font-size:11px;justify-self:start';
+      blank(2); js.forEach(function (j) { O(cell(g, cw, 22, 'tc', rfmt(ROW[k][j])), 't' + k + '.' + j); });
+      var you = el('div', 'nm you', g, 'You'); you.style.justifySelf = 'start';
+      var v = O(cell(g, 42, 24, 'pc', k ? sfmt(c[1]) : fmt(c[0])), 'c' + k); v.setAttribute('data-layer', k); blank(1);
+      js.forEach(function (j) { var x = part(c, k, j), d = cell(g, cw, 24, 'plain', k ? sfmt(x) : fmt(x)); paint(d, k ? div(x) : seq(x)); });
+      var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:8px';
+    });
+    var line = el('div', '', g); line.style.cssText = 'grid-column:1/-1;width:100%;border-top:1px solid var(--line);margin:0 0 4px';
+    var sl = TX(el('div', 'nm', g), 'sum.label', sumLabel); sl.style.cssText = 'justify-self:start;white-space:nowrap'; blank(2);
+    js.forEach(function (j) { var x = r1d(part(c, 0, j) + part(c, 1, j)), d = O(cell(g, cw, 26, 'plain pr', fmt(x)), 'e' + j); paint(d, seq(x)); });
+    if (showRatings) {
       var yl = TX(el('div', 'nm', g), 'yours.label', 'Your rating'); yl.style.cssText = 'justify-self:start;white-space:nowrap'; blank(2);
-      var yr = HERO.map(function (j) { var d = O(cell(g, cw, 26, 'plain mine', obs[j]), 'y' + j); paint(d, seq(obs[j])); return d; });
-      var later1 = layer[1], later2 = [line, el1].concat(est, [yl], yr);
-      later1.concat(later2).forEach(function (d) { d.style.opacity = 0; });
-      api.beat = function (b) { if (b === 1) stagger(later1, 40); if (b === 2) stagger(later2, 60); };
+      js.forEach(function (j) { var d = O(cell(g, cw, 26, 'plain mine', obs[j]), 'y' + j); paint(d, seq(obs[j])); });
     }
+    return g;
+  }
+
+  S.push({
+    id: 'taste-rebuild', name: 'Rebuilding your ratings', sec: 4, badge: 2, lead: 'Your two numbers rebuild your ratings: Layer 1 plus Layer 2 gives back what you rated.',
+    build: function (st) { var obs = heroObs(); rebuildGrid(st, obs, fit(obs), HERO, 'Estimate', true); }
   });
 
   S.push({
@@ -892,18 +886,37 @@ body.ed.m-edit .phone{cursor:default}
     }
   });
 
+  // ===== Idea 3 · Predicting a missing rating =====
   S.push({
-    id: 'playground', name: 'Playground', title: 'Playground', lead: 'Tap any movie in your row to rate it.',
+    id: 'predict-new', name: 'Predicting new movies', sec: 3, badge: 3, lead: 'The same two numbers predict movies you haven’t rated: multiply by each movie’s layer values and add.',
+    build: function (st) { var obs = heroObs(); rebuildGrid(st, obs, fit(obs), [2, 5], 'Prediction', false); }
+  });
+
+  S.push({
+    id: 'predict-real', name: 'Recommendations', sec: 3, badge: 3, lead: 'This is the core idea behind recommendations on services like Netflix: predicting how much you’ll like what you haven’t watched yet, from the ratings you’ve already given.',
     build: function (st) {
-      var PRE = [['Action fan', { 1: 5, 4: 1 }], ['Romance fan', { 1: 1, 4: 5 }], ['Likes it all', { 1: 5, 4: 5 }], ['Two romance movies', { 3: 5, 4: 5 }]];
-      var pre = K(el('div', 'pre', st), 'presets'), obs = {}, bs = [];
-      var t = table(st, { you: true, ch: 24, cw: 40 }); K(t.g, 'table');
-      var chips = K(el('div', '', st), 'chips'); chips.style.cssText = 'display:flex;gap:18px;justify-content:center;min-height:28px';
-      var cc = [0, 1].map(function (k) { var d = cell(chip(chips, k), 44, 26, 'pc', ''); d.setAttribute('data-layer', k); return d; });
-      function upd() { var c = fit(obs); setYou(t.you, obs, c); t.you.forEach(function (d) { d.style.cursor = 'pointer'; }); cc[0].textContent = c ? fmt(c[0]) : '?'; cc[1].textContent = c ? sfmt(c[1]) : '?'; }
-      PRE.forEach(function (p, q) { var b = el('button', q ? '' : 'on', pre); b.type = 'button'; TX(b, 'preset' + q, p[0]); bs.push(b); b.addEventListener('click', function () { obs = JSON.parse(JSON.stringify(p[1])); bs.forEach(function (x) { x.className = x === b ? 'on' : ''; }); upd(); }); });
-      t.you.forEach(function (d, j) { d.addEventListener('click', function () { var v = obs[j] == null ? 1 : obs[j] + 1; if (v > 5) delete obs[j]; else obs[j] = v; bs.forEach(function (x) { x.className = ''; }); upd(); }); });
-      obs = JSON.parse(JSON.stringify(PRE[0][1])); upd();
+      // the whole table with you in it: your two ratings, and a prediction for everything else
+      var obs = heroObs(), t = table(st, { you: true, groups: true, ch: 24, cw: 40 }); K(t.g, 'table'); setYou(t.you, obs, fit(obs));
+    }
+  });
+
+  S.push({
+    id: 'playground', name: 'Playground', sec: 3, badge: 3, lead: 'Tap movies in your row to rate them. Once you’ve rated two, the rest get predictions.',
+    build: function (st) {
+      // starts empty: your row is all ?, and predictions appear once two movies are rated
+      var obs = {}, t = table(st, { you: true, groups: true, ch: 24, cw: 40 }); K(t.g, 'table');
+      // your two numbers, shown the same way as everyone's (Layer 1, Layer 2)
+      var g = el('div', 'g', st); K(g, 'nums'); g.style.cssText = 'grid-template-columns:44px 46px 46px;row-gap:4px;column-gap:10px;justify-items:center';
+      el('div', '', g); [0, 1].forEach(function (k) { var d = TX(el('div', 'hd', g), 'col' + (k + 1) + '.label', 'Layer ' + (k + 1)); d.style.fontSize = '11px'; });
+      var yn = el('div', 'nm you', g, 'You'); yn.style.justifySelf = 'start';
+      var cc = [0, 1].map(function (k) { var d = cell(g, 42, 24, 'q', '?'); d.setAttribute('data-layer', k); return d; });
+      function upd() {
+        var c = Object.keys(obs).length >= 2 ? fit(obs) : null; setYou(t.you, obs, c); t.you.forEach(function (d) { d.style.cursor = 'pointer'; });
+        cc.forEach(function (d, k) { if (c) { d.className = 'cl pc'; d.textContent = k ? sfmt(c[1]) : fmt(c[0]); } else { d.className = 'cl q'; d.style.background = ''; d.textContent = '?'; } });
+        tintFactors(phone);
+      }
+      t.you.forEach(function (d, j) { d.addEventListener('click', function () { var v = obs[j] == null ? 1 : obs[j] + 1; if (v > 5) delete obs[j]; else obs[j] = v; upd(); }); });
+      upd();
     }
   });
 
