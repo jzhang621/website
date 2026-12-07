@@ -825,16 +825,55 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'taste-fit', name: 'Find your two numbers', sec: 4, badge: 2, lead: 'Your ratings, next to each movie’s Layer 1 and Layer 2 values.',
-    beats: ['SVD finds your two numbers: the ones whose layers best rebuild your ratings.'],
+    id: 'taste-fit', name: 'Find your two numbers', sec: 4, badge: 2, lead: 'Now that you’ve rated a movie from each genre, SVD can work out your two numbers.',
+    beats: ['These two numbers are the start of your taste profile.'],
     build: function (st, api) {
-      // two ratings in, two numbers out (if nothing was rated, use 5 and 1)
-      var obs = heroObs(), c = fit(obs);
-      var n = tasteNums(st, ''), t = tasteGrid(st, 'You', ''); t.rate(obs);
+      var obs = heroObs(), c = fit(obs);   // if nothing was rated, 5 and 1
+      // your two ratings, the same little table as the slide before
+      var r = el('div', 'g', st); K(r, 'ratings'); r.style.cssText = 'grid-template-columns:50px repeat(2,60px);row-gap:4px;column-gap:8px';
+      el('div', '', r); HERO.forEach(function (j, q) { var gh = el('div', 'gh', r, GENRES[q][0]); gh.style.margin = '0 2px 2px'; });
+      el('div', '', r); HERO.forEach(function (j) { var h = O(el('div', 'hd mv', r, MOVIES[j]), 'h' + j); h.style.maxWidth = '36px'; h.style.justifySelf = 'center'; });
+      el('div', 'nm you', r, 'You'); HERO.forEach(function (j) { var d = O(cell(r, 60, 26, 'plain mine', obs[j]), 'y' + j); paint(d, seq(obs[j])); });
+      // two numbers per person, shown as on "Taste is two numbers", with a row for you
+      var g = el('div', 'g', st); K(g, 'nums'); g.style.cssText = 'grid-template-columns:50px 46px 46px;row-gap:4px;column-gap:10px;justify-items:center;margin-top:10px';
+      el('div', '', g); [0, 1].forEach(function (k) { var d = TX(el('div', 'hd', g), 'col' + (k + 1) + '.label', 'Layer ' + (k + 1)); d.style.fontSize = '11px'; });
+      [0, 2].forEach(function (i) { var n = O(el('div', 'nm', g, PEOPLE[i]), 'n' + i); n.style.justifySelf = 'start'; [0, 1].forEach(function (k) { O(cell(g, 42, 24, 'pc', k ? sfmt(COL[1][i]) : fmt(COL[0][i])), 'p' + k + '.' + i); }); });
+      var yn = el('div', 'nm you', g, 'You'); yn.style.justifySelf = 'start';
+      var yc = [0, 1].map(function (k) { return O(cell(g, 42, 24, 'q', '?'), 'c' + k); });
       api.beat = function (b) {
         if (b !== 1) return;
-        tween(1100, function (x) { n.set([c[0] * x, c[1] * x]); t.fill([r1d(c[0] * x), r1d(c[1] * x)]); }, function () { n.set(c); t.fill(c); });
+        yc.forEach(function (d, k) { d.className = 'cl pc'; d.setAttribute('data-layer', k); d.textContent = k ? sfmt(c[1]) : fmt(c[0]); });
+        tintFactors(phone); stagger(yc, 140);
       };
+    }
+  });
+
+  S.push({
+    id: 'taste-rebuild', name: 'Rebuilding your ratings', sec: 4, badge: 2, lead: 'Your two numbers rebuild your ratings, one layer at a time. Layer 1 first.',
+    beats: ['Then Layer 2 adds your genre lean.', 'Added together, they give back your ratings.'],
+    build: function (st, api) {
+      // laid out like the Layer slides: the movies' values along the top, your number on the left, the products under the movies
+      var obs = heroObs(), c = fit(obs), cw = 58;
+      var g = el('div', 'g', st); K(g, 'rebuild'); g.style.cssText = 'grid-template-columns:56px 46px 4px repeat(2,' + cw + 'px);row-gap:4px;column-gap:6px;justify-items:center';
+      function blank(n) { for (var q = 0; q < n; q++) el('div', '', g); }
+      blank(3); HERO.forEach(function (j) { var h = O(el('div', 'hd mv', g, MOVIES[j]), 'h' + j); h.style.maxWidth = '36px'; });
+      var layer = [0, 1].map(function (k) {
+        var lb = TX(el('div', 'nm', g), 'layer' + (k + 1) + '.label', 'Layer ' + (k + 1)); lb.style.cssText = 'font-size:11px;justify-self:start';
+        blank(2); var row = HERO.map(function (j) { return O(cell(g, cw, 22, 'tc', rfmt(ROW[k][j])), 't' + k + '.' + j); });
+        var you = O(el('div', 'nm you', g, 'You'), 'yl' + k); you.style.justifySelf = 'start';
+        var v = O(cell(g, 42, 24, 'pc', k ? sfmt(c[1]) : fmt(c[0])), 'c' + k); v.setAttribute('data-layer', k); blank(1);
+        var prod = HERO.map(function (j) { var x = part(c, k, j), d = cell(g, cw, 24, 'plain', k ? sfmt(x) : fmt(x)); paint(d, k ? div(x) : seq(x)); return d; });
+        var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:8px';
+        return [lb].concat(row, [you, v], prod, [sp]);
+      });
+      var line = el('div', '', g); line.style.cssText = 'grid-column:1/-1;width:100%;border-top:1px solid var(--line);margin:0 0 4px';
+      var el1 = TX(el('div', 'nm', g), 'est.label', 'Estimate'); el1.style.justifySelf = 'start'; blank(2);
+      var est = HERO.map(function (j) { var x = r1d(part(c, 0, j) + part(c, 1, j)), d = O(cell(g, cw, 26, 'plain pr', fmt(x)), 'e' + j); paint(d, seq(x)); return d; });
+      var yl = TX(el('div', 'nm', g), 'yours.label', 'Your rating'); yl.style.cssText = 'justify-self:start;white-space:nowrap'; blank(2);
+      var yr = HERO.map(function (j) { var d = O(cell(g, cw, 26, 'plain mine', obs[j]), 'y' + j); paint(d, seq(obs[j])); return d; });
+      var later1 = layer[1], later2 = [line, el1].concat(est, [yl], yr);
+      later1.concat(later2).forEach(function (d) { d.style.opacity = 0; });
+      api.beat = function (b) { if (b === 1) stagger(later1, 40); if (b === 2) stagger(later2, 60); };
     }
   });
 
