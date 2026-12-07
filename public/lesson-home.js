@@ -2,7 +2,7 @@
    assistive tech), pinned top-left where "back" lives on the web, with a 44px tap target (a 32px pill plus an invisible margin). On phone-sized cards it sits in the empty band above the title. */
 (function () {
   if (document.getElementById('lesson-home')) return;
-  var css = '#lesson-home{position:fixed;z-index:50;top:max(4px,env(safe-area-inset-top,0px));left:max(8px,env(safe-area-inset-left,0px));display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:16px;font:600 14px/1 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;color:#6B6C62;text-decoration:none;-webkit-tap-highlight-color:transparent}' +
+  var css = '#lesson-home{position:fixed;z-index:50;top:max(8px,env(safe-area-inset-top,0px));left:max(8px,env(safe-area-inset-left,0px));display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:16px;font:600 14px/1 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;color:#6B6C62;text-decoration:none;-webkit-tap-highlight-color:transparent}' +
     '#lesson-home::after{content:"";position:absolute;inset:-6px -4px}#lesson-home:hover{color:#22251F;background:rgba(127,127,110,.12)}#lesson-home:focus-visible{outline:2px solid #4F8A62;outline-offset:1px}' +
     '@media (prefers-color-scheme:dark){#lesson-home{color:#9A9B91}#lesson-home:hover{color:#ECE9DF}}' +
     ':root[data-theme=dark] #lesson-home{color:#9A9B91}:root[data-theme=light] #lesson-home{color:#6B6C62}' +
