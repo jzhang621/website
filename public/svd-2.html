@@ -1394,6 +1394,9 @@ body.ed.m-edit .phone{cursor:default}
   if (/[?&]edit\b/.test(location.search)) INSTANT = true;
   render();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitLayout(S[cur]); });
+  // the translate is relative to where the stage naturally sits, which depends on the card's height and the title's line count,
+  // so any resize (rotating, the viewer's expand button, late font swap) must re-measure
+  try { var fitRO = new ResizeObserver(function () { fitLayout(S[cur]); }); fitRO.observe(stage); fitRO.observe(head); } catch (e) { window.addEventListener('resize', function () { fitLayout(S[cur]); }); }
 })();
 </script>
 <script>
