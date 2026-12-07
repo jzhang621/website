@@ -746,16 +746,17 @@ body.ed.m-edit .phone{cursor:default}
 
   // Two people with both of their numbers, beside both layers' movie values: answering takes reading Layer 1 and Layer 2 together
   function bothCheck(st, people) {
-    // kept quiet on purpose: no headings over the people's two values (the Layer 1 / Layer 2 pairing is well established by now),
-    // and only Layer 2's movie row, whose + / − values show which way each genre points (Layer 1's are all about 1)
+    // kept quiet on purpose: no labels at all. Both layers' movie rows sit on top, Layer 1 then Layer 2, in the same order
+    // as each person's two values left to right, so which is which is implied
     var g = K(el('div', 'g', st), 'grid'); g.style.cssText = 'grid-template-columns:40px 34px 34px 6px repeat(6,30px);row-gap:3px;column-gap:2px';
     el('div', '', g); el('div', '', g).style.gridColumn = 'span 2'; el('div', '', g);
     GENRES.forEach(function (gr, q) { var d = O(TX(el('div', 'gh', g), 'genre' + q, gr[0]), 'g' + q); d.style.gridColumn = 'span ' + gr[1]; });
     el('div', '', g); el('div', '', g); el('div', '', g); el('div', '', g);
     MOVIES.forEach(function (m, j) { O(el('div', 'hd mv', g, m), 'h' + j); });
-    var lb = TX(el('div', 'nm', g), 'row2.label', 'Layer 2'); lb.style.cssText = 'font-size:9px;white-space:nowrap';
-    el('div', '', g); el('div', '', g); el('div', '', g);
-    ROW[1].forEach(function (v, j) { O(cell(g, 30, 22, 'tc', rfmt(v)), 't1.' + j); });
+    [0, 1].forEach(function (k) {
+      for (var q = 0; q < 4; q++) el('div', '', g);
+      ROW[k].forEach(function (v, j) { O(cell(g, 30, 22, 'tc', rfmt(v)), 't' + k + '.' + j); });
+    });
     var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:6px';
     people.forEach(function (i) {
       O(el('div', 'nm', g, PEOPLE[i]), 'n' + i);
