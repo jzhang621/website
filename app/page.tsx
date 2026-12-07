@@ -160,7 +160,7 @@ export default function Home() {
         </div>
         <div className="grid items-start gap-8 md:grid-cols-2 lg:grid-cols-3 md:justify-items-center">
         {lessons.map((l) => (
-          <Link key={l.href} href={l.href} className="lesson-card group mx-auto flex w-full max-w-[340px] flex-col p-4">
+          <Link key={l.href} href={l.href} className="lesson-card group mx-auto flex w-full max-w-[340px] flex-col">
             <h3 className="px-1 text-xl font-extrabold leading-tight tracking-tight md:min-h-[3.1rem]">
               {l.title.slice(0, l.title.lastIndexOf(" ") + 1)}
               <span className="whitespace-nowrap">
