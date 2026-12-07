@@ -504,7 +504,7 @@ body.ed.m-edit .phone{cursor:default}
       O(el('div', 'nm', g, PEOPLE[i]), 'n' + i); colC.push(O(cell(g, 34, ch, 'pc', k ? sfmt(COL[k][i]) : fmt(COL[k][i])), 'p' + k + '.' + i)); el('div', '', g);
       for (var j = 0; j < N; j++) { var v = lay(k, i, j), d = O(cell(g, cw, ch, 'plain', k ? sfmt(v) : fmt(v)), 'l' + k + '.' + i + '.' + j); paint(d, k ? div(v) : seq(v)); if (factorsOnly) d.style.opacity = 0; else cells.push(d); }
     }
-    var all = []; Array.prototype.forEach.call(g.querySelectorAll('[data-o^="l' + k + '."]'), function (d) { all.push(d); }); boxCells(g, all, null, 'l' + k);
+    var all = []; Array.prototype.forEach.call(g.querySelectorAll('[data-o^="l' + k + '."]'), function (d) { all.push(d); }); if (!factorsOnly) boxCells(g, all, null, 'l' + k); // the factors-only slides show just the column and row: no matrix outline yet
     return { g: g, rowC: rowC, colC: colC, cells: cells };
   }
   function numGrid(parent, key, title, fn, cw, signed, raw, ch) {
@@ -640,6 +640,8 @@ body.ed.m-edit .phone{cursor:default}
       if (!INSTANT) {
         // coming from the slide that already shows the row (Layer 1's column and row), the row just stays put
         var rowShown = fromSid === 'layer1';
+        // the matrix outline wasn't on the slide before: fade it in as the products start
+        if (rowShown) { var bx = v.g.querySelector('.mbox'); if (bx) bx.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: MORPH ? DUR + 60 : 300, easing: 'ease-in-out', fill: 'backwards' }); }
         (rowShown ? v.cells : v.rowC.concat(v.cells)).forEach(function (d) { d.style.opacity = 0; });
         setTimeout(function () {
           if (!v.g.isConnected) return; if (!rowShown) stagger(v.rowC, 50, 0);
@@ -708,6 +710,7 @@ body.ed.m-edit .phone{cursor:default}
       if (INSTANT) return;
       // coming from Layer 2's column and row (slide before), those stay put and the products cascade in once the glide settles
       var kept = fromSid === 'layer2-factors';
+      if (kept) { var bx = v.g.querySelector('.mbox'); if (bx) bx.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: MORPH ? DUR + 60 : 300, easing: 'ease-in-out', fill: 'backwards' }); }
       (kept ? v.cells : v.rowC.concat(v.colC, v.cells)).forEach(function (d) { d.style.opacity = 0; });
       setTimeout(function () {
         if (!v.g.isConnected) return; if (!kept) stagger(v.rowC.concat(v.colC), 40, 0);
