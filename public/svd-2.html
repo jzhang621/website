@@ -838,37 +838,42 @@ body.ed.m-edit .phone{cursor:default}
       el('div', '', g); [0, 1].forEach(function (k) { var d = TX(el('div', 'hd', g), 'col' + (k + 1) + '.label', 'Layer ' + (k + 1)); d.style.fontSize = '11px'; });
       [0, 2].forEach(function (i) { var n = O(el('div', 'nm', g, PEOPLE[i]), 'n' + i); n.style.justifySelf = 'start'; [0, 1].forEach(function (k) { O(cell(g, 42, 24, 'pc', k ? sfmt(COL[1][i]) : fmt(COL[0][i])), 'p' + k + '.' + i); }); });
       var yn = el('div', 'nm you', g, 'You'); yn.style.justifySelf = 'start';
-      [0, 1].forEach(function (k) { var d = O(cell(g, 42, 24, 'pc', k ? sfmt(c[1]) : fmt(c[0])), 'c' + k); d.setAttribute('data-layer', k); });
+      // your two numbers pop in a moment after the slide appears, so they read as newly worked out
+      var yc = [0, 1].map(function (k) { var d = O(cell(g, 42, 24, 'pc', k ? sfmt(c[1]) : fmt(c[0])), 'c' + k); d.setAttribute('data-layer', k); return d; });
+      if (!INSTANT) { yc.forEach(function (d) { d.style.opacity = 0; }); setTimeout(function () { if (!g.isConnected) return; yc.forEach(function (d, k) { setTimeout(function () { d.style.transition = 'none'; d.style.opacity = 1; try { d.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: .6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 450, easing: 'ease-out' }); } catch (e) {} }, k * 180); }); }, MORPH ? DUR + 250 : 500); }
     }
   });
 
-  // Your two numbers (as one pair) and each movie's two values (together in its column). Each movie's sum is written under it:
-  // your Layer 1 × its Layer 1 + your Layer 2 × its Layer 2. Used to rebuild movies you rated and to predict ones you didn't.
+  // Each layer drawn the way the Layer slides draw it: your value as the column (left), the movies' values as the row (top),
+  // products where they meet. Layer 1 + Layer 2 = the estimate (or prediction), with your actual ratings under it if given.
   function rebuildGrid(st, obs, c, js, sumLabel, showRatings) {
-    var p = el('div', 'g', st); K(p, 'you'); p.style.cssText = 'grid-template-columns:44px 46px 46px;row-gap:4px;column-gap:10px;justify-items:center';
-    el('div', '', p); [0, 1].forEach(function (k) { var d = TX(el('div', 'hd', p), 'col' + (k + 1) + '.label', 'Layer ' + (k + 1)); d.style.fontSize = '11px'; });
-    var yn = el('div', 'nm you', p, 'You'); yn.style.justifySelf = 'start';
-    [0, 1].forEach(function (k) { var d = O(cell(p, 42, 24, 'pc', k ? sfmt(c[1]) : fmt(c[0])), 'c' + k); d.setAttribute('data-layer', k); });
-    var cw = 62, g = el('div', 'g', st); K(g, 'movies'); g.style.cssText = 'grid-template-columns:70px repeat(' + js.length + ',' + cw + 'px);row-gap:4px;column-gap:8px;justify-items:center;margin-top:8px';
-    el('div', '', g); js.forEach(function (j) { var h = O(el('div', 'hd mv', g, MOVIES[j]), 'h' + j); h.style.maxWidth = '36px'; });
+    var w = K(el('div', '', st), 'sum'); w.style.cssText = 'display:flex;align-items:flex-end;gap:7px';
+    var cw = 32, small = 'font-size:10.5px;color:var(--muted);text-align:center;white-space:nowrap';
+    function heads(g) { js.forEach(function (j) { var h = el('div', 'hd mv', g, MOVIES[j]); h.style.cssText = 'font-size:8.5px;line-height:1.1;max-width:' + cw + 'px;justify-self:center;align-self:end'; }); }
+    function op(t) { var d = el('div', '', w, t); d.style.cssText = 'font-size:18px;line-height:24px;color:var(--muted);padding-bottom:' + (showRatings ? 44 : 0) + 'px'; }
     [0, 1].forEach(function (k) {
-      var lb = TX(el('div', 'nm', g), 'layer' + (k + 1) + '.label', 'Layer ' + (k + 1)); lb.style.cssText = 'font-size:11px;justify-self:start';
-      js.forEach(function (j) { O(cell(g, cw, 22, 'tc', rfmt(ROW[k][j])), 't' + k + '.' + j); });
+      if (k) op('+');
+      var col = el('div', '', w); col.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:4px';
+      TX(el('div', '', col), 'layer' + (k + 1) + '.label', 'Layer ' + (k + 1)).style.cssText = small;
+      var g = el('div', 'g', col); g.style.cssText = 'grid-template-columns:' + cw + 'px 2px repeat(' + js.length + ',' + cw + 'px);row-gap:3px;column-gap:2px';
+      el('div', '', g); el('div', '', g); heads(g);
+      el('div', '', g); el('div', '', g); js.forEach(function (j) { O(cell(g, cw, 22, 'tc', rfmt(ROW[k][j])), 't' + k + '.' + j); });
+      var v = O(cell(g, cw, 24, 'pc', k ? sfmt(c[1]) : fmt(c[0])), 'c' + k); v.setAttribute('data-layer', k); el('div', '', g);
+      js.forEach(function (j) { var x = part(c, k, j), d = cell(g, cw, 24, 'plain', k ? sfmt(x) : fmt(x)); paint(d, k ? div(x) : seq(x)); });
+      // the same height as the estimate's 'You rated' rows (label 14 + gap 3 + cells 24), so the products line up with the estimate
+      if (showRatings) { var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:41px'; }
     });
-    var line = el('div', '', g); line.style.cssText = 'grid-column:1/-1;width:100%;border-top:1px solid var(--line);margin:4px 0';
-    var sl = TX(el('div', 'nm', g), 'sum.label', sumLabel); sl.style.cssText = 'justify-self:start;white-space:nowrap';
-    js.forEach(function (j) { var x = r1d(part(c, 0, j) + part(c, 1, j)), d = O(cell(g, cw, 26, 'plain pr', fmt(x)), 'e' + j); paint(d, seq(x)); });
-    el('div', '', g);
-    js.forEach(function (j) {
-      var f = el('div', '', g); f.style.cssText = 'font:500 9.5px/1.3 "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);text-align:center;white-space:nowrap';
-      var m = function (v) { return v < 0 ? '(' + rfmt(v) + ')' : rfmt(v); };
-      f.innerHTML = fmt(c[0]) + '×' + m(ROW[0][j]) + '<br>' + (c[1] < 0 ? '−' : '+') + fmt(Math.abs(c[1])) + '×' + m(ROW[1][j]);
-    });
+    op('=');
+    var col = el('div', '', w); col.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:4px';
+    TX(el('div', '', col), 'sum.label', sumLabel).style.cssText = small;
+    var g = el('div', 'g', col); g.style.cssText = 'grid-template-columns:repeat(' + js.length + ',' + cw + 'px);row-gap:3px;column-gap:2px';
+    heads(g); js.forEach(function () { var d = el('div', '', g); d.style.height = '22px'; });
+    js.forEach(function (j) { var x = r1d(part(c, 0, j) + part(c, 1, j)), d = O(cell(g, cw, 24, 'plain pr', fmt(x)), 'e' + j); paint(d, seq(x)); });
     if (showRatings) {
-      var yl = TX(el('div', 'nm', g), 'yours.label', 'Your rating'); yl.style.cssText = 'justify-self:start;white-space:nowrap';
-      js.forEach(function (j) { var d = O(cell(g, cw, 26, 'plain mine', obs[j]), 'y' + j); paint(d, seq(obs[j])); });
+      var yl = TX(el('div', '', g), 'yours.label', 'You rated'); yl.style.cssText = 'grid-column:1/-1;font-size:9.5px;line-height:14px;height:14px;color:var(--muted);text-align:center;white-space:nowrap';
+      js.forEach(function (j) { var d = O(cell(g, cw, 24, 'plain mine', obs[j]), 'y' + j); paint(d, seq(obs[j])); });
     }
-    return g;
+    return w;
   }
   // a small key: solid = a rating you gave, dashed = a prediction
   function predKey(st) {
@@ -879,7 +884,7 @@ body.ed.m-edit .phone{cursor:default}
   }
 
   S.push({
-    id: 'taste-rebuild', name: 'Rebuilding your ratings', sec: 4, badge: 2, lead: 'Multiply your two numbers by each movie’s two values and add. That rebuilds your ratings.',
+    id: 'taste-rebuild', name: 'Rebuilding your ratings', sec: 4, badge: 2, lead: 'Your two numbers rebuild your ratings: Layer 1 plus Layer 2, the same way the layers rebuilt the whole table.',
     build: function (st) { var obs = heroObs(); rebuildGrid(st, obs, fit(obs), HERO, 'Estimate', true); }
   });
 
