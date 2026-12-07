@@ -987,7 +987,15 @@ body.ed.m-edit .phone{cursor:default}
       // Alice (action fan, rated Titanic 1) on Titanic: Layer 1 part + Layer 2 part; the wrong picks multiply the parts, or stop at Layer 1
       var cc = [COL[0][0], COL[1][0]], a = part(cc, 0, 4), b = part(cc, 1, 4);
       rebuildGrid(st, {}, cc, [4], 'Recreated', false, false, [], false, { youFirst: true, frame: true, name: 'Alice', askSum: true });
-      quiz(st, [{ t: fmt(r1d(a + b)), ok: true }, { t: sfmt(r1d(a * b)) }, { t: fmt(a) }], '');
+      var vals = [r1d(a + b), r1d(a * b), a];
+      var box = quiz(st, [{ t: fmt(vals[0]), ok: true }, { t: sfmt(vals[1]) }, { t: fmt(vals[2]) }], '');
+      // each choice is a rating cell, like the Recreated cell it would fill
+      box.style.cssText = 'display:flex;flex-direction:row;justify-content:center;gap:12px';
+      [].slice.call(box.children).forEach(function (bt, q) {
+        var txt = bt.textContent; bt.removeAttribute('data-tk'); bt.removeAttribute('data-k'); bt.textContent = '';
+        bt.style.cssText = 'width:auto;flex:none;padding:8px 12px;display:flex;justify-content:center;position:relative';
+        var d = cell(bt, 40, 26, 'plain', txt); paint(d, seq(vals[q]));
+      });
     }
   });
 
