@@ -170,7 +170,7 @@ body.ed.m-edit .phone{cursor:default}
  },
  "layer2": {
   "lead": {
-   "html": "Layer 2 corrects for layer 1 by taking an individual’s preferences for genre into account.",
+   "html": "Layer 2 corrects for layer 1 by taking an individual\u2019s preferences for genre into account.",
    "dy": 10
   }
  },
@@ -220,12 +220,12 @@ body.ed.m-edit .phone{cursor:default}
  },
  "layer1-residual": {
   "lead": {
-   "html": "Here’s the residual, which shows how much Layer 1 differs from the original. What do you notice?"
+   "html": "Here\u2019s the residual, which shows how much Layer 1 differs from the original. What do you notice?"
   }
  },
  "layer2-factors": {
   "middle": {
-   "html": "Here’s Layer 2."
+   "html": "Here\u2019s Layer 2."
   }
  },
  "check2-col": {
@@ -241,12 +241,7 @@ body.ed.m-edit .phone{cursor:default}
  },
  "check-l2one": {
   "lead": {
-   "html": "Dave’s Layer 2 value is −2.1. What does it imply about his taste?"
-  }
- },
- "check-l1one": {
-  "lead": {
-   "html": "Erin’s Layer 1 value is 4.0. What does it imply about how her ratings?"
+   "html": "Dave\u2019s Layer 2 value is \u22122.1. What does it imply about his taste?"
   }
  },
  "_order": {
@@ -749,17 +744,17 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   S.push({
-    id: 'check-l1one', name: 'Check: one layer 1 value', quiz: true, title: 'Check your understanding', lead: 'Erin’s Layer 1 value is 4.0. What does it say about her taste?',
+    id: 'check-l1one', name: 'Check: two layer 1 values', quiz: true, title: 'Check your understanding', lead: 'Erin’s Layer 1 value is 4.0 and Frank’s is 1.8. What does that say about how they rate?',
     build: function (st) {
-      // one person's Layer 1 value beside Layer 1's movie values (all about 1); her ratings are left out
+      // two people's Layer 1 values (high vs low) beside Layer 1's movie values (all about 1); their ratings are left out
       var g = K(el('div', 'g', st), 'grid'); g.style.cssText = 'grid-template-columns:40px 36px 8px repeat(6,34px);row-gap:3px;column-gap:2px';
       genreRow(g, 3);
       el('div', '', g); var lb = TX(el('div', 'hd', g), 'l1.label', 'Layer 1'); lb.style.cssText = 'align-self:end;font-size:9.5px'; el('div', '', g);
       MOVIES.forEach(function (m, j) { O(el('div', 'hd mv', g, m), 'h' + j); });
       el('div', '', g); el('div', '', g); el('div', '', g); ROW[0].forEach(function (v, j) { O(cell(g, 34, 24, 'tc', rfmt(v)), 't0.' + j); });
       var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:4px';
-      O(el('div', 'nm', g, PEOPLE[4]), 'n4'); O(cell(g, 36, 24, 'pc', fmt(COL[0][4])), 'p0.4');
-      quiz(st, [{ t: 'She prefers action' }, { t: 'She rates most movies highly', ok: true }, { t: 'She prefers romance' }, { t: 'She has rated four movies' }], '');
+      [4, 5].forEach(function (i) { O(el('div', 'nm', g, PEOPLE[i]), 'n' + i); O(cell(g, 36, 24, 'pc', fmt(COL[0][i])), 'p0.' + i); for (var q = 0; q < 7; q++) el('div', '', g); });
+      quiz(st, [{ t: 'Erin likes action more than Frank' }, { t: 'Erin rates most movies higher than Frank', ok: true }, { t: 'Frank prefers romance' }, { t: 'Erin has rated more movies than Frank' }], '');
     }
   });
 
