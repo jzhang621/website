@@ -57,7 +57,8 @@ a:focus-visible {
 }
 
 .lesson-card {
-  background: var(--card);
+  /* no card surface: the phone preview sits straight on the page, so there are two tones instead of three */
+  background: transparent;
   border-radius: 28px;
   transition: transform 0.2s ease;
 }

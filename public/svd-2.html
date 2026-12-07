@@ -5,11 +5,11 @@
 :root[data-theme=dark]{--bg:#1A1B1E;--ink:#ECEBE4;--muted:#9A9B91;--line:#34362F;--card:#25262A;--dash:#4B4D45;--pbg:rgba(139,92,246,.24);--tbg:rgba(14,159,142,.24);color-scheme:dark}
 *{box-sizing:border-box;margin:0}
 html{-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px 0 40px;display:flex;justify-content:center}
+body{background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;padding:56px 0 40px;display:flex;justify-content:center}
 button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .wrap{width:350px;position:relative}
 .phone{width:350px;height:560px;border:1.5px solid var(--line);border-radius:26px;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
-@media (max-width:500px){body{padding:16px 0 30px}.phone{height:max(560px,min(calc(100dvh - 68px),780px))}}
+@media (max-width:500px){body{padding:52px 0 24px}.phone{height:max(560px,min(calc(100dvh - 76px),780px))}}
 .head{flex:none;padding:32px 16px 0;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .ttl{display:flex;align-items:center;justify-content:center;gap:10px;font:700 20px/1.2 FigtreeHead,Figtree,system-ui,sans-serif}
 .ttl.big{font-size:26px;line-height:1.15;max-width:290px}
@@ -25,6 +25,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
 .L-check .stage{justify-content:flex-start;padding-top:16px;gap:16px}
 .checklow{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:center;gap:12px}
 .midlabel{position:absolute;left:14px;right:14px;text-align:center;font-size:16px;line-height:1.4;color:var(--ink)}
+.soon{align-self:center;font-size:15px;font-weight:600;color:var(--muted);letter-spacing:.01em;user-select:none;cursor:default}
 .foot{flex:none;border-top:1px solid var(--line);padding:13px 14px 20px;display:flex;justify-content:center;position:relative;min-height:80px}
 .next{all:unset;cursor:pointer;background:var(--ink);color:var(--bg);font:700 16px Figtree,system-ui,sans-serif;padding:13px 40px;border-radius:14px}
 .back{position:absolute;left:14px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);font:400 13px Inter,system-ui,sans-serif;cursor:pointer;padding:8px 6px}
@@ -143,7 +144,7 @@ body.ed.m-edit .phone{cursor:default}
   #edinsp{top:auto;left:10px;right:10px;width:auto;bottom:10px;max-height:44vh}
 }
 @media (max-width:760px){#edbar .wide{display:none}}
-</style></head><body><div class="wrap"><div class="phone"><div class="head" id="head"></div><div class="stage" id="stage"></div><div class="foot"><button type="button" class="back" id="back">Back</button><button type="button" class="next" id="next">Next</button></div></div><div class="slbar" id="bar"></div></div>
+</style></head><body><script src="/lesson-home.js"></script><div class="wrap"><div class="phone"><div class="head" id="head"></div><div class="stage" id="stage"></div><div class="foot"><button type="button" class="back" id="back">Back</button><button type="button" class="next" id="next">Next</button><div class="soon" id="soon" style="display:none">Coming soon</div></div></div><div class="slbar" id="bar"></div></div>
 <script id="svd2-edits" type="application/json">{
  "hero": {
   "lead": {
@@ -1251,7 +1252,7 @@ body.ed.m-edit .phone{cursor:default}
     tintFactors(phone); // right away too, so glide copies made from the new slide already have their colors
     applyAll();
     fitLayout(s);
-    backB.style.display = cur ? '' : 'none'; nextB.style.display = cur === S.length - 1 ? 'none' : ''; nextB.textContent = cur === 0 ? 'Start learning' : 'Next';
+    backB.style.display = cur ? '' : 'none'; nextB.style.display = cur === S.length - 1 ? 'none' : ''; document.getElementById('soon').style.display = cur === S.length - 1 ? '' : 'none'; nextB.textContent = cur === 0 ? 'Start learning' : 'Next';
     setBar(); try { history.replaceState(null, '', location.pathname + location.search + '#' + (cur + 1)); } catch (e) {}
     if (INSTANT || quiet) { stage.style.transition = leadEl.style.transition = 'none'; stage.style.opacity = leadEl.style.opacity = 1; }
     else {
