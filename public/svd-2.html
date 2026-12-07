@@ -845,34 +845,44 @@ body.ed.m-edit .phone{cursor:default}
   });
 
   // Each layer drawn the way the Layer slides draw it: your value as the column (left), the movies' values as the row (top),
-  // products where they meet. Layer 1 + Layer 2 = the estimate (or prediction), with your actual ratings under it if given.
-  function rebuildGrid(st, obs, c, js, sumLabel, showRatings) {
-    var w = K(el('div', '', st), 'sum'); w.style.cssText = 'display:flex;align-items:flex-end;gap:7px';
-    var cw = 32, small = 'font-size:10.5px;color:var(--muted);text-align:center;white-space:nowrap';
+  // products where they meet. Layer 1 + Layer 2 side by side; the sum on its own row below, with a line from each movie's two
+  // parts to its sum. predicted = dashed sum cells (a prediction); otherwise solid (a rebuilt rating).
+  function rebuildGrid(st, obs, c, js, sumLabel, showRatings, predicted) {
+    var w = K(el('div', '', st), 'sum'); w.style.cssText = 'position:relative;display:flex;flex-direction:column;align-items:center;gap:34px';
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none'; w.appendChild(svg);
+    var top = el('div', '', w); top.style.cssText = 'display:flex;align-items:flex-end;gap:8px;position:relative';
+    var cw = 32, small = 'font-size:10.5px;color:var(--muted);text-align:center;white-space:nowrap', prods = [[], []];
     function heads(g) { js.forEach(function (j) { var h = el('div', 'hd mv', g, MOVIES[j]); h.style.cssText = 'font-size:8.5px;line-height:1.1;max-width:' + cw + 'px;justify-self:center;align-self:end'; }); }
-    function op(t) { var d = el('div', '', w, t); d.style.cssText = 'font-size:18px;line-height:24px;color:var(--muted);padding-bottom:' + (showRatings ? 44 : 0) + 'px'; }
     [0, 1].forEach(function (k) {
-      if (k) op('+');
-      var col = el('div', '', w); col.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:4px';
+      if (k) { var op = el('div', '', top, '+'); op.style.cssText = 'font-size:18px;line-height:24px;color:var(--muted)'; }
+      var col = el('div', '', top); col.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:4px';
       TX(el('div', '', col), 'layer' + (k + 1) + '.label', 'Layer ' + (k + 1)).style.cssText = small;
       var g = el('div', 'g', col); g.style.cssText = 'grid-template-columns:' + cw + 'px 2px repeat(' + js.length + ',' + cw + 'px);row-gap:3px;column-gap:2px';
       el('div', '', g); el('div', '', g); heads(g);
       el('div', '', g); el('div', '', g); js.forEach(function (j) { O(cell(g, cw, 22, 'tc', rfmt(ROW[k][j])), 't' + k + '.' + j); });
       var v = O(cell(g, cw, 24, 'pc', k ? sfmt(c[1]) : fmt(c[0])), 'c' + k); v.setAttribute('data-layer', k); el('div', '', g);
-      js.forEach(function (j) { var x = part(c, k, j), d = cell(g, cw, 24, 'plain', k ? sfmt(x) : fmt(x)); paint(d, k ? div(x) : seq(x)); });
-      // the same height as the estimate's 'You rated' rows (label 14 + gap 3 + cells 24), so the products line up with the estimate
-      if (showRatings) { var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:41px'; }
+      js.forEach(function (j) { var x = part(c, k, j), d = cell(g, cw, 24, 'plain', k ? sfmt(x) : fmt(x)); paint(d, k ? div(x) : seq(x)); prods[k].push(d); });
     });
-    op('=');
-    var col = el('div', '', w); col.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:4px';
-    TX(el('div', '', col), 'sum.label', sumLabel).style.cssText = small;
-    var g = el('div', 'g', col); g.style.cssText = 'grid-template-columns:repeat(' + js.length + ',' + cw + 'px);row-gap:3px;column-gap:2px';
-    heads(g); js.forEach(function () { var d = el('div', '', g); d.style.height = '22px'; });
-    js.forEach(function (j) { var x = r1d(part(c, 0, j) + part(c, 1, j)), d = O(cell(g, cw, 24, 'plain pr', fmt(x)), 'e' + j); paint(d, seq(x)); });
+    var bw = 40, bot = el('div', 'g', w); bot.style.cssText = 'position:relative;grid-template-columns:72px repeat(' + js.length + ',' + bw + 'px) 72px;row-gap:5px;column-gap:14px;align-items:center;justify-items:center';
+    var sl = TX(el('div', 'nm', bot), 'sum.label', sumLabel); sl.style.cssText = 'justify-self:end;white-space:nowrap';
+    var sums = js.map(function (j) { var x = r1d(part(c, 0, j) + part(c, 1, j)), d = O(cell(bot, bw, 26, predicted ? 'plain pr' : 'plain', fmt(x)), 'e' + j); paint(d, seq(x)); return d; });
+    el('div', '', bot);
     if (showRatings) {
-      var yl = TX(el('div', '', g), 'yours.label', 'You rated'); yl.style.cssText = 'grid-column:1/-1;font-size:9.5px;line-height:14px;height:14px;color:var(--muted);text-align:center;white-space:nowrap';
-      js.forEach(function (j) { var d = O(cell(g, cw, 24, 'plain mine', obs[j]), 'y' + j); paint(d, seq(obs[j])); });
+      var yl = TX(el('div', 'nm', bot), 'yours.label', 'You rated'); yl.style.cssText = 'justify-self:end;white-space:nowrap';
+      js.forEach(function (j) { var d = O(cell(bot, bw, 26, 'plain mine', obs[j]), 'y' + j); paint(d, seq(obs[j])); });
+      el('div', '', bot);
     }
+    // lines from each movie's Layer 1 part and Layer 2 part down to its sum (drawn once laid out; redrawn if the layout moves)
+    function draw() {
+      if (!w.isConnected) return;
+      var wr = w.getBoundingClientRect(), z = (wr.width / w.offsetWidth) || 1, out = '';
+      js.forEach(function (j, q) {
+        var t = sums[q].getBoundingClientRect(), tx = (t.left + t.width / 2 - wr.left) / z, ty = (t.top - wr.top) / z - 1;
+        [0, 1].forEach(function (k) { var r = prods[k][q].getBoundingClientRect(), fx = (r.left + r.width / 2 - wr.left) / z, fy = (r.bottom - wr.top) / z + 1; out += '<line x1="' + fx + '" y1="' + fy + '" x2="' + tx + '" y2="' + ty + '" stroke="var(--muted)" stroke-width="1" opacity=".55"/>'; });
+      });
+      svg.innerHTML = out;
+    }
+    draw(); requestAnimationFrame(draw); setTimeout(draw, MORPH ? DUR + 80 : 60);
     return w;
   }
   // a small key: solid = a rating you gave, dashed = a prediction
@@ -885,19 +895,21 @@ body.ed.m-edit .phone{cursor:default}
 
   S.push({
     id: 'taste-rebuild', name: 'Rebuilding your ratings', sec: 4, badge: 2, lead: 'Your two numbers rebuild your ratings: Layer 1 plus Layer 2, the same way the layers rebuilt the whole table.',
-    build: function (st) { var obs = heroObs(); rebuildGrid(st, obs, fit(obs), HERO, 'Estimate', true); }
+    build: function (st) { var obs = heroObs(); rebuildGrid(st, obs, fit(obs), HERO, 'Estimate', true, false); }
   });
 
   S.push({
-    id: 'check-sam', name: 'Check: Sam’s two numbers', quiz: true, title: 'Check your understanding', lead: 'Sam rates Terminator 5 and Titanic 5. Which two numbers describe Sam?',
+    id: 'check-sam', name: 'Check: Sam’s two numbers', quiz: true, title: 'Check your understanding', lead: 'Sam rates Terminator 5 and Titanic 5. What are his Layer 1 and Layer 2 values?',
     build: function (st) {
       var obs = {}; obs[HERO[0]] = 5; obs[HERO[1]] = 5;
-      var t = tasteGrid(st, 'Sam', 's'); t.rate(obs);
-      // tapping a pair shows what it would rebuild, so a wrong pair visibly misses Sam's ratings
+      // just Sam's two ratings (the layer rows and estimate are hidden; the choices are his two values)
+      var t = tasteGrid(st, 'Sam', 's'); t.rate(obs); t.estRow.forEach(function (d) { d.style.display = 'none'; });
+      t.rows.forEach(function (r) { r.forEach(function (d) { d.style.display = 'none'; }); });
+      [].slice.call(t.g.children).forEach(function (d) { if (/^Layer \d$/.test(d.textContent) || (d.style.gridColumn === '1 / -1' && !d.children.length)) d.style.display = 'none'; });
       var P = [[3, 2], fit(obs), [3, -2]];
       // each choice is a pair of value cells, colored the same way as everyone's two numbers (Layer 1 then Layer 2)
       var pair = function (c) { return '<span style="display:flex;gap:6px;justify-content:center">' + [0, 1].map(function (k) { return '<span class="cl pc" data-layer="' + k + '" style="width:44px;height:24px">' + (k ? sfmt(c[1]) : fmt(c[0])) + '</span>'; }).join('') + '</span>'; };
-      var box = quiz(st, P.map(function (c, q) { return { t: pair(c), ok: q === 1 }; }), '', function (q) { t.fill(P[q]); });
+      var box = quiz(st, P.map(function (c, q) { return { t: pair(c), ok: q === 1 }; }), '');
       box.style.alignItems = 'center'; box.style.gap = '8px';
       Array.prototype.forEach.call(box.children, function (b) { b.style.width = 'auto'; b.style.padding = '7px 14px'; });
     }
@@ -906,7 +918,7 @@ body.ed.m-edit .phone{cursor:default}
   // ===== Idea 3 · Predicting a missing rating =====
   S.push({
     id: 'predict-new', name: 'Predicting new movies', sec: 3, badge: 3, lead: 'The same two numbers predict movies you haven’t rated: multiply by each movie’s layer values and add.',
-    build: function (st) { var obs = heroObs(); rebuildGrid(st, obs, fit(obs), [2, 5], 'Prediction', false); }
+    build: function (st) { var obs = heroObs(); rebuildGrid(st, obs, fit(obs), [2, 5], 'Prediction', false, true); }
   });
 
   S.push({
