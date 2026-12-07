@@ -571,7 +571,7 @@ body.ed.m-edit .phone{cursor:default}
     id: 'hero', name: 'Hero', big: 'Predicting movie taste with SVD', lead: '',
     build: function (st) {
       // the lesson's payoff up front: your two numbers, each layer, and the predictions they make (same picture as 'Predicting new movies')
-      var obs = heroObs(); rebuildGrid(st, obs, fit(obs), [2, 5], 'Prediction', false, true, [0, 2, 4], false, { youFirst: true, frame: true });
+      var obs = heroObs(); rebuildGrid(st, obs, fit(obs), [0, 2, 5], 'Prediction', false, true, [0, 1, 2, 3, 4, 5], false, { youFirst: true, frame: true, cw: 29 });
     }
   });
 
@@ -907,7 +907,7 @@ body.ed.m-edit .phone{cursor:default}
     var w = K(el('div', '', st), 'sum'); w.style.cssText = 'position:relative;display:flex;flex-direction:column;align-items:center;gap:30px';
     var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none'; svg.setAttribute('data-fresh', 'lines'); w.appendChild(svg);
     var top = el('div', '', w); top.style.cssText = 'display:flex;align-items:flex-end;gap:8px;position:relative';
-    var cw = 32, small = 'font-size:10.5px;color:var(--muted);text-align:center;white-space:nowrap', prods = [[], []], rowv = [[], []], yourv = [], plus = null, allp = [[], []];
+    var cw = opt.cw || 32, small = 'font-size:10.5px;color:var(--muted);text-align:center;white-space:nowrap', prods = [[], []], rowv = [[], []], yourv = [], plus = null, allp = [[], []];
     function heads(g) { js.forEach(function (j) { var h = el('div', 'hd mv', g, MOVIES[j]); h.style.cssText = 'font-size:8.5px;line-height:1.1;max-width:' + cw + 'px;justify-self:center;align-self:end'; }); }
     // other people (from the ratings table) above you, names on the left of Layer 1 only
     var rows = people.map(function (i) { return { name: PEOPLE[i], c: [COL[0][i], COL[1][i]], id: i, you: false }; }).concat([{ name: opt.name || 'You', c: c, you: true }]);
@@ -953,7 +953,7 @@ body.ed.m-edit .phone{cursor:default}
       if (opt.noSum) { bot.style.visibility = 'hidden'; sums = []; bot.querySelectorAll('[data-o]').forEach(function (x) { x.removeAttribute('data-o'); }); }
     }
     // lines from your Layer 1 part and Layer 2 part for each movie down to its sum; one subtle color per movie so the two pairs read apart
-    var LINE = ['#A8805C', '#6F86A3'];
+    var LINE = ['#A8805C', '#6F86A3', '#86956A'];
     function draw() {
       if (!w.isConnected) return;
       var wr = w.getBoundingClientRect(), z = (wr.width / w.offsetWidth) || 1, out = '';
@@ -973,7 +973,7 @@ body.ed.m-edit .phone{cursor:default}
           if (opt.factors === 'one' && q) return;
           var p = prods[k][q].getBoundingClientRect(), px = (p.left + p.width / 2 - wr.left) / z, py = (p.top - wr.top) / z - 1;
           var t = rowv[k][q].getBoundingClientRect(), tx = (t.left + t.width / 2 - wr.left) / z, ty = (t.bottom - wr.top) / z + 1;
-          var st2 = ' stroke="' + LINE[q % 2] + '" stroke-width="1.3" opacity=".8" fill="none"';
+          var st2 = ' stroke="' + LINE[q % 3] + '" stroke-width="1.3" opacity=".8" fill="none"';
           out += '<line x1="' + tx + '" y1="' + ty + '" x2="' + px + '" y2="' + py + '"' + st2 + '/>';
           if (q === 0) { var my = (yv.top + yv.height / 2 - wr.top) / z; out += '<line x1="' + ((yv.right - wr.left) / z + 1) + '" y1="' + my + '" x2="' + ((p.left - wr.left) / z - 1) + '" y2="' + my + '"' + st2 + '/>'; } // the neighbouring movie: a short straight link
           else out += '<path d="M' + ax + ' ' + ay + ' Q' + ((ax + px) / 2) + ' ' + (ay - 40) + ' ' + px + ' ' + py + '"' + st2 + '/>';
@@ -982,7 +982,7 @@ body.ed.m-edit .phone{cursor:default}
       // opt.frame: a faint box around each layer's products, setting the matrix apart from its row and column
       if (!unknown && sums.length) js.forEach(function (j, q) {
         var t = sums[q].getBoundingClientRect(), tx = (t.left + t.width / 2 - wr.left) / z, ty = (t.top - wr.top) / z - 1;
-        [0, 1].forEach(function (k) { var r = prods[k][q].getBoundingClientRect(), fx = (r.left + r.width / 2 - wr.left) / z, fy = (r.bottom - wr.top) / z + 1; out += '<line x1="' + fx + '" y1="' + fy + '" x2="' + tx + '" y2="' + ty + '" stroke="' + LINE[q % 2] + '" stroke-width="1.3" opacity=".8"/>'; });
+        [0, 1].forEach(function (k) { var r = prods[k][q].getBoundingClientRect(), fx = (r.left + r.width / 2 - wr.left) / z, fy = (r.bottom - wr.top) / z + 1; out += '<line x1="' + fx + '" y1="' + fy + '" x2="' + tx + '" y2="' + ty + '" stroke="' + LINE[q % 3] + '" stroke-width="1.3" opacity=".8"/>'; });
       });
       // one unbroken divider between the others and you, across both layers
       if (people.length && !opt.bare && !opt.youFirst) {
