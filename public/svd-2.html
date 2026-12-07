@@ -897,7 +897,11 @@ body.ed.m-edit .phone{cursor:default}
         var yv = yourv[k].getBoundingClientRect(), L = prods[k][js.length - 1].getBoundingClientRect();
         var R = function (x, y, ww, hh) { out += '<rect x="' + x + '" y="' + y + '" width="' + ww + '" height="' + hh + '" rx="6" fill="var(--ink)" opacity=".06"/>'; };
         R((yv.left - wr.left) / z - 2, (yv.top - wr.top) / z - 2, (L.right - yv.left) / z + 4, yv.height / z + 4);
-        js.forEach(function (j, q) { var t = rowv[k][q].getBoundingClientRect(), pp = prods[k][q].getBoundingClientRect(); R((t.left - wr.left) / z - 2, (t.top - wr.top) / z - 2, t.width / z + 4, (pp.bottom - t.top) / z + 4); });
+        var X = function (x, y) { out += '<text x="' + x + '" y="' + y + '" text-anchor="middle" dominant-baseline="central" font-size="14" fill="var(--muted)">×</text>'; };
+        js.forEach(function (j, q) { var t = rowv[k][q].getBoundingClientRect(), pp = prods[k][q].getBoundingClientRect(); R((t.left - wr.left) / z - 2, (t.top - wr.top) / z - 2, t.width / z + 4, (pp.bottom - t.top) / z + 4);
+          X((t.left + t.width / 2 - wr.left) / z, ((t.bottom + pp.top) / 2 - wr.top) / z); });
+        // and one × in the row band, in the gap between your value and its products
+        var p0 = prods[k][0].getBoundingClientRect(); X(((yv.right + p0.left) / 2 - wr.left) / z, (yv.top + yv.height / 2 - wr.top) / z);
       });
       if ((opt.factors === true || opt.factors === 'one') && !unknown) [0, 1].forEach(function (k) {
         var yv = yourv[k].getBoundingClientRect(), ax = (yv.left + yv.width / 2 - wr.left) / z, ay = (yv.top - wr.top) / z - 1;
