@@ -669,7 +669,7 @@ body.ed.m-edit .phone{cursor:default}
         for (var j = 0; j < N; j++) paint(O(cell(g, 32, 24, 'plain', R[i][j]), 'r' + i + '.' + j), seq(R[i][j]));
       });
       // no success text, just the check mark
-      quiz(st, [{ t: 'How much they prefer action over romance' }, { t: 'How high they typically rate movies', ok: true }, { t: 'How many movies they gave a 5' }], '');
+      quiz(st, [{ t: 'How much they prefer action over romance' }, { t: 'How many movies they gave a 5' }, { t: 'How high they typically rate movies', ok: true }], '');
     }
   });
 
@@ -724,7 +724,7 @@ body.ed.m-edit .phone{cursor:default}
     build: function (st) {
       var g = K(el('div', 'g', st), 'row'); g.style.gridTemplateColumns = 'repeat(6,42px)';
       genreRow(g, 0); MOVIES.forEach(function (a, j) { O(el('div', 'hd mv', g, a), 'h' + j); }); ROW[1].forEach(function (v, j) { O(cell(g, 42, 28, 'tc', rfmt(v)), 't1.' + j); });
-      quiz(st, [{ t: 'How long each movie is' }, { t: 'How famous each movie is' }, { t: 'Action vs romance', ok: true }], 'SVD found action vs romance on its own. Nobody told it the genres.');
+      quiz(st, [{ t: 'Action vs romance', ok: true }, { t: 'How long each movie is' }, { t: 'How famous each movie is' }], 'SVD found action vs romance on its own. Nobody told it the genres.');
     }
   });
 
@@ -758,7 +758,7 @@ body.ed.m-edit .phone{cursor:default}
         O(el('div', 'nm', g, p), 'n' + i); O(cell(g, 36, 22, 'pc', sfmt(COL[1][i])), 'p1.' + i); el('div', '', g);
         for (var j = 0; j < N; j++) paint(O(cell(g, 30, 22, 'plain', R[i][j]), 'r' + i + '.' + j), seq(R[i][j]));
       });
-      quiz(st, [{ t: 'How high they rate movies overall' }, { t: 'How many movies they rated' }, { t: 'Whether they prefer action or romance', ok: true }], 'Positive leans action, negative leans romance. Near 0 means no preference.');
+      quiz(st, [{ t: 'How high they rate movies overall' }, { t: 'Whether they prefer action or romance', ok: true }, { t: 'How many movies they rated' }], 'Positive leans action, negative leans romance. Near 0 means no preference.');
     }
   });
 
@@ -842,7 +842,7 @@ body.ed.m-edit .phone{cursor:default}
     build: function (st) {
       // similar Layer 2 (both near 0), very different Layer 1
       bothCheck(st, [4, 5]);
-      quiz(st, [{ t: 'Erin prefers action, Frank prefers romance' }, { t: 'Neither leans toward a genre, but Erin rates higher overall', ok: true }, { t: 'Both prefer action, Erin more strongly' }], '');
+      quiz(st, [{ t: 'Erin prefers action, Frank prefers romance' }, { t: 'Both prefer action, Erin more strongly' }, { t: 'Neither leans toward a genre, but Erin rates higher overall', ok: true }], '');
     }
   });
 
@@ -851,7 +851,7 @@ body.ed.m-edit .phone{cursor:default}
     build: function (st) {
       // same Layer 1, opposite Layer 2
       bothCheck(st, [0, 2]);
-      quiz(st, [{ t: 'Alice rates higher overall than Carol' }, { t: 'They rate about the same overall, but Alice leans action and Carol romance', ok: true }, { t: 'They rate about the same overall, but Alice leans romance and Carol action' }], '');
+      quiz(st, [{ t: 'They rate about the same overall, but Alice leans action and Carol romance', ok: true }, { t: 'Alice rates higher overall than Carol' }, { t: 'They rate about the same overall, but Alice leans romance and Carol action' }], '');
     }
   });
 
@@ -1028,7 +1028,7 @@ body.ed.m-edit .phone{cursor:default}
       var cc = [COL[0][0], COL[1][0]], a = part(cc, 0, 4), b = part(cc, 1, 4);
       rebuildGrid(st, {}, cc, [4], 'Recreated', false, false, [], false, { youFirst: true, frame: true, name: 'Alice', askSum: true });
       var vals = [r1d(a + b), r1d(a * b), a];
-      var box = quiz(st, [{ t: fmt(vals[0]), ok: true }, { t: sfmt(vals[1]) }, { t: fmt(vals[2]) }], '', function (q, ok) {
+      var box = quiz(st, [{ t: sfmt(vals[1]) }, { t: fmt(vals[0]), ok: true }, { t: fmt(vals[2]) }], '', function (q, ok) {
         if (!ok) return;
         // the right answer's cell travels up into the Recreated slot and fills it
         var src = box.children[q].querySelector('.cl'), slot = st.querySelector('[data-o="e4"]'); if (!src || !slot) return;
@@ -1044,7 +1044,7 @@ body.ed.m-edit .phone{cursor:default}
       [].slice.call(box.children).forEach(function (bt, q) {
         var txt = bt.textContent; bt.removeAttribute('data-tk'); bt.removeAttribute('data-k'); bt.textContent = '';
         bt.style.cssText = 'width:auto;flex:none;padding:8px 12px;display:flex;justify-content:center;position:relative';
-        var d = cell(bt, 40, 26, 'plain', txt); paint(d, seq(vals[q]));
+        var d = cell(bt, 40, 26, 'plain', txt); paint(d, seq(vals[[1, 0, 2][q]]));
       });
     }
   });
