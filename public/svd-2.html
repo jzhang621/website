@@ -712,7 +712,8 @@ body.ed.m-edit .phone{cursor:default}
   function tasteGrid(parent, who, pre) {
     var js = HERO, cw = 60, g = el('div', 'g', parent); K(g, 'taste'); g.style.cssText = 'grid-template-columns:66px repeat(2,' + cw + 'px);row-gap:4px;column-gap:8px';
     el('div', '', g); js.forEach(function (j, q) { var gh = el('div', 'gh', g, GENRES[q][0]); gh.style.margin = '0 2px 2px'; });
-    el('div', '', g); js.forEach(function (j) { O(el('div', 'hd mv', g, MOVIES[j]), 'h' + j); });
+    // titles wrap at the same width as in the big tables, so "Termi-nator" keeps its two-line shape from slide to slide
+    el('div', '', g); js.forEach(function (j) { var h = O(el('div', 'hd mv', g, MOVIES[j]), 'h' + j); h.style.maxWidth = '36px'; h.style.justifySelf = 'center'; });
     var rows = [0, 1].map(function (k) { var lb = TX(el('div', 'nm', g), 'row' + (k + 1) + '.label', 'Layer ' + (k + 1)); lb.style.fontSize = '11px'; return js.map(function (j) { return O(cell(g, cw, 22, 'tc', rfmt(ROW[k][j])), 't' + k + '.' + j); }); });
     var sp = el('div', '', g); sp.style.cssText = 'grid-column:1/-1;height:6px';
     el('div', 'nm you', g, who); var you = js.map(function (j) { return O(cell(g, cw, 26, 'q', '?'), pre + 'y' + j); });
