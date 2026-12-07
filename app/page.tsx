@@ -29,7 +29,7 @@ const lessons = [
   {
     href: "/svd-2",
     preview: "/svd-2-preview.webp",
-    alt: "SVD part 2 lesson on a phone: a table of movie ratings, grouped into action and romance",
+    alt: "SVD part 2 lesson on a phone: a table of your movie ratings, with Layer 1 and Layer 2 values combined to predict ratings for Mad Max and La La Land",
     title: "SVD part 2: predicting movie taste",
     height: 763,
   },
