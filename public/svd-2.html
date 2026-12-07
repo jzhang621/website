@@ -1196,7 +1196,7 @@ body.ed.m-edit .phone{cursor:default}
   // A slide can opt out with fit: false (it keeps its hand-placed layout).
   var FIT = { gapMin: 24, gapMax: 48, above: 0.4, footMin: 24 };
   function fitLayout(s) {
-    stage.style.translate = '';
+    stage.style.translate = ''; var low = stage.querySelector('.checklow'); if (low) low.style.translate = '';
     if (s.fit === false) return;
     [head.querySelector('.ttl'), leadEl].forEach(function (n) { if (n) n.style.translate = ''; });
     var z = (stage.getBoundingClientRect().width / stage.offsetWidth) || 1;
@@ -1205,8 +1205,11 @@ body.ed.m-edit .phone{cursor:default}
     if (leadEl && leadEl.textContent.trim() && !leadEl.classList.contains('ed-hidden')) { var rg = document.createRange(); rg.selectNodeContents(leadEl); var rr = rg.getBoundingClientRect(); if (rr.height) textBot = rr.bottom; }
     // the visual: everything drawn in the stage, faded-in-later parts included
     var t = 1e9, b = -1e9;
+    function painted(n) { var cs = getComputedStyle(n); return cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderBottomWidth) > 0 || cs.boxShadow !== 'none'; }
+    var lt = 1e9, lb = -1e9;
+    if (low) Array.prototype.forEach.call(low.querySelectorAll('*'), function (n) { var r = n.getBoundingClientRect(); if (r.width < 1 || r.height < 1 || (n.children.length && !painted(n))) return; lt = Math.min(lt, r.top); lb = Math.max(lb, r.bottom); });
     Array.prototype.forEach.call(stage.querySelectorAll('*'), function (n) {
-      if (n.closest('.midlabel,.ed-hidden')) return;
+      if (n.closest('.midlabel,.ed-hidden,.checklow')) return;
       var cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden') return;
       var r = n.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return;
       var leaf = !n.children.length || n instanceof SVGElement;
@@ -1216,9 +1219,14 @@ body.ed.m-edit .phone{cursor:default}
     });
     if (t > b) return;
     var footTop = document.querySelector('.foot').getBoundingClientRect().top;
-    var area = (footTop - FIT.footMin * z) - (textBot + FIT.gapMin * z), spare = area - (b - t);
+    // check slides: the answer choices are their own group, anchored footMin above the footer; the visual is placed in the space above them
+    var floor = footTop - FIT.footMin * z, oShift = 0;
+    if (low && lt < lb) { oShift = (floor - lb) / z; floor = lt + oShift * z - FIT.gapMin * z; }
+    var area = (low && lt < lb ? floor : footTop - FIT.footMin * z) - (textBot + FIT.gapMin * z), spare = area - (b - t);
     var gap = FIT.gapMin + Math.max(0, Math.min(FIT.gapMax - FIT.gapMin, FIT.above * spare / z));
-    stage.style.translate = '0 ' + Math.round(((textBot + gap * z) - t) / z) + 'px';
+    var dy = Math.round(((textBot + gap * z) - t) / z);
+    stage.style.translate = '0 ' + dy + 'px';
+    if (low && lt < lb) low.style.translate = '0 ' + Math.round(oShift - dy) + 'px';
   }
   // A sentence that floats halfway between the slide title and a visual, without moving the visual,
   // so the visual sits exactly where it does on the neighbouring slides.
