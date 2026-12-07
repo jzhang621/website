@@ -222,7 +222,7 @@ body.ed.m-edit .phone{cursor:default}
  },
  "layer2-factors": {
   "middle": {
-   "html": "Here’s Layer 2."
+   "html": "Here’s Layer 2 as found by SVD."
   }
  },
  "check2-col": {
@@ -624,7 +624,7 @@ body.ed.m-edit .phone{cursor:default}
     build: function (st) {
       // the matrix sits where it does on the other Layer slides; "Here's Layer 1" floats halfway between the title and it
       var v = layerView(st, 0, GENRES, true); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200);
-      midLabel(st, 'middle', 'Here’s Layer 1', v.g);
+      midLabel(st, 'middle', 'Here’s Layer 1 as found by SVD.', v.g);
     }
   });
 
@@ -694,7 +694,7 @@ body.ed.m-edit .phone{cursor:default}
     build: function (st) {
       // shown the same way as Layer 1 on slide 6: just its column and row, with the sentence between the title and the matrix
       var v = layerView(st, 1, GENRES, true); K(v.g, 'matrix'); stagger(v.rowC.concat(v.colC), 40, 200);
-      midLabel(st, 'middle', 'Here’s Layer 2, which best approximates the residual.', v.g);
+      midLabel(st, 'middle', 'Here’s Layer 2 as found by SVD.', v.g);
     }
   });
 
