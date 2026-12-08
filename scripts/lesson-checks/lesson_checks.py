@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Layout checks for the phone-first lessons (public/svd.html, public/svd-2.html).
+"""Layout checks for the phone-first lessons (public/svd.html, public/svd-2.html, and every lesson built on lesson-kit.js).
 
-  python3 scripts/lesson-checks/lesson_checks.py all                  # everything, both SVD lessons
+  python3 scripts/lesson-checks/lesson_checks.py all                  # everything: both SVD lessons and all kit lessons
   python3 scripts/lesson-checks/lesson_checks.py layout --lesson svd-2
   python3 scripts/lesson-checks/lesson_checks.py walk --lesson svd
+  python3 scripts/lesson-checks/lesson_checks.py kit                  # kit lessons only (fast)
+  python3 scripts/lesson-checks/lesson_checks.py kit --lesson lesson-template
 
 Checks (the conventions are written up in CONVENTIONS.md):
   layout  every slide loaded directly: text start, title->lead gap, lead lines, text->visual gap against the
@@ -12,6 +14,11 @@ Checks (the conventions are written up in CONVENTIONS.md):
   walk    click Next through the whole lesson (answering check slides) and verify: every slide lands where a
           direct load puts it, glide copies hand off at 0px from the real element, and the progress bar moves
           on every slide change.
+  kit     every page in public/ that loads lesson-kit.js, opened with ?dev so the kit runs its own self-check
+          (lead lines, gaps, footer and Home pill clearance, glide hand-off, progress, nothing moving on tab
+          switch or answer). The checker clicks through every slide, tab and check at each size, loads every
+          slide directly, and fails if the kit reported any violation, if a click-through slide lands somewhere
+          other than its direct load, or on any page error. It also prints each kind:'free' slide's reason.
 Exit code is 1 if anything unexpected fails. Known, documented exceptions live in LESSONS[...]['allow'].
 """
 import argparse, atexit, json, socket, subprocess, sys, time
@@ -231,12 +238,84 @@ def check_walk(pw, base, name, L):
     print(f'  {name}: walked {len(set(seen))} slides, checked {copies} glide copies')
     b.close(); return fails
 
+
+# ---------------------------------------------------------------- kit lessons (public/*.html that load lesson-kit.js)
+KIT_SIZES = [(390, 667), (360, 640), (820, 1180), (390, 780)]
+
+def kit_lessons():
+    out = {}
+    for f in sorted((ROOT / 'public').glob('*.html')):
+        txt = f.read_text(encoding='utf-8', errors='ignore')
+        if 'lesson-kit.js' in txt and 'LessonKit.create' in txt: out[f.stem] = f.name
+    return out
+
+KIT_READY = 'window.LessonKit && LessonKit.current && LessonKit.current.state.settled > 0'
+
+def kit_open(pg, url):
+    pg.goto(url); pg.reload(); pg.wait_for_function(KIT_READY, timeout=15000)
+
+def check_kit(pw, base, name, file):
+    fails, free, handoffs = [], None, 0
+    b = pw.chromium.launch()
+    for (w, h) in KIT_SIZES:
+        tag = f'{w}x{h}'
+        pg = b.new_page(viewport={'width': w, 'height': h}); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and not m.text.startswith('[lesson-kit]') else None)
+        try:
+            kit_open(pg, f'{base}/{file}?dev#1')
+        except Exception as e:
+            fails.append((f'{name} {tag}', f'kit did not start: {errs[:2] or e}')); pg.close(); continue
+        fade = pg.evaluate('LessonKit.TOKENS.motion.fade'); n = pg.evaluate('LessonKit.current.report.slides')
+        # click-through: every tab, every check, every slide
+        for _ in range(n * 3):
+            st = pg.evaluate('LessonKit.current.state')
+            if st['kind'] == 'tabs':
+                tabs = pg.locator('.lk-tab'); k = tabs.count()
+                for j in list(range(1, k)) + [0]: tabs.nth(j).click(); pg.wait_for_timeout(fade + 150)
+            if st['kind'] == 'check' and not st['answered']:
+                pg.locator('.lk-choice').first.click(); pg.wait_for_timeout(fade + 150)
+            if st['cur'] >= n - 1: break
+            s0 = st['settled']; pg.click('.lk-next')
+            try: pg.wait_for_function(f'LessonKit.current.state.settled > {s0} && !LessonKit.current.state.busy', timeout=10000)
+            except Exception: fails.append((f'{name} {tag} slide {st["cur"] + 1}', 'Next did not lead to a settled slide')); break
+        else:
+            fails.append((f'{name} {tag}', 'click-through did not reach the last slide'))
+        rep = pg.evaluate('LessonKit.current.report'); free = rep['free']; handoffs += rep['handoffs']
+        nav = {x['slide']: x for x in rep['settles'] if x['via'] == 'nav'}
+        viol = list(rep['violations'])
+        # direct loads: each slide must land exactly where the click-through put it
+        for k in range(1, n + 1):
+            kit_open(pg, f'{base}/{file}?dev#{k}'); pg.wait_for_timeout(100)
+            r = pg.evaluate('LessonKit.current.report'); viol += r['violations']
+            load = next((x for x in r['settles'] if x['via'] == 'load' and x['slide'] == k), None)
+            if k in nav and load:
+                for key in ('unitTop', 'textBot'):
+                    a, c = nav[k][key], load[key]
+                    if (a is None) != (c is None) or (a is not None and abs(a - c) > 1):
+                        fails.append((f'{name} {tag} slide {k}', f'{key} after click-through = {a}, direct load = {c}'))
+        for v in viol:
+            fails.append((f'{name} {v["size"]} slide {v["slide"]}' + (f' ({v["id"]})' if v['id'] else ''), f'{v["rule"]} = {v["got"]}, want {v["want"]}'))
+        if errs: fails.append((f'{name} {tag}', 'page errors: %s' % errs[:2]))
+        pg.close()
+    b.close()
+    print(f'  {name}: {len(KIT_SIZES)} sizes, {handoffs} glide hand-offs checked')
+    for f in (free or []):
+        print(f'  {name}: free slide {f["slide"]}' + (f' ({f["id"]})' if f['id'] else '') + f': {f["reason"]}')
+    return fails
+
 # ---------------------------------------------------------------- main
 def main():
+    kits = kit_lessons()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('check', choices=['layout', 'header', 'walk', 'all'])
-    ap.add_argument('--lesson', choices=list(LESSONS) + ['all'], default='all')
-    a = ap.parse_args(); base = serve(); names = list(LESSONS) if a.lesson == 'all' else [a.lesson]
+    ap.add_argument('check', choices=['layout', 'header', 'walk', 'kit', 'all'])
+    ap.add_argument('--lesson', choices=list(LESSONS) + list(kits) + ['all'], default='all')
+    a = ap.parse_args(); base = serve()
+    pick = lambda pool: list(pool) if a.lesson == 'all' else [n for n in pool if n == a.lesson]
+    names = pick(LESSONS) if a.check != 'kit' else []
+    kit_names = pick(kits) if a.check in ('kit', 'all') else []
+    if a.check in ('layout', 'header', 'walk') and a.lesson in kits:
+        ap.error(f'{a.lesson} is a kit lesson; run the "kit" check (or "all") for it')
     allf = []
     with sync_playwright() as pw:
         for nm in names:
@@ -244,6 +323,8 @@ def main():
             if a.check in ('layout', 'all'): f = check_layout(pw, base, nm, L, [(390, 780), (390, 667)]); print(f'  layout: {len(f)} problem(s)'); allf += f
             if a.check in ('header', 'all'): f = check_header(pw, base, nm, L); print(f'  header: {len(f)} problem(s)'); allf += f
             if a.check in ('walk', 'all'): f = check_walk(pw, base, nm, L); print(f'  walk: {len(f)} problem(s)'); allf += f
+        for nm in kit_names:
+            print(f'== {nm} (lesson kit)'); f = check_kit(pw, base, nm, kits[nm]); print(f'  kit: {len(f)} problem(s)'); allf += f
     for where, what in allf: print('FAIL', where, '-', what)
     print('PASS' if not allf else f'{len(allf)} problem(s)'); sys.exit(1 if allf else 0)
 
