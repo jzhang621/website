@@ -11,6 +11,13 @@ This repo has phone-first interactive lessons in `public/`.
 - If a picture carries over between slides, give it the same `data-o` name on both so it glides.
 - A free slide needs a written reason. Use one only when the layout rule truly can't work.
 
+## Writing style for lesson text
+These rules cover all text a learner reads: titles, leads, answer choices and feedback.
+- Write in the style of a relatively dry technical textbook.
+- Avoid "interesting" phrases and sentence structures. Spell things out straightforwardly.
+- Avoid juxtaposition, such as "x rather than y" and "not x; y". Technical writers do not rely on it. State the point directly.
+- Use simple language. Prefer a plain word to a fancy or technical one. The simpler, the better.
+
 ## Do not touch
 - `public/lesson-kit.js` and its `TOKENS` (changing them changes every lesson at once).
 - `svd.html`, `svd-2.html`, `basis-vectors.html` (older lessons with their own code).
