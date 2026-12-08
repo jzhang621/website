@@ -2439,7 +2439,7 @@ body{padding:48px 0 24px;display:flex;justify-content:center}
       // ---- progress: five chunks in the header row, right of the Home link (display only, not tappable)
       (function () {
         var G = [[0, 4], [5, 6], [7, 13], [14, 24], [25, 26]], st = document.createElement('style');
-        st.textContent = '#p1prog{position:fixed;z-index:60;top:calc(max(8px,env(safe-area-inset-top,0px)) + 12px);left:calc(max(8px,env(safe-area-inset-left,0px)) + 94px);right:calc(50% - 175px);height:8px;display:flex;gap:4px;pointer-events:none}#p1prog i{flex:1 1 0;position:relative;border-radius:4px;background:var(--line);overflow:hidden}#p1prog b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink);transition:width .3s ease}body.ed #p1prog{display:none}';
+        st.textContent = '#p1prog{position:fixed;z-index:60;top:calc(max(8px,env(safe-area-inset-top,0px)) + 12px);left:calc(max(8px,env(safe-area-inset-left,0px)) + 94px);right:calc(50% - 175px);height:8px;display:flex;gap:4px;pointer-events:none}#p1prog i{flex:1 1 0;position:relative;border-radius:4px;background:var(--line);overflow:hidden}#p1prog b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink);transition:width .3s ease}body.ed #p1prog{display:none}@media (min-width:500px){#lesson-home{left:calc(50% - 175px)!important}#p1prog{left:calc(50% - 175px + 94px)}}';
         document.head.appendChild(st);
         var bar = document.createElement('div'); bar.id = 'p1prog'; bar.setAttribute('aria-hidden', 'true');
         G.forEach(function () { var c = document.createElement('i'); c.appendChild(document.createElement('b')); bar.appendChild(c); });
