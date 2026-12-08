@@ -2289,7 +2289,7 @@ body{padding:48px 0 24px;display:flex;justify-content:center}
         for (var i = 0; i < a.length; i++) { b[i].getContext('2d').drawImage(a[i], 0, 0); }
         return c;
       }
-      function place(n, r) { n.style.cssText += ';position:fixed;margin:0;box-sizing:border-box;z-index:250;pointer-events:none;transform-origin:0 0;left:' + r.l + 'px;top:' + r.t + 'px;width:' + r.w + 'px;height:' + r.h + 'px;max-width:none'; return n; }
+      function place(n, r) { n.style.cssText += ';translate:none;position:fixed;margin:0;box-sizing:border-box;z-index:250;pointer-events:none;transform-origin:0 0;left:' + r.l + 'px;top:' + r.t + 'px;width:' + r.w + 'px;height:' + r.h + 'px;max-width:none'; return n; }
       // ghost from an HTML element
       function gEl(el, rect) {
         var r = rect || RC(el), n = cloneEl(el); n.style.opacity = 1; n.style.visibility = 'visible';
@@ -2489,10 +2489,13 @@ body{padding:48px 0 24px;display:flex;justify-content:center}
           if (title) mv(title, sh);
           if (lead) mv(lead, title ? sh - (gap0 - 12) : sh);
           var textBot = lead ? txt(lead).bottom : title.getBoundingClientRect().bottom;
+          // tabbed visuals: the panel (which reserves room for every tab's view) starts 24px under the tab row; the two are one visual
+          var tabs = vis.filter(function (v) { var cs = getComputedStyle(v); return cs.display === 'grid' && parseFloat(cs.borderBottomWidth) > 0 && [].filter.call(v.children, function (c) { return c.tagName === 'BUTTON'; }).length >= 2; })[0], panel = tabs && vis[vis.indexOf(tabs) + 1], pOff = 0;
+          if (panel) { pOff = tabs.getBoundingClientRect().bottom + 24 - panel.getBoundingClientRect().top; mv(panel, pOff); }
           var V = ext(vis.filter(function (v) { return v !== choices; }), choices), C = choices ? ext([choices]) : null; if (!V && !C) return;
           var vt = V ? V[0] : C[0], vb = V ? V[1] : C[0], ch = C ? C[1] - C[0] : 0, unitH = (vb - vt) + (C && V ? 24 + ch : (C && !V ? ch : 0));
           var ft = cta.getBoundingClientRect().top, spare = (ft - 24) - (textBot + 24) - unitH, g = 24 + Math.max(0, Math.min(24, .4 * spare)), dy = textBot + g - vt;
-          vis.forEach(function (v) { mv(v, dy); });
+          vis.forEach(function (v) { mv(v, dy + (v === panel ? pOff : 0)); });
           if (C && V) { var want = textBot + g + (vb - vt) + 24, now = ext([choices])[0], prev = parseFloat((choices.style.translate || '0 0').split(' ')[1]) || 0; mv(choices, prev + want - now); }
         }
         function cur() { for (var q = 0; q < order.length; q++) if (order[q].style.display !== 'none') return q; return -1; }
