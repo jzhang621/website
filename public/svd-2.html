@@ -5,11 +5,11 @@
 :root[data-theme=dark]{--bg:#1A1B1E;--ink:#ECEBE4;--muted:#9A9B91;--line:#34362F;--card:#25262A;--dash:#4B4D45;--pbg:rgba(139,92,246,.24);--tbg:rgba(14,159,142,.24);color-scheme:dark}
 *{box-sizing:border-box;margin:0}
 html{-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px 0 40px;display:flex;justify-content:center}
+body{background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;padding:48px 0 40px;display:flex;justify-content:center}
 button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .wrap{width:350px;position:relative}
 .phone{width:350px;height:560px;border:1.5px solid transparent;border-radius:26px;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
-@media (max-width:500px){body{padding:32px 0 max(24px,env(safe-area-inset-bottom,0px))}.wrap{width:min(350px,100vw - 24px)}.phone{width:100%;height:max(560px,min(calc(100dvh - 98px),780px))}}
+@media (max-width:500px){body{padding:32px 0 max(24px,env(safe-area-inset-bottom,0px))}.wrap{width:min(350px,100vw - 24px)}.phone{width:100%;height:max(560px,min(calc(100dvh - 32px - max(24px,env(safe-area-inset-bottom,0px))),780px))}}
 .head{flex:none;padding:32px 16px 0;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .ttl{display:flex;align-items:center;justify-content:center;gap:10px;font:700 20px/1.2 FigtreeHead,Figtree,system-ui,sans-serif}
 .ttl.big{font-size:26px;line-height:1.15;max-width:290px}
@@ -64,6 +64,9 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
 .pre button.on{border-color:var(--ink)}
 .fade{transition:opacity .45s ease}
 .slbar{display:flex;justify-content:center;align-items:flex-end;margin-top:2px;width:100%}
+body:not(.ed) .slbar{display:none}
+#p2prog{position:fixed;z-index:60;top:calc(max(8px,env(safe-area-inset-top,0px)) + 12px);left:calc(max(8px,env(safe-area-inset-left,0px)) + 94px);right:max(12px,calc(50% - 175px));height:8px;display:flex;gap:4px;pointer-events:none}#p2prog i{flex:1 1 0;position:relative;border-radius:4px;background:var(--line);overflow:hidden}#p2prog b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink);transition:width .3s ease}body.ed #p2prog{display:none}
+@media (min-width:500px){#lesson-home{left:calc(50% - 175px)!important}#p2prog{left:calc(50% - 175px + 94px);right:calc(50% - 175px)}}
 .slbar .sl{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 1px 10px;cursor:pointer;flex:1 1 0;min-width:0}
 .slbar .sq{font:600 9px/1 system-ui,sans-serif;height:10px;color:var(--line)}
 .slbar .sg{width:100%;max-width:14px;height:4px;border-radius:2px;background:var(--line);transition:background .25s}
@@ -1238,6 +1241,15 @@ body.ed.m-edit .phone{cursor:default}
     buildBar(); setBar();
   }
   function setBar() { Array.prototype.forEach.call(bar.children, function (d, k) { d.className = 'sl' + (k < cur ? ' done' : '') + (k === cur ? ' cur' : ''); }); }
+  // header progress: one chunk per section (intro, each numbered idea, playground + next up); checks belong to the section they follow
+  var prog = document.createElement('div'); prog.id = 'p2prog'; prog.setAttribute('aria-hidden', 'true'); document.body.appendChild(prog);
+  var _setBar = setBar; setBar = function () {
+    _setBar(); var G = [], key = null;
+    S.forEach(function (s, i) { var k = /^(playground|next)$/.test(s.id) ? 'end' : s.badge ? 'b' + s.badge : key || 'intro'; if (k !== key) { G.push([i, i]); key = k; } else G[G.length - 1][1] = i; });
+    while (prog.children.length < G.length) { var c = document.createElement('i'); c.appendChild(document.createElement('b')); prog.appendChild(c); }
+    while (prog.children.length > G.length) prog.removeChild(prog.lastChild);
+    G.forEach(function (g, k) { var f = cur < g[0] ? 0 : cur >= g[1] ? 1 : (cur - g[0] + 1) / (g[1] - g[0] + 1); prog.children[k].firstChild.style.width = (f * 100) + '%'; });
+  };
   function render(quiet) {
     var s = S[cur]; BOXN = 0; fromSid = SID; SID = s.id; head.innerHTML = ''; stage.innerHTML = ''; stage.style.gap = ''; stage.style.justifyContent = ''; stage.style.paddingTop = ''; beat = 0; api = {};
     if (s.big) { var b = O(TX(el('div', 'ttl big', head), 'title', s.big), 'title'); }
