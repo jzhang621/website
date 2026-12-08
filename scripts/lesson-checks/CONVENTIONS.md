@@ -1,5 +1,16 @@
 # Lesson layout conventions
 
+## New lessons: start from the template
+
+- Copy `public/lesson-template.html` to `public/<lesson>.html` and replace its slides. It has one of each slide kind: `content`, `check`, `tabs` and `free`.
+- `public/lesson-kit.js` is the source of truth for the rules below. It owns the card, footer, Home pill, progress bar, the 40/60 rule and the transitions. Every number is in its `TOKENS` object. If a rule changes, change `TOKENS` (and this page), not the lesson.
+- Open the lesson with `?dev` to run the kit's self-check after every slide settles. It checks lead lines, gaps, footer and Home pill clearance, and glide hand-off. A red banner and `console.error` mark each violation.
+- `kind:'free'` opts a slide out of the 40/60 placement only. It must give a `reason`, and a dev run lists every reason at the end.
+- `npm run check:lessons` finds every page that loads the kit, walks it with `?dev` at 390x667, 360x640, 820x1180 and 390x780, and fails if the kit reported a violation.
+- `svd.html`, `svd-2.html` and `basis-vectors.html` predate the kit and keep their own code (below).
+
+## Existing lessons
+
 The rules the phone-first lessons follow, as built in `public/svd.html` (Part 1) and `public/svd-2.html` (Part 2).
 All numbers are px, measured at 390x780 unless noted. `lesson_checks.py` tests these.
 
