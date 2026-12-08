@@ -9,7 +9,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "check:lessons": "python3 scripts/lesson-checks/lesson_checks.py all"
   },
   "dependencies": {
     "@upstash/redis": "^1.41.1",
