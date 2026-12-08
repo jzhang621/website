@@ -5,11 +5,11 @@
 :root[data-theme=dark]{--bg:#1A1B1E;--ink:#ECEBE4;--muted:#9A9B91;--line:#34362F;--card:#25262A;--dash:#4B4D45;--pbg:rgba(139,92,246,.24);--tbg:rgba(14,159,142,.24);color-scheme:dark}
 *{box-sizing:border-box;margin:0}
 html{-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px 0 40px;display:flex;justify-content:center}
+body{background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;padding:48px 0 40px;display:flex;justify-content:center}
 button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .wrap{width:350px;position:relative}
 .phone{width:350px;height:560px;border:1.5px solid transparent;border-radius:26px;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
-@media (max-width:500px){body{padding:32px 0 max(24px,env(safe-area-inset-bottom,0px))}.wrap{width:min(350px,100vw - 24px)}.phone{width:100%;height:max(560px,min(calc(100dvh - 98px),780px))}}
+@media (max-width:500px){body{padding:32px 0 max(24px,env(safe-area-inset-bottom,0px))}.wrap{width:min(350px,100vw - 24px)}.phone{width:100%;height:max(560px,min(calc(100dvh - 32px - max(24px,env(safe-area-inset-bottom,0px))),780px))}}
 .head{flex:none;padding:32px 16px 0;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .ttl{display:flex;align-items:center;justify-content:center;gap:10px;font:700 20px/1.2 FigtreeHead,Figtree,system-ui,sans-serif}
 .ttl.big{font-size:26px;line-height:1.15;max-width:290px}
@@ -64,6 +64,9 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
 .pre button.on{border-color:var(--ink)}
 .fade{transition:opacity .45s ease}
 .slbar{display:flex;justify-content:center;align-items:flex-end;margin-top:2px;width:100%}
+body:not(.ed) .slbar{display:none}
+#p2prog{position:fixed;z-index:60;top:calc(max(8px,env(safe-area-inset-top,0px)) + 12px);left:calc(max(8px,env(safe-area-inset-left,0px)) + 94px);right:max(12px,calc(50% - 175px));height:8px;display:flex;gap:4px;pointer-events:none}#p2prog i{flex:1 1 0;position:relative;border-radius:4px;background:var(--line);overflow:hidden}#p2prog b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink);transition:width .3s ease}body.ed #p2prog{display:none}
+@media (min-width:500px){#lesson-home{left:calc(50% - 175px)!important}#p2prog{left:calc(50% - 175px + 94px);right:calc(50% - 175px)}}
 .slbar .sl{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 1px 10px;cursor:pointer;flex:1 1 0;min-width:0}
 .slbar .sq{font:600 9px/1 system-ui,sans-serif;height:10px;color:var(--line)}
 .slbar .sg{width:100%;max-width:14px;height:4px;border-radius:2px;background:var(--line);transition:background .25s}
@@ -635,12 +638,12 @@ body.ed.m-edit .phone{cursor:default}
         // coming from the slide that already shows the row (Layer 1's column and row), the row just stays put
         var rowShown = fromSid === 'layer1';
         // the matrix outline wasn't on the slide before: fade it in as the products start
-        if (rowShown) { var bx = v.g.querySelector('.mbox'); if (bx) bx.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: MORPH ? DUR + 60 : 300, easing: 'ease-in-out', fill: 'backwards' }); }
+        if (rowShown) { var bx = v.g.querySelector('.mbox'); if (bx) bx.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: MORPH ? LAG + DUR + 60 : 300, easing: 'ease-in-out', fill: 'backwards' }); }
         (rowShown ? v.cells : v.rowC.concat(v.cells)).forEach(function (d) { d.style.opacity = 0; });
         setTimeout(function () {
           if (!v.g.isConnected) return; if (!rowShown) stagger(v.rowC, 50, 0);
           setTimeout(function () { if (v.g.isConnected) stagger(v.cells, 18, 0); }, rowShown ? 0 : 700);
-        }, MORPH ? DUR + 60 : 300);
+        }, MORPH ? LAG + DUR + 60 : 300);
       }
     }
   });
@@ -695,7 +698,7 @@ body.ed.m-edit .phone{cursor:default}
       if (INSTANT) return;
       // the column, the row and the products all fade in together
       var all = v.rowC.concat(v.colC, v.cells); all.forEach(function (d) { d.style.opacity = 0; });
-      setTimeout(function () { if (v.g.isConnected) stagger(all, 10, 0); }, MORPH ? DUR + 60 : 300);
+      setTimeout(function () { if (v.g.isConnected) stagger(all, 10, 0); }, MORPH ? LAG + DUR + 60 : 300);
     }
   });
 
@@ -883,7 +886,7 @@ body.ed.m-edit .phone{cursor:default}
       var yc = [0, 1].map(function (k) { var d = O(cell(g, 42, 24, 'pc', k ? sfmt(c[1]) : fmt(c[0])), 'c' + k); d.setAttribute('data-layer', k); d.style.gridArea = '4 / ' + (k + 2); return d; });
       if (INSTANT) ph.forEach(function (q) { q.style.visibility = 'hidden'; });
       else yc.forEach(function (d, k) { var mo = new MutationObserver(function () { if (d.style.opacity === '1') { ph[k].animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); mo.disconnect(); } }); mo.observe(d, { attributes: true, attributeFilter: ['style'] }); });
-      if (!INSTANT) { yc.forEach(function (d) { d.style.opacity = 0; }); setTimeout(function () { if (!g.isConnected) return; yc.forEach(function (d, k) { setTimeout(function () { d.style.transition = 'none'; d.style.opacity = 1; try { d.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: .6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 450, easing: 'ease-out' }); } catch (e) {} }, k * 180); }); }, MORPH ? DUR + 250 : 500); }
+      if (!INSTANT) { yc.forEach(function (d) { d.style.opacity = 0; }); setTimeout(function () { if (!g.isConnected) return; yc.forEach(function (d, k) { setTimeout(function () { d.style.transition = 'none'; d.style.opacity = 1; try { d.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: .6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 450, easing: 'ease-out' }); } catch (e) {} }, k * 180); }); }, MORPH ? LAG + DUR + 250 : 500); }
     }
   });
 
@@ -981,7 +984,7 @@ body.ed.m-edit .phone{cursor:default}
       }
       svg.innerHTML = out;
     }
-    draw(); requestAnimationFrame(draw); setTimeout(draw, MORPH ? DUR + 80 : 60);
+    draw(); requestAnimationFrame(draw); setTimeout(draw, MORPH ? LAG + DUR + 80 : 60);
     return w;
   }
   // a small key: solid = a rating you gave, dashed = a prediction
@@ -1186,6 +1189,9 @@ body.ed.m-edit .phone{cursor:default}
     // where the text ends: the lead's last line (it may reserve extra empty height), or the title if there is no lead
     var tb = head.querySelector('.ttl').getBoundingClientRect().bottom, textBot = tb;
     if (leadEl && leadEl.textContent.trim() && !leadEl.classList.contains('ed-hidden')) { var rg = document.createRange(); rg.selectNodeContents(leadEl); var rr = rg.getBoundingClientRect(); if (rr.height) textBot = rr.bottom; }
+    // fitAs: place the visual where that slide places it (same matrix, so it stays still between the two), using that slide's lead
+    if (s.fitAs) { var tw = S.filter(function (x) { return x.id === s.fitAs; })[0], te = getE(s.fitAs, 'lead'), th = te && te.html != null ? te.html : tw && tw.lead;
+      if (th) { var tmp = el('div', 'lead', head); tmp.innerHTML = th; tmp.style.visibility = 'hidden'; var ld = leadEl && leadEl.parentNode === head ? leadEl.style.display : null; if (ld !== null) { head.insertBefore(tmp, leadEl); leadEl.style.display = 'none'; } var rg2 = document.createRange(); rg2.selectNodeContents(tmp); var rr2 = rg2.getBoundingClientRect(); if (rr2.height) textBot = rr2.bottom; tmp.remove(); if (ld !== null) leadEl.style.display = ld; } }
     // the visual: everything drawn in the stage, faded-in-later parts included
     var t = 1e9, b = -1e9;
     function painted(n) { var cs = getComputedStyle(n); return cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderBottomWidth) > 0 || cs.boxShadow !== 'none'; }
@@ -1193,7 +1199,7 @@ body.ed.m-edit .phone{cursor:default}
     if (low) Array.prototype.forEach.call(low.querySelectorAll('*'), function (n) { var r = n.getBoundingClientRect(); if (r.width < 1 || r.height < 1 || (n.children.length && !painted(n))) return; lt = Math.min(lt, r.top); lb = Math.max(lb, r.bottom); });
     Array.prototype.forEach.call(stage.querySelectorAll('*'), function (n) {
       if (n.closest('.midlabel,.ed-hidden,.checklow')) return;
-      var cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden') return;
+      var cs = getComputedStyle(n); if (cs.display === 'none') return; // visibility:hidden still holds its place (the glide hides objects while their copies move)
       var r = n.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return;
       var leaf = !n.children.length || n instanceof SVGElement;
       var painted = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderBottomWidth) > 0 || cs.boxShadow !== 'none';
@@ -1238,6 +1244,15 @@ body.ed.m-edit .phone{cursor:default}
     buildBar(); setBar();
   }
   function setBar() { Array.prototype.forEach.call(bar.children, function (d, k) { d.className = 'sl' + (k < cur ? ' done' : '') + (k === cur ? ' cur' : ''); }); }
+  // header progress: one chunk per section (intro, each numbered idea, playground + next up); checks belong to the section they follow
+  var prog = document.createElement('div'); prog.id = 'p2prog'; prog.setAttribute('aria-hidden', 'true'); document.body.appendChild(prog);
+  var _setBar = setBar; setBar = function () {
+    _setBar(); var G = [], key = null;
+    S.forEach(function (s, i) { var k = /^(playground|next)$/.test(s.id) ? 'end' : s.badge ? 'b' + s.badge : key || 'intro'; if (k !== key) { G.push([i, i]); key = k; } else G[G.length - 1][1] = i; });
+    while (prog.children.length < G.length) { var c = document.createElement('i'); c.appendChild(document.createElement('b')); prog.appendChild(c); }
+    while (prog.children.length > G.length) prog.removeChild(prog.lastChild);
+    G.forEach(function (g, k) { var f = cur < g[0] ? 0 : cur >= g[1] ? 1 : (cur - g[0] + 1) / (g[1] - g[0] + 1); prog.children[k].firstChild.style.width = (f * 100) + '%'; });
+  };
   function render(quiet) {
     var s = S[cur]; BOXN = 0; fromSid = SID; SID = s.id; head.innerHTML = ''; stage.innerHTML = ''; stage.style.gap = ''; stage.style.justifyContent = ''; stage.style.paddingTop = ''; beat = 0; api = {};
     if (s.big) { var b = O(TX(el('div', 'ttl big', head), 'title', s.big), 'title'); }
@@ -1264,7 +1279,7 @@ body.ed.m-edit .phone{cursor:default}
   }
   var busy = false;
   // ---------- becoming: objects with the same data-o glide from their old place to their new one ----------
-  var DUR = 650, EASE = 'cubic-bezier(.4,0,.2,1)';
+  var DUR = 650, EASE = 'cubic-bezier(.65,0,.35,1)', FADE = 300, LAG = FADE + 20; // same as Part 1: old content fades out, then objects glide
   function shown(n) {
     if (n.closest('.ed-hidden')) return false;
     var r = n.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return false;
@@ -1333,7 +1348,7 @@ body.ed.m-edit .phone{cursor:default}
       var c = n.cloneNode(true), p = n.offsetParent || n.parentNode;
       c.style.cssText += ';position:absolute;margin:0;left:' + n.offsetLeft + 'px;top:' + n.offsetTop + 'px;width:' + n.offsetWidth + 'px;height:' + n.offsetHeight + 'px;pointer-events:none;z-index:5;opacity:1;transition:none';
       c.removeAttribute('id'); [].forEach.call(c.querySelectorAll('[id],[data-o],[data-k],[data-tk]'), function (x) { x.removeAttribute('id'); x.removeAttribute('data-o'); x.removeAttribute('data-k'); x.removeAttribute('data-tk'); });
-      p.appendChild(c); c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); return c;
+      p.appendChild(c); c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE, fill: 'forwards' }); return c;
     });
     (function () {
       cur = i; MORPH = true; render(true); MORPH = false;
@@ -1344,29 +1359,29 @@ body.ed.m-edit .phone{cursor:default}
         if (t && id === 'title' && t.n.textContent !== src[id].n.textContent) t = null; // different words: fade, don't morph
         if (t === null) delete tg[id];
         var oa = src[id].o;
-        if (!t) { g.animate([{ opacity: oa }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); return; }
+        if (!t) { g.animate([{ opacity: oa }, { opacity: 0 }], { duration: FADE + 100, fill: 'forwards' }); return; }
         var ob = eff(t.n); t.n.style.visibility = 'hidden';
         var a = src[id].r, b = t.r, dx = b.left - a.left, dy = b.top - a.top;
         var resized = Math.abs(b.width - a.width) > 0.5 || Math.abs(b.height - a.height) > 0.5;
         if (!resized && sameLook(src[id].n, t.n)) {
           // same size and look: just slide it
-          g.animate([{ transform: 'none', opacity: oa }, { transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: ob }], { duration: DUR, easing: EASE, fill: 'forwards' });
+          g.animate([{ transform: 'none', opacity: oa }, { transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: ob }], { duration: DUR, delay: LAG, easing: EASE, fill: 'both' });
           return;
         }
         // Size or look changes: move the real box (no scale transform, so text and borders never stretch),
         // and fade from the old copy to a copy of the new object riding the same box. The last frame is exactly the new object.
         var box = [{ left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' }, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px' }];
         var g2 = ghost(t.n, a); g2.style.opacity = 0; ov.appendChild(g2);
-        g.animate(box, { duration: DUR, easing: EASE, fill: 'forwards' });
-        g2.animate(box, { duration: DUR, easing: EASE, fill: 'forwards' });
-        g.animate([{ opacity: oa }, { opacity: 0 }], { duration: DUR * 0.8, easing: 'ease-in-out', fill: 'forwards' });
-        g2.animate([{ opacity: 0 }, { opacity: ob }], { duration: DUR * 0.8, easing: 'ease-in-out', fill: 'forwards' });
+        g.animate(box, { duration: DUR, delay: LAG, easing: EASE, fill: 'both' });
+        g2.animate(box, { duration: DUR, delay: LAG, easing: EASE, fill: 'both' });
+        g.animate([{ opacity: oa }, { opacity: 0 }], { duration: DUR * 0.55, delay: LAG + DUR * 0.25, easing: 'ease-in-out', fill: 'both' });
+        g2.animate([{ opacity: 0 }, { opacity: ob }], { duration: DUR * 0.55, delay: LAG + DUR * 0.25, easing: 'ease-in-out', fill: 'both' });
       });
-      setTimeout(function () { stage.style.transition = 'opacity .4s ease'; head.style.transition = 'opacity .4s ease'; stage.style.opacity = 1; head.style.opacity = 1; }, 220);
+      setTimeout(function () { stage.style.transition = 'opacity .35s ease'; head.style.transition = 'opacity .35s ease'; stage.style.opacity = 1; head.style.opacity = 1; }, LAG);
       setTimeout(function () {
         Object.keys(tg).forEach(function (id) { tg[id].n.style.visibility = ''; });
         if (ov.parentNode) ov.parentNode.removeChild(ov); olds.forEach(function (c) { c.remove(); }); busy = false;
-      }, DUR + 40);
+      }, LAG + DUR + 40);
     })();
   }
   function setLead(b) { var s = S[cur]; if (b === 0) TX(leadEl, 'lead', s.lead || ''); else TX(leadEl, 'lead.b' + b, s.beats[b - 1]); applyAll(); }
