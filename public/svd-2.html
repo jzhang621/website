@@ -638,12 +638,12 @@ body.ed.m-edit .phone{cursor:default}
         // coming from the slide that already shows the row (Layer 1's column and row), the row just stays put
         var rowShown = fromSid === 'layer1';
         // the matrix outline wasn't on the slide before: fade it in as the products start
-        if (rowShown) { var bx = v.g.querySelector('.mbox'); if (bx) bx.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: MORPH ? DUR + 60 : 300, easing: 'ease-in-out', fill: 'backwards' }); }
+        if (rowShown) { var bx = v.g.querySelector('.mbox'); if (bx) bx.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: MORPH ? LAG + DUR + 60 : 300, easing: 'ease-in-out', fill: 'backwards' }); }
         (rowShown ? v.cells : v.rowC.concat(v.cells)).forEach(function (d) { d.style.opacity = 0; });
         setTimeout(function () {
           if (!v.g.isConnected) return; if (!rowShown) stagger(v.rowC, 50, 0);
           setTimeout(function () { if (v.g.isConnected) stagger(v.cells, 18, 0); }, rowShown ? 0 : 700);
-        }, MORPH ? DUR + 60 : 300);
+        }, MORPH ? LAG + DUR + 60 : 300);
       }
     }
   });
@@ -698,7 +698,7 @@ body.ed.m-edit .phone{cursor:default}
       if (INSTANT) return;
       // the column, the row and the products all fade in together
       var all = v.rowC.concat(v.colC, v.cells); all.forEach(function (d) { d.style.opacity = 0; });
-      setTimeout(function () { if (v.g.isConnected) stagger(all, 10, 0); }, MORPH ? DUR + 60 : 300);
+      setTimeout(function () { if (v.g.isConnected) stagger(all, 10, 0); }, MORPH ? LAG + DUR + 60 : 300);
     }
   });
 
@@ -886,7 +886,7 @@ body.ed.m-edit .phone{cursor:default}
       var yc = [0, 1].map(function (k) { var d = O(cell(g, 42, 24, 'pc', k ? sfmt(c[1]) : fmt(c[0])), 'c' + k); d.setAttribute('data-layer', k); d.style.gridArea = '4 / ' + (k + 2); return d; });
       if (INSTANT) ph.forEach(function (q) { q.style.visibility = 'hidden'; });
       else yc.forEach(function (d, k) { var mo = new MutationObserver(function () { if (d.style.opacity === '1') { ph[k].animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); mo.disconnect(); } }); mo.observe(d, { attributes: true, attributeFilter: ['style'] }); });
-      if (!INSTANT) { yc.forEach(function (d) { d.style.opacity = 0; }); setTimeout(function () { if (!g.isConnected) return; yc.forEach(function (d, k) { setTimeout(function () { d.style.transition = 'none'; d.style.opacity = 1; try { d.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: .6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 450, easing: 'ease-out' }); } catch (e) {} }, k * 180); }); }, MORPH ? DUR + 250 : 500); }
+      if (!INSTANT) { yc.forEach(function (d) { d.style.opacity = 0; }); setTimeout(function () { if (!g.isConnected) return; yc.forEach(function (d, k) { setTimeout(function () { d.style.transition = 'none'; d.style.opacity = 1; try { d.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: .6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 450, easing: 'ease-out' }); } catch (e) {} }, k * 180); }); }, MORPH ? LAG + DUR + 250 : 500); }
     }
   });
 
@@ -984,7 +984,7 @@ body.ed.m-edit .phone{cursor:default}
       }
       svg.innerHTML = out;
     }
-    draw(); requestAnimationFrame(draw); setTimeout(draw, MORPH ? DUR + 80 : 60);
+    draw(); requestAnimationFrame(draw); setTimeout(draw, MORPH ? LAG + DUR + 80 : 60);
     return w;
   }
   // a small key: solid = a rating you gave, dashed = a prediction
@@ -1279,7 +1279,7 @@ body.ed.m-edit .phone{cursor:default}
   }
   var busy = false;
   // ---------- becoming: objects with the same data-o glide from their old place to their new one ----------
-  var DUR = 650, EASE = 'cubic-bezier(.4,0,.2,1)';
+  var DUR = 650, EASE = 'cubic-bezier(.65,0,.35,1)', FADE = 300, LAG = FADE + 20; // same as Part 1: old content fades out, then objects glide
   function shown(n) {
     if (n.closest('.ed-hidden')) return false;
     var r = n.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return false;
@@ -1348,7 +1348,7 @@ body.ed.m-edit .phone{cursor:default}
       var c = n.cloneNode(true), p = n.offsetParent || n.parentNode;
       c.style.cssText += ';position:absolute;margin:0;left:' + n.offsetLeft + 'px;top:' + n.offsetTop + 'px;width:' + n.offsetWidth + 'px;height:' + n.offsetHeight + 'px;pointer-events:none;z-index:5;opacity:1;transition:none';
       c.removeAttribute('id'); [].forEach.call(c.querySelectorAll('[id],[data-o],[data-k],[data-tk]'), function (x) { x.removeAttribute('id'); x.removeAttribute('data-o'); x.removeAttribute('data-k'); x.removeAttribute('data-tk'); });
-      p.appendChild(c); c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); return c;
+      p.appendChild(c); c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE, fill: 'forwards' }); return c;
     });
     (function () {
       cur = i; MORPH = true; render(true); MORPH = false;
@@ -1359,29 +1359,29 @@ body.ed.m-edit .phone{cursor:default}
         if (t && id === 'title' && t.n.textContent !== src[id].n.textContent) t = null; // different words: fade, don't morph
         if (t === null) delete tg[id];
         var oa = src[id].o;
-        if (!t) { g.animate([{ opacity: oa }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); return; }
+        if (!t) { g.animate([{ opacity: oa }, { opacity: 0 }], { duration: FADE + 100, fill: 'forwards' }); return; }
         var ob = eff(t.n); t.n.style.visibility = 'hidden';
         var a = src[id].r, b = t.r, dx = b.left - a.left, dy = b.top - a.top;
         var resized = Math.abs(b.width - a.width) > 0.5 || Math.abs(b.height - a.height) > 0.5;
         if (!resized && sameLook(src[id].n, t.n)) {
           // same size and look: just slide it
-          g.animate([{ transform: 'none', opacity: oa }, { transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: ob }], { duration: DUR, easing: EASE, fill: 'forwards' });
+          g.animate([{ transform: 'none', opacity: oa }, { transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: ob }], { duration: DUR, delay: LAG, easing: EASE, fill: 'both' });
           return;
         }
         // Size or look changes: move the real box (no scale transform, so text and borders never stretch),
         // and fade from the old copy to a copy of the new object riding the same box. The last frame is exactly the new object.
         var box = [{ left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' }, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px' }];
         var g2 = ghost(t.n, a); g2.style.opacity = 0; ov.appendChild(g2);
-        g.animate(box, { duration: DUR, easing: EASE, fill: 'forwards' });
-        g2.animate(box, { duration: DUR, easing: EASE, fill: 'forwards' });
-        g.animate([{ opacity: oa }, { opacity: 0 }], { duration: DUR * 0.8, easing: 'ease-in-out', fill: 'forwards' });
-        g2.animate([{ opacity: 0 }, { opacity: ob }], { duration: DUR * 0.8, easing: 'ease-in-out', fill: 'forwards' });
+        g.animate(box, { duration: DUR, delay: LAG, easing: EASE, fill: 'both' });
+        g2.animate(box, { duration: DUR, delay: LAG, easing: EASE, fill: 'both' });
+        g.animate([{ opacity: oa }, { opacity: 0 }], { duration: DUR * 0.55, delay: LAG + DUR * 0.25, easing: 'ease-in-out', fill: 'both' });
+        g2.animate([{ opacity: 0 }, { opacity: ob }], { duration: DUR * 0.55, delay: LAG + DUR * 0.25, easing: 'ease-in-out', fill: 'both' });
       });
-      setTimeout(function () { stage.style.transition = 'opacity .4s ease'; head.style.transition = 'opacity .4s ease'; stage.style.opacity = 1; head.style.opacity = 1; }, 220);
+      setTimeout(function () { stage.style.transition = 'opacity .35s ease'; head.style.transition = 'opacity .35s ease'; stage.style.opacity = 1; head.style.opacity = 1; }, LAG);
       setTimeout(function () {
         Object.keys(tg).forEach(function (id) { tg[id].n.style.visibility = ''; });
         if (ov.parentNode) ov.parentNode.removeChild(ov); olds.forEach(function (c) { c.remove(); }); busy = false;
-      }, DUR + 40);
+      }, LAG + DUR + 40);
     })();
   }
   function setLead(b) { var s = S[cur]; if (b === 0) TX(leadEl, 'lead', s.lead || ''); else TX(leadEl, 'lead.b' + b, s.beats[b - 1]); applyAll(); }
