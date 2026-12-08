@@ -1189,6 +1189,9 @@ body.ed.m-edit .phone{cursor:default}
     // where the text ends: the lead's last line (it may reserve extra empty height), or the title if there is no lead
     var tb = head.querySelector('.ttl').getBoundingClientRect().bottom, textBot = tb;
     if (leadEl && leadEl.textContent.trim() && !leadEl.classList.contains('ed-hidden')) { var rg = document.createRange(); rg.selectNodeContents(leadEl); var rr = rg.getBoundingClientRect(); if (rr.height) textBot = rr.bottom; }
+    // fitAs: place the visual where that slide places it (same matrix, so it stays still between the two), using that slide's lead
+    if (s.fitAs) { var tw = S.filter(function (x) { return x.id === s.fitAs; })[0], te = getE(s.fitAs, 'lead'), th = te && te.html != null ? te.html : tw && tw.lead;
+      if (th) { var tmp = el('div', 'lead', head); tmp.innerHTML = th; tmp.style.visibility = 'hidden'; var ld = leadEl && leadEl.parentNode === head ? leadEl.style.display : null; if (ld !== null) { head.insertBefore(tmp, leadEl); leadEl.style.display = 'none'; } var rg2 = document.createRange(); rg2.selectNodeContents(tmp); var rr2 = rg2.getBoundingClientRect(); if (rr2.height) textBot = rr2.bottom; tmp.remove(); if (ld !== null) leadEl.style.display = ld; } }
     // the visual: everything drawn in the stage, faded-in-later parts included
     var t = 1e9, b = -1e9;
     function painted(n) { var cs = getComputedStyle(n); return cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderBottomWidth) > 0 || cs.boxShadow !== 'none'; }
@@ -1196,7 +1199,7 @@ body.ed.m-edit .phone{cursor:default}
     if (low) Array.prototype.forEach.call(low.querySelectorAll('*'), function (n) { var r = n.getBoundingClientRect(); if (r.width < 1 || r.height < 1 || (n.children.length && !painted(n))) return; lt = Math.min(lt, r.top); lb = Math.max(lb, r.bottom); });
     Array.prototype.forEach.call(stage.querySelectorAll('*'), function (n) {
       if (n.closest('.midlabel,.ed-hidden,.checklow')) return;
-      var cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden') return;
+      var cs = getComputedStyle(n); if (cs.display === 'none') return; // visibility:hidden still holds its place (the glide hides objects while their copies move)
       var r = n.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return;
       var leaf = !n.children.length || n instanceof SVGElement;
       var painted = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderBottomWidth) > 0 || cs.boxShadow !== 'none';
