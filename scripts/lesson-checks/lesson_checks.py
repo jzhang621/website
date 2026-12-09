@@ -253,8 +253,8 @@ def kit_lessons():
 KIT_ALLOW = {
     ('linear-transformations', 'point-32', '360x640', 'lead lines'): 'original wording kept; runs to 5 lines on 360px phones (accepted)',
     ('linear-transformations', 'point-32', '360x640', 'visual clearance above the footer'): 'follows from the 5-line lead above',
-    ('linear-transformations', 'grid-before', '360x640', 'lead lines'): 'original wording kept; runs to 5 lines on 360px phones (same case as point-32)',
-    ('linear-transformations', 'grid-after', '360x640', 'lead lines'): 'original wording kept; runs to 5 lines on 360px phones (same case as point-32)',
+    ('linear-transformations', 'grid-before', '360x640', 'lead lines'): 'User accepts long leads on small phones',
+    ('linear-transformations', 'grid-after', '360x640', 'lead lines'): 'User accepts long leads on small phones',
 }
 
 KIT_READY = 'window.LessonKit && LessonKit.current && LessonKit.current.state.settled > 0'

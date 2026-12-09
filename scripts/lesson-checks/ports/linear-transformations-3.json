@@ -116,18 +116,18 @@
    "reason": "Next stays active while a puzzle is unsolved (original dims it)."
   },
   {
-   "port": "Finish",
+   "port": "Next",
    "steps": [
-    "pick 3"
+    "pick 3: solved"
    ],
-   "reason": "User chose Finish, going to the homepage."
+   "reason": "The lesson continues into section 4, so this screen's button reads Next (the original page ends with Next lesson)."
   },
   {
    "original": "Next lesson",
    "steps": [
     "pick 3: solved"
    ],
-   "reason": "User chose Finish, going to the homepage."
+   "reason": "The lesson continues into section 4, so this screen's button reads Next (the original page ends with Next lesson)."
   },
   {
    "port": "Back",

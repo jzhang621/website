@@ -9,7 +9,11 @@
      vb [x,y,w,h] camera   look {...} line widths and sizes   shape [[x,y]...] the F   f/fe F opacity and its orange vector
      orig/origE dashed outline of the F and its orange vector   basis/o the two arrows' opacity and the orange arrow
      vl/oLabel/vlAt arrow labels ('tip' or 'side')   ch[] arrow chains {p, op, e, home, fade}
-     pt[] points {p, op, e, ly, lx?, anchor?, r?, size?, sw?, lop? (label opacity), link, pink}   q[] markers {p, op, kind?: '?' or 'dot'} */
+     pt[] points {p, op, e, ly, lx?, anchor?, r?, size?, sw?, lop? (label opacity), link, pink}   q[] markers {p, op, kind?: '?' or 'dot'}
+   General mode (opt-in; leave V out and nothing above changes):
+     V [[gx,gy],[ox,oy]] both arrows move: the F, arrows and labels follow V, and the grid fills the camera
+     origV the dashed outline's matrix   tg faint transformed grid opacity   hit [0|1, 0|1] invisible drag circles at the tips
+     look.origW / look.origDash outline line   look.labelSW label halo */
 (function (global) {
   'use strict';
   var U = 32, C = 180;
@@ -74,7 +78,48 @@
       '<text x="' + a[0] + '" y="' + (a[1] + 0.5) + '" text-anchor="middle" dominant-baseline="central" font-size="9.5" style="fill:var(--qink);stroke:none">?</text><g class="mvp">' + arms + '</g>';
   }
 
+  // general mode helpers
+  function mul(V, p) { return [p[0] * V[0][0] + p[1] * V[1][0], p[0] * V[0][1] + p[1] * V[1][1]]; }
+  function num(v) { return String(parseFloat(v.toFixed(2))).replace('-', '\u2212'); }
+  function clip(a, b, vb) {   // the part of a line inside the camera (Liang-Barsky)
+    var t0 = 0, t1 = 1, dx = b[0] - a[0], dy = b[1] - a[1], P = [-dx, dx, -dy, dy], Q = [a[0] - vb[0], vb[0] + vb[2] - a[0], a[1] - vb[1], vb[1] + vb[3] - a[1]], i;
+    for (i = 0; i < 4; i++) {
+      if (P[i] === 0) { if (Q[i] < 0) return null; continue; }
+      var t = Q[i] / P[i]; if (P[i] < 0) { if (t > t1) return null; if (t > t0) t0 = t; } else { if (t < t0) return null; if (t < t1) t1 = t; }
+    }
+    return t1 - t0 < 1e-9 ? null : [[a[0] + t0 * dx, a[1] + t0 * dy], [a[0] + t1 * dx, a[1] + t1 * dy]];
+  }
+  function faint(V, vb) {   // lines along each vector through every whole multiple of the other, cut to the camera
+    var out = '', n = [Math.hypot(V[0][0], V[0][1]), Math.hypot(V[1][0], V[1][1])], k, a;
+    for (k = 0; k < 2; k++) {
+      var o = V[k], d = V[1 - k], no = Math.max(n[k], 0.05), nd = Math.max(n[1 - k], 0.05), am = Math.min(60, Math.floor(24 / no)), T = 24 / nd;
+      for (a = -am; a <= am; a++) {
+        var c = clip(S([a * o[0] - T * d[0], a * o[1] - T * d[1]]), S([a * o[0] + T * d[0], a * o[1] + T * d[1]]), vb);
+        if (c) out += line(c[0], c[1], 'stroke="var(--e4)" stroke-width="0.9"');
+      }
+    }
+    return out;
+  }
+  function drawGeneral(s) {
+    var v = s.vb, L = s.look, x0 = v[0], y0 = v[1], x1 = v[0] + v[2], y1 = v[1] + v[3], out = '', i, V = s.V;
+    for (i = Math.ceil((x0 - C) / U); i <= Math.floor((x1 - C) / U); i++) out += line([X(i), y0], [X(i), y1], 'stroke="var(--' + (i ? 'grid' : 'axis') + ')" stroke-width="' + (i ? L.grid : L.axis) + '"');
+    for (i = Math.ceil((C - y1) / U); i <= Math.floor((C - y0) / U); i++) out += line([x0, Y(i)], [x1, Y(i)], 'stroke="var(--' + (i ? 'grid' : 'axis') + ')" stroke-width="' + (i ? L.grid : L.axis) + '"');
+    out += group(s.tg || 0, faint(V, v));
+    var poly = function (M) { return s.shape.map(function (p) { return S(mul(M, p)).join(','); }).join(' '); };
+    if (s.shape.length) {
+      out += group(s.orig, '<polygon points="' + poly(s.origV || [[1, 0], [0, 1]]) + '" fill="none" stroke="var(--e4)" stroke-width="' + (L.origW || 1.8) + '" stroke-dasharray="' + (L.origDash || '4 4') + '" stroke-linejoin="round"/>');
+      out += group(s.f, '<polygon points="' + poly(V) + '" style="fill:color-mix(in srgb,var(--e4) 30%,transparent)" stroke="var(--e4)" stroke-width="' + L.fStroke + '" stroke-linejoin="round"/>');
+    }
+    var g = S(V[0]), o = S(V[1]);
+    out += group(s.basis, arrow(S([0, 0]), g, 'var(--e1)', L.basisW) + arrow(S([0, 0]), o, 'var(--e2)', L.basisW));
+    out += group(s.vl, label(g[0] + 8, g[1] - 8, L.label, L.labelSW || 2.4, 'var(--e1)', '[' + num(V[0][0]) + ', ' + num(V[0][1]) + ']', 'text-anchor="start"') +
+      label(o[0] - 8, o[1] - 8, L.label, L.labelSW || 2.4, 'var(--e2)', '[' + num(V[1][0]) + ', ' + num(V[1][1]) + ']', 'text-anchor="end"'));
+    (s.hit || []).forEach(function (h, k) { if (h > 0.5) { var t = k ? o : g; out += '<circle cx="' + t[0] + '" cy="' + t[1] + '" r="20" fill="transparent" style="cursor:grab"/>'; } });
+    return out;
+  }
+
   function draw(node, s) {
+    if (s.V) { var sv = node.querySelector('svg.plane'); sv.setAttribute('viewBox', s.vb.join(' ')); sv.innerHTML = drawGeneral(s); return; }
     var v = s.vb, L = s.look, x0 = v[0], y0 = v[1], x1 = v[0] + v[2], y1 = v[1] + v[3], out = '', i;
     for (i = 0; i <= 7; i++) {   // grid and axes, cut to the camera
       var col = 'stroke="var(--' + (i ? 'grid' : 'axis') + ')" stroke-width="' + (i ? L.grid : L.axis) + '"';
@@ -138,5 +183,5 @@
   }
   function set(b, s) { b.run = (b.run || 0) + 1; b.lkState = s; draw(b, s); }
 
-  global.LTBoard = { make: make, play: play, set: set, state: state, draw: draw, mix: mix, copy: copy, ap: ap, pair: pair, S: S, LOOK: LOOK };
+  global.LTBoard = { mul: mul, make: make, play: play, set: set, state: state, draw: draw, mix: mix, copy: copy, ap: ap, pair: pair, S: S, LOOK: LOOK };
 })(window);
