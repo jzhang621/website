@@ -97,9 +97,9 @@ export default function Home() {
         </a>
       </header>
 
-      <section className="mb-10 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-[var(--line)] pb-10 pt-14 sm:pt-20">
+      <section className="mb-10 flex flex-col items-center gap-x-6 gap-y-3 border-b border-[var(--line)] pb-10 pt-14 text-center sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:pt-20 sm:text-left">
         <h1 className="text-5xl font-semibold leading-none tracking-[-0.045em] sm:text-[76px]">Jimmy Zhang</h1>
-        <p className="font-mono text-[13px] font-medium text-[var(--muted)] sm:mb-2">
+        <p className="font-mono text-[13px] font-medium text-[var(--muted)] [text-wrap:balance] sm:mb-2">
           Portfolio for Brilliant&rsquo;s Learning Designer roles
         </p>
       </section>
