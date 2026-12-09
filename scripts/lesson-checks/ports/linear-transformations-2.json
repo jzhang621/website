@@ -20,7 +20,8 @@
    "name": "tilt: after",
    "do": [
     "next"
-   ]
+   ],
+   "smooth": true
   },
   {
    "name": "tilt: replay",
@@ -156,6 +157,13 @@
     "hint"
    ],
    "reason": "Next stays active while a puzzle is unsolved (original dims it)."
+  },
+  {
+   "original": "lesson",
+   "steps": [
+    "whole F"
+   ],
+   "reason": "The lesson continues into section 3, so this screen's button reads Next (the original page ends with Next lesson)."
   },
   {
    "port": "Back",

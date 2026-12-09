@@ -1,11 +1,12 @@
 """Migration check: does a ported section say, show and move the same things as the original?
 
 The engine knows nothing about any one section. Each section is described by a file in ports/*.json:
-which learner actions to take, and which differences were chosen on purpose (with the reason).
+which learner actions to take ("next", {"tap": label}, {"choice": n}, {"drag": [[x1, y1], [x2, y2]]}), and which differences were chosen on purpose (with the reason).
 Both pages are driven through those actions and compared at every step:
   words     every visible text block outside the drawings
   drawings  every visible shape and label in every SVG, in its own coordinates, with color and opacity
   motion    for each action: how long shapes keep moving, and whether they pass through in-between positions
+A step marked "smooth": true must also keep at least half the original's in-between frames (tells a morph from a fade).
 It also fails on an allowance that is never used, and lists original buttons the script never tapped.
 
 Usage: python3 scripts/lesson-checks/port_check.py scripts/lesson-checks/ports/<section>.json [--selftest]
@@ -29,6 +30,15 @@ window.__pc = (() => {
   const cur = () => [...Object.keys(R)].map(Number).find(i => !H[i].hidden && H[i].style.position !== 'fixed');
   const root = isNew => isNew ? document.querySelector('.lk-card') : R[cur()].querySelector('.app');
   const r = x => Math.round(x * 2) / 2;
+  const outside = (x, y, vb) => x < vb[0] || x > vb[0] + vb[2] || y < vb[1] || y > vb[1] + vb[3];   // a dot centered off the frame does not show
+  function clip(x1, y1, x2, y2, vb) {   // the part of a line inside the frame (Liang-Barsky)
+    let t0 = 0, t1 = 1; const dx = x2 - x1, dy = y2 - y1, P = [-dx, dx, -dy, dy], Q = [x1 - vb[0], vb[0] + vb[2] - x1, y1 - vb[1], vb[1] + vb[3] - y1];
+    for (let i = 0; i < 4; i++) {
+      if (P[i] === 0) { if (Q[i] < 0) return null; continue; }
+      const t = Q[i] / P[i]; if (P[i] < 0) { if (t > t1) return null; if (t > t0) t0 = t; } else { if (t < t0) return null; if (t < t1) t1 = t; }
+    }
+    return [x1 + t0 * dx, y1 + t0 * dy, x1 + t1 * dx, y1 + t1 * dy];
+  }
   function drawings(el) {
     const out = [];
     el.querySelectorAll('svg').forEach(svg => {
@@ -41,13 +51,13 @@ window.__pc = (() => {
         if (n.tagName === 'line') {
           const [x1, y1, x2, y2] = [a('x1'), a('y1'), a('x2'), a('y2')];
           if (Math.max(x1, x2) < vb[0] || Math.min(x1, x2) > vb[0] + vb[2] || Math.max(y1, y2) < vb[1] || Math.min(y1, y2) > vb[1] + vb[3]) return;
-          const cx = x => r(Math.min(Math.max(x, vb[0]), vb[0] + vb[2])), cy = y => r(Math.min(Math.max(y, vb[1]), vb[1] + vb[3]));
-          const p = [cx(x1), cy(y1), cx(x2), cy(y2)]; if (p[0] === p[2] && p[1] === p[3]) return;
+          const q = clip(x1, y1, x2, y2, vb); if (!q) return;   // only the part inside the frame shows
+          const p = q.map(r); if (p[0] === p[2] && p[1] === p[3]) return;
           g = p.join(',') + ' ' + c.stroke + ' w' + c.strokeWidth + ' d' + c.strokeDasharray;
         } else if (n.tagName === 'polygon') {
           const pts = (n.getAttribute('points') || '').trim(); if (!pts) return;
           g = pts.split(/\s+/).map(s => s.split(',').map(v => r(+v)).join(',')).join(' ') + ' ' + c.fill + ' ' + c.stroke + ' d' + c.strokeDasharray;
-        } else if (n.tagName === 'circle') g = [r(a('cx')), r(a('cy')), r(a('r'))].join(',') + ' ' + c.fill + ' ' + c.stroke;
+        } else if (n.tagName === 'circle') { if (outside(a('cx'), a('cy'), vb)) return; g = [r(a('cx')), r(a('cy')), r(a('r'))].join(',') + ' ' + c.fill + ' ' + c.stroke; }
         else if (n.tagName === 'rect') g = [r(a('x')), r(a('y')), r(a('width')), r(a('height'))].join(',') + ' ' + c.fill + ' ' + c.stroke;
         else if (n.tagName === 'path') g = n.getAttribute('d') + ' ' + c.fill + ' ' + c.stroke;
         else g = r(a('x')) + ',' + r(a('y')) + ' "' + n.textContent + '" ' + c.fontSize + ' ' + c.fill;
@@ -70,7 +80,7 @@ window.__pc = (() => {
     return text.filter(s => /[A-Za-z0-9]/.test(s));
   }
   const buttons = el => [...el.querySelectorAll('button')].filter(b => !b.closest('header') && opacity(b) > 0.5 && b.getBoundingClientRect().width > 0)
-      .map(b => (b.getAttribute('aria-label') || b.textContent).trim());
+      .map(b => (b.getAttribute('aria-label') || b.textContent).trim()).filter(l => l);   // picture choices are tapped with {"choice": n}
   // shape positions and opacity (no color), across the page and its transition overlays: fades count as motion
   function geometry(sec, isNew) {
     let s = '';
@@ -105,6 +115,7 @@ def serve():
 class Side:
     def __init__(self, browser, base, spec, isNew, mutate=None):
         self.isNew, self.sec = isNew, spec['original']['section']
+        self.choices = spec['port' if isNew else 'original'].get('choices', '.opt')
         ctx = browser.new_context(viewport={'width': 390, 'height': 780}); self.ctx = ctx
         self.pg = pg = ctx.new_page(); self.errors = []; pg.on('pageerror', lambda e: self.errors.append(str(e)))
         name = spec['port' if isNew else 'original']['file']
@@ -141,6 +152,8 @@ class Side:
             m = self.pg.mouse; m.move(*pts[0]); m.down()
             for i in range(1, 11): m.move(pts[0][0] + (pts[1][0] - pts[0][0]) * i / 10, pts[0][1] + (pts[1][1] - pts[0][1]) * i / 10); self.pg.wait_for_timeout(30)
             m.up(); snap = self.settle(); return snap, self.pg.evaluate('__pc.stop()')
+        elif 'choice' in action:   # the n-th picture choice (buttons with no words): {"choice": n}
+            target = scope.locator(self.choices).nth(action['choice'])
         else: target = scope.locator(f'button[aria-label="{action["tap"]}"], button:text-is("{action["tap"]}")')
         self.pg.evaluate('([s, n]) => __pc.record(s, n)', [self.sec, self.isNew])
         target.first.click(timeout=5000)
@@ -160,7 +173,7 @@ def run(browser, base, spec, mutate=None, verbose=True):
             if not actions: o, n, om, nm = old.snap(), new.snap(), None, None
             for a in actions:
                 (o, om), (n, nm) = old.do(a), new.do(a)
-                tapped.add('next' if a == 'next' else a.get('tap', 'drag'))
+                tapped.add('next' if a == 'next' else a.get('tap', 'choice' if 'choice' in a else 'drag'))
         except Exception as e:
             fails.append(f'{name}: could not do the step ({str(e).splitlines()[0]})'); break
         offered.update(o['buttons'])
@@ -186,6 +199,7 @@ def run(browser, base, spec, mutate=None, verbose=True):
             motion = f'{om["ms"]}/{om["frames"]} -> {nm["ms"]}/{nm["frames"]}'
             if om['frames'] >= MOVES and nm['frames'] < MOVES: fails.append(f'{name}: motion lost (original {om}, port {nm})')
             elif om['frames'] >= MOVES and abs(om['ms'] - nm['ms']) > SLACK and not step.get('timingOk'): fails.append(f'{name}: motion timing {om["ms"]}ms -> {nm["ms"]}ms')
+            elif step.get('smooth') and nm['frames'] < om['frames'] / 2: fails.append(f'{name}: in-between frames lost ({om["frames"]} -> {nm["frames"]}); a fade is standing in for a morph')
         say(f'{name:22} {"ok" if not (miss or extra) else "DIFF":5} {"ok" if not (dm or de) else "DIFF":4} {len(o["draw"]):4}   {motion}')
         if miss: fails.append(f'{name}: words missing in port {miss}')
         if extra: fails.append(f'{name}: words added in port {extra}')

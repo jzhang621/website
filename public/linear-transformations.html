@@ -53,6 +53,15 @@
   .mcb{min-width:84px;height:44px;padding:0 14px;border-radius:14px;border:2px solid var(--e7);background:var(--card);color:var(--e7);font:700 21px Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;transition:opacity .3s,background .3s}
   .mcb.bad{opacity:.3;pointer-events:none}.mcb.good{background:color-mix(in srgb,var(--e7) 16%,var(--card))}.mcb.lock{pointer-events:none}
   .retry{font:500 14px/1.4 Figtree,system-ui,sans-serif;color:var(--lk-muted);margin-top:4px;min-height:20px;visibility:hidden}.retry.on{visibility:visible}
+  /* section 3: purple "grid" words and the picture choices, copied from the original */
+  .lk-lead .p{font:inherit;font-weight:700;margin:0;color:var(--e4);white-space:nowrap}
+  @media (max-width:380px){.lk-lead .p{white-space:normal}}
+  .opts{display:flex;gap:10px;justify-content:center;margin-top:8px}
+  .opt{all:unset;box-sizing:border-box;width:min(26vw,90px);aspect-ratio:1;border-radius:14px;background:var(--board);border:1.8px solid var(--trayline);cursor:pointer;overflow:hidden;display:block;transition:opacity .3s,border-color .3s}
+  .opt svg{display:block;width:100%;height:100%}
+  .opt:focus-visible{outline:3px solid color-mix(in srgb,var(--e3) 50%,transparent);outline-offset:2px}
+  .opt.bad{opacity:.3}.opt.good{border-color:var(--e4);border-width:2.6px}
+  .opts.done .opt{pointer-events:none}
 </style>
 </head>
 <body>
@@ -369,9 +378,114 @@
     return { show: function () { r.classList.remove('off'); }, run: run };
   }
 
+  // ================= section 3: the whole grid moves with the vectors
+  // Its own board (centered on the origin, like the original page), drawn from one state so the kit can morph it:
+  // A = where the two arrows point, G = the purple grid's matrix, pg = purple grid opacity, dots = grid points shown.
+  var G3 = { ID: [[1, 0], [0, 1]], OPEN: [[1, 0.5], [-0.5, 1]], U: 32, N: 14 };
+  var PZ3 = [
+    { V: [[1, 0], [1, 1]], opts: [[[1, 0], [-1, 1]], [[1, 0], [1, 1]], [[1, 1], [0, 1]]], ans: 1 },
+    { V: [[2, 0], [0, 1]], opts: [[[2, 0], [0, 1]], [[1, 0], [0, 2]], [[2, 0], [0, 2]]], ans: 0 },
+    { V: [[1, 1], [-1, 1]], opts: [[[1.5, 0], [0, 1.5]], [[1, 0.5], [0, 1]], [[1, 1], [-1, 1]]], ans: 2 }
+  ];
+  function g3S(v) { return [G3.U * v[0], -G3.U * v[1]]; }
+  function g3num(x) { x = Math.round(x * 10) / 10; if (x === 0) x = 0; return String(x).replace('-', '−'); }
+  // cut a line to the square frame [-lim, lim] (the kit places slides by what is drawn, so nothing may hang outside)
+  function g3clip(a, b, lim) {
+    var t0 = 0, t1 = 1, dx = b[0] - a[0], dy = b[1] - a[1], P = [-dx, dx, -dy, dy], Q = [a[0] + lim, lim - a[0], a[1] + lim, lim - a[1]], i;
+    for (i = 0; i < 4; i++) {
+      if (P[i] === 0) { if (Q[i] < 0) return null; continue; }
+      var r = Q[i] / P[i]; if (P[i] < 0) { if (r > t1) return null; if (r > t0) t0 = r; } else { if (r < t0) return null; if (r < t1) t1 = r; }
+    }
+    if (t1 - t0 < 1e-9) return null;
+    return [a[0] + t0 * dx, a[1] + t0 * dy, a[0] + t1 * dx, a[1] + t1 * dy];
+  }
+  function g3lines(V, w, lim) {   // the purple grid: lines along each vector, through every whole multiple of the other
+    var out = '', k, N = G3.N, ln = function (a, b) { var c = g3clip(g3S(a), g3S(b), lim); return c ? el('line', { x1: c[0], y1: c[1], x2: c[2], y2: c[3], stroke: 'var(--e4)', 'stroke-width': w }) : ''; };
+    for (k = -N; k <= N; k++) {
+      out += ln([k * V[0][0] - N * V[1][0], k * V[0][1] - N * V[1][1]], [k * V[0][0] + N * V[1][0], k * V[0][1] + N * V[1][1]]);
+      out += ln([k * V[1][0] - N * V[0][0], k * V[1][1] - N * V[0][1]], [k * V[1][0] + N * V[0][0], k * V[1][1] + N * V[0][1]]);
+    }
+    return out;
+  }
+  function g3draw(node, s) {
+    var out = '', i, j;
+    for (i = -5; i <= 5; i++) { if (!i) continue;
+      out += el('line', { x1: G3.U * i, y1: -176, x2: G3.U * i, y2: 176, stroke: 'var(--grid)', 'stroke-width': 1 }) + el('line', { x1: -176, y1: -G3.U * i, x2: 176, y2: -G3.U * i, stroke: 'var(--grid)', 'stroke-width': 1 }); }
+    out += el('line', { x1: 0, y1: -176, x2: 0, y2: 176, stroke: 'var(--axis)', 'stroke-width': 1.4 }) + el('line', { x1: -176, y1: 0, x2: 176, y2: 0, stroke: 'var(--axis)', 'stroke-width': 1.4 });
+    if (s.pg > 0.005) out += el('g', { opacity: s.pg }, g3lines(s.G, 1.5, 176));
+    if (s.dots > 0.005) { var d = '';
+      for (i = -7; i <= 7; i++) for (j = -7; j <= 7; j++) { if (!i && !j) continue;
+        var p = g3S([i * s.G[0][0] + j * s.G[1][0], i * s.G[0][1] + j * s.G[1][1]]); if (Math.abs(p[0]) > 176 || Math.abs(p[1]) > 176) continue; d += el('circle', { cx: p[0], cy: p[1], r: 2.9, fill: 'var(--pt)' }); }
+      out += el('g', { opacity: s.dots }, d); }
+    var cols = ['var(--e1)', 'var(--e2)'];
+    for (j = 0; j < 2; j++) out += head([0, 0], g3S(s.A[j]), cols[j], 4, 12, 0.42);
+    for (j = 0; j < 2; j++) {   // the label just past each arrow's tip
+      var t = g3S(s.A[j]), L = Math.hypot(t[0], t[1]) || 1, ux = t[0] / L, uy = t[1] / L, txt = '[' + g3num(s.A[j][0]) + ', ' + g3num(s.A[j][1]) + ']',
+        w = txt.length * 8.2 / 2, dx = Math.abs(ux) > 0.01 ? w / Math.abs(ux) : 1e9, dy = Math.abs(uy) > 0.01 ? 6 / Math.abs(uy) : 1e9, dd = Math.min(dx, dy) + 5;
+      out += el('text', { x: t[0] + ux * dd, y: t[1] + uy * dd, 'font-size': 15, 'font-weight': 700, 'font-family': FONT, 'text-anchor': 'middle', 'dominant-baseline': 'central',
+        fill: cols[j], stroke: 'var(--board)', 'stroke-width': 4, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }, txt);
+    }
+    node.querySelector('svg.plane').innerHTML = out;
+  }
+  function g3board(el0, s, ms) {
+    var b = document.createElement('div'); b.className = 'board'; b.setAttribute('data-o', 'grid3');
+    b.innerHTML = '<svg class="plane" viewBox="-176 -176 352 352" role="img" aria-label="Grid with two vectors"></svg>' +
+      '<div class="badge"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></div>';
+    b.lkState = s; b.lkMorph = { draw: g3draw, ms: ms };
+    el0.appendChild(b); g3draw(b, s); return b;
+  }
+  function g3play(b, to, ms, delay, done) {   // the same eased tween the boards use
+    var from = b.lkState, run = b.run = (b.run || 0) + 1, t0 = null, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm) { ms = 0; delay = 0; }
+    (function step(ts) {
+      if (ts !== undefined) {
+        if (b.run !== run || !b.isConnected) return;
+        if (t0 === null) t0 = ts + (delay || 0);
+        var u = ms ? Math.max(0, Math.min(1, (ts - t0) / ms)) : 1, e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        b.lkState = LessonKit.mix(from, to, e); g3draw(b, b.lkState);
+        if (u >= 1) { if (done) done(); return; }
+      }
+      requestAnimationFrame(step);
+    })();
+  }
+  function g3open(V, pg) { return { A: copy(V), G: copy(V), pg: pg, dots: 1 }; }
+  function g3ask(k) { return { A: copy(PZ3[k].V), G: copy(G3.ID), pg: 0, dots: 0 }; }
+  function gridPuzzle(k) {
+    return function (el0) {
+      var P = PZ3[k], b = g3board(el0, g3ask(k)), solved = false;
+      var row = document.createElement('div'); row.className = 'opts'; el0.appendChild(row);
+      var retry = document.createElement('div'); retry.className = 'retry'; retry.textContent = 'Not quite, try again.'; el0.appendChild(retry);
+      P.opts.forEach(function (V, j) {
+        var c = button(row, 'opt', '<svg viewBox="-112 -112 224 224"><g>' + g3lines(V, 2.6, 112) + '</g>' + el('circle', { cx: 0, cy: 0, r: 6, fill: 'var(--fg)', opacity: 0.75 }) + '</svg>');
+        c.onclick = function () {
+          if (solved) return;
+          if (j !== P.ans) { c.classList.add('bad'); retry.classList.add('on'); return; }
+          solved = true; retry.classList.remove('on'); row.classList.add('done'); c.classList.add('good'); b.classList.add('win');
+          [].forEach.call(row.children, function (n) { if (n !== c) n.classList.add('bad'); });
+          var to = copy(b.lkState); to.G = copy(P.V); to.pg = 1; g3play(b, to, 1200, 700);
+        };
+      });
+    };
+  }
+  var GRID_LEAD = 'Linear transformations move every point according to where they move the <span class="o">orange</span> and <span class="g">green</span> vectors. We can visualize this as a <span class="p">transformation of the entire grid</span>.';
+  var AGAIN = 'What about these two vectors?';
+  var SECTION3 = [
+    { id: 'grid-before', kind: 'content', section: 'grid', next: 'Play', lead: GRID_LEAD, holdLead: true,
+      visual: function (el0) { g3board(el0, g3open(G3.ID, 0)); } },
+    { id: 'grid-after', kind: 'content', lead: GRID_LEAD, holdLead: true,
+      visual: function (el0) {
+        var b = g3board(el0, g3open(G3.OPEN, 1), 1800), r = button(b, 'replay', '&#8635;', 'Replay');
+        r.onclick = function () { r.classList.add('off'); b.run = (b.run || 0) + 1; b.lkState = g3open(G3.ID, 0); g3draw(b, b.lkState);
+          g3play(b, g3open(G3.OPEN, 1), 1800, 200, function () { r.classList.remove('off'); }); };
+      } },
+    { id: 'grid-1', kind: 'content', lead: 'Which <span class="p">transformed grid</span> do these <span class="g">green</span> and <span class="o">orange</span> vectors make?', visual: gridPuzzle(0) },
+    { id: 'grid-2', kind: 'content', lead: AGAIN, holdLead: true, visual: gridPuzzle(1) },
+    { id: 'grid-3', kind: 'content', lead: AGAIN, holdLead: true, visual: gridPuzzle(2) }
+  ];
+
   LessonKit.create({
     title: 'Linear transformations and matrices',
-    finish: { label: 'Next lesson', href: '/' },
+    finish: { label: 'Finish', href: '/' },
     slides: INTRO_SLIDES.concat(SECTION1).concat([
       { id: 'tilt-before', kind: 'content', section: 'transform', next: 'Play', lead: INTRO, holdLead: true,
         visual: function (el) { board(el, intro(ID)); } },
@@ -387,7 +501,7 @@
       { id: 'name-it-2', kind: 'content',
         lead: 'It maps any point with <span class="l">coordinates [x, y]</span> to a new <span class="lc">location</span> using the same instructions: x <span class="g">green vectors</span> combined with y <span class="o">orange vectors.</span>',
         visual: function (el) { board(el, whole(NEW), 900); } }
-    ])
+    ]).concat(SECTION3)
   });
 })();
 </script>
