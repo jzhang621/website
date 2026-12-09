@@ -7,7 +7,8 @@ Both pages are driven through those actions and compared at every step:
   words     every visible text block outside the drawings
   drawings  every visible shape and label in every SVG, in its own coordinates, with color and opacity
   motion    for each action: how long shapes keep moving, and whether they pass through in-between positions
-A step marked "smooth": true must also keep at least half the original's in-between frames (tells a morph from a fade).
+A step marked "timingOk": "reason" is allowed to differ in motion time by more than the slack (the reason is listed).
+A step marked "smooth": true must also keep at least half the original's in-between frames (tells a morph from a fade); "smooth": 0.85 asks for at least 85%.
 It also fails on an allowance that is never used, and lists original buttons the script never tapped.
 
 Usage: python3 scripts/lesson-checks/port_check.py scripts/lesson-checks/ports/<section>.json [--selftest]
@@ -168,7 +169,7 @@ class Side:
 def minus(a, b): return list((collections.Counter(a) - collections.Counter(b)).elements())
 
 def run(browser, base, spec, mutate=None, verbose=True):
-    fails, used, tapped, offered = [], set(), set(), set()
+    fails, used, tapped, offered, timing_ok = [], set(), set(), set(), []
     old, new = Side(browser, base, spec, False), Side(browser, base, spec, True, mutate)
     say = print if verbose else (lambda *a: None)
     say(f'{"step":22} words drawings   motion: original -> port (ms/frames)')
@@ -206,7 +207,9 @@ def run(browser, base, spec, mutate=None, verbose=True):
             motion = f'{om["ms"]}/{om["frames"]} -> {nm["ms"]}/{nm["frames"]}'
             if om['frames'] >= MOVES and nm['frames'] < MOVES: fails.append(f'{name}: motion lost (original {om}, port {nm})')
             elif om['frames'] >= MOVES and abs(om['ms'] - nm['ms']) > SLACK and not step.get('timingOk'): fails.append(f'{name}: motion timing {om["ms"]}ms -> {nm["ms"]}ms')
-            elif step.get('smooth') and nm['frames'] < om['frames'] / 2: fails.append(f'{name}: in-between frames lost ({om["frames"]} -> {nm["frames"]}); a fade is standing in for a morph')
+            elif step.get('timingOk') and abs(om['ms'] - nm['ms']) <= SLACK: fails.append(f'{name}: timingOk is not needed (timing is within {SLACK}ms): remove it')
+            elif step.get('timingOk'): timing_ok.append(f'{name}: {step["timingOk"]}')   # a chosen timing difference; the value of "timingOk" is its reason
+            elif step.get('smooth') and nm['frames'] < om['frames'] * (0.5 if step['smooth'] is True else step['smooth']): fails.append(f'{name}: in-between frames lost ({om["frames"]} -> {nm["frames"]}); a fade is standing in for a morph')
         say(f'{name:22} {"ok" if not (miss or extra) else "DIFF":5} {"ok" if not (dm or de) else "DIFF":4} {len(o["draw"]):4}   {motion}')
         if miss: fails.append(f'{name}: words missing in port {miss}')
         if extra: fails.append(f'{name}: words added in port {extra}')
@@ -217,6 +220,7 @@ def run(browser, base, spec, mutate=None, verbose=True):
         side.ctx.close()
     fails += [f'allowance never used (remove it): {al}' for i, al in enumerate(spec['allow']) if i not in used]
     say('\nchosen differences:'); [say(f'  - {al["reason"]}') for al in spec['allow']]
+    [say(f'  - {t}') for t in timing_ok]
     never = sorted(offered - tapped - {'Skip'} - set(spec.get('nextLabels', [])))
     say(f'\noriginal buttons never tapped by this script: {never or "none"}')
     return fails

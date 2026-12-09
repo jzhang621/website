@@ -36,18 +36,18 @@
    "reason": "The kit adds a Back link."
   },
   {
-   "port": "Finish",
+   "port": "Next",
    "steps": [
     "matrix 3"
    ],
-   "reason": "User chose Finish, going to the homepage."
+   "reason": "Section 7 follows in the same lesson, so the last button says Next."
   },
   {
    "original": "Next lesson",
    "steps": [
     "matrix 3"
    ],
-   "reason": "User chose Finish, going to the homepage."
+   "reason": "Section 7 follows in the same lesson, so the last button says Next."
   }
  ],
  "steps": [

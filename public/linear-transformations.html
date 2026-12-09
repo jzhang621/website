@@ -74,6 +74,10 @@
   .board .ov .mx .c{width:34px;height:26px;font-size:15px;border-radius:8px}.board .ov .mx .cells{gap:4px 5px;padding:4px 2px}
   .opt.m{display:flex;align-items:center;justify-content:center}
   .opt.m .mx{pointer-events:none;gap:2px}.opt.m .mx .c{width:29px;height:26px;font-size:14px;border-radius:8px}.opt.m .mx .cells{gap:3px 4px;padding:3px 1px}.opt.m .mx .br{width:5px}
+  /* section 7: the equation row under the board, copied from the original lesson */
+  .eq7{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:12px}
+  .eq7 .eqs{font:600 20px var(--font);color:var(--muted)}
+  .eq7 .mx .c{width:50px;height:38px;transition:opacity .6s}
 </style>
 </head>
 <body>
@@ -703,6 +707,125 @@
     { id: 'other-3', kind: 'content', lead: OTHER, holdLead: true, visual: whichPuzzle(5) }
   ];
 
+  // ================= section 7: putting it together (the last section)
+  // Three pages, each a "before" slide (Play) and an "after" slide that plays when it arrives (Replay runs it again).
+  // The board is LTBoard's general mode; the walk's arrows, dots and point labels are its marks. The equation row sits
+  // under the board in the same visual. LTBoard.timeline runs the steps and stops when the slide is left.
+  var M7 = [[2, 1], [-1, 1]], PT7 = [2, 3], END7 = [1, 5];
+  var PATH7 = [[0, 0], [2, 1], [4, 2], [3, 3], [2, 4], [1, 5]];   // 2 green vectors, then 3 orange ones
+  var KIT_IN = 950;   // the kit's slide change (fade 300ms, glide 650ms) comes before an animation on the new slide can start
+  var TOGETHER = [
+    'Putting it all together: the matrix records the <span class="g">green</span> and <span class="o">orange</span> vectors after the transform and transforms the grid.',
+    'A point has <span class="l">coordinates [2, 3]</span>. Following the lines of the new grid gives us the <span class="lc">new location</span> of the point after the transform.',
+    'This is expressed mathematically as multiplying the matrix by a <span class="l">point’s coordinates</span>.'
+  ];
+  function lerp7(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+  function unit7(t) { return Math.max(0, Math.min(1, t)); }
+  function tip7(w) { var j = Math.min(4, Math.max(0, Math.floor(w))); return lerp7(PATH7[j], PATH7[j + 1], unit7(w - j)); }
+  // k: w legs walked (0..5, the fraction is the leg in progress), wd walker dot, sdo/sd the point's own dot and how far it has
+  // slid to its new place, ring/trail, bt/et the two point labels (all opacities except w and sd)
+  function marks7(k) {
+    var m = [], sd = lerp7(PT7, END7, k.sd || 0), w = k.w || 0, i;
+    for (i = 0; i < 5; i++) m.push({ k: 'arrow', a: PATH7[i], b: lerp7(PATH7[i], PATH7[i + 1], unit7(w - i)), c: i < 2 ? 'g' : 'o', op: w > i ? 1 : 0 });
+    m.push({ k: 'text', p: END7, dx: 0, dy: -22, c: 'e7', t: '[1, 5]', op: k.et || 0 });
+    m.push({ k: 'text', p: PT7, dx: 30, dy: 0, c: 'e3', t: '[2, 3]', op: k.bt || 0 });
+    m.push({ k: 'ring', p: PT7, op: k.ring || 0 });
+    m.push({ k: 'trail', a: PT7, b: sd, op: k.trail || 0 });
+    m.push({ k: 'dot', p: sd, op: k.sdo || 0 });
+    m.push({ k: 'dot', p: tip7(w), op: k.wd || 0 });
+    return m;
+  }
+  function s7(V, tg, k) {
+    return B.state({ vb: [-72, -280, 380, 380], c0: 0, look: Object.assign({}, L5), shape: FP, V: copy(V), tg: tg, basis: 1,
+      vl: k.vl == null ? 1 : k.vl, f: 0, orig: 0, marks: marks7(k) });
+  }
+  function hl7(e, col) {   // a cell of the equation row, outlined in a color
+    e.style.transition = 'all .4s';
+    e.style.color = col || ''; e.style.background = col ? 'color-mix(in srgb,' + col + ' 20%,var(--board))' : ''; e.style.boxShadow = col ? '0 0 0 2px ' + col : '';
+  }
+  function hb7(e, on) { e.style.transition = 'background .4s'; e.style.borderRadius = '16px'; e.style.background = on ? 'color-mix(in srgb,var(--fg) 13%,transparent)' : ''; }
+  function eq7(w, p) {   // page 1: the matrix; page 2: point -> new location; page 3: matrix x point = new location
+    var row = document.createElement('div'); row.className = 'eq7'; row.setAttribute('data-o', 'eq7-' + p); w.appendChild(row);
+    var R = { row: row };
+    function op(t) { var e = document.createElement('span'); e.className = 'eqs'; e.innerHTML = t; row.appendChild(e); }
+    if (p !== 2) R.mm = B.matrix(row, cols(M7));
+    if (p === 3) op('&times;');
+    if (p !== 1) {
+      R.pv = B.column(row, PT7, 'vp'); op(p === 2 ? '&rarr;' : '=');
+      R.mr = B.column(row, B.mul(M7, PT7), 'vr'); R.mr.cells.forEach(function (c) { c.style.opacity = 0; });
+    }
+    return R;
+  }
+  // the walk: labels out, a dot rides 2 green and 3 orange arrows (each 600ms, 80ms apart) while the cells of the point light up,
+  // then (page 2) the point's own dot slides to its new place, then the new location appears
+  function walk7(R, tl, W, p, done) {
+    var b = R.b, k = R.k;
+    function show() { var st = copy(b.lkState); st.vl = k.vl == null ? 1 : k.vl; st.marks = marks7(k); B.set(b, st); }
+    function tween(ms, f) { tl.tween(ms, function (e) { f(e); show(); }); }
+    [0, 1, 2, 3, 4].forEach(function (i) {
+      tl.at(W + 680 * i, function () {
+        if (i === 0) { hl7(R.pv.cells[0], 'var(--e1)'); tween(400, function (e) { k.vl = 1 - e; k.wd = e; }); }
+        if (i === 2) { hl7(R.pv.cells[0], null); hl7(R.pv.cells[1], 'var(--e2)'); }
+        tween(600, function (e) { k.w = i + e; });
+      });
+    });
+    tl.at(W + 3400, function () { hl7(R.pv.cells[1], null); });
+    function loc(t) {
+      tl.at(t, function () {
+        tween(600, function (e) { k.et = e; });
+        R.mr.cells.forEach(function (c) { c.style.transition = 'opacity .7s'; c.style.opacity = 1; if (p === 3) hl7(c, 'var(--e7)'); });
+      });
+      tl.at(t + (p === 3 ? 1300 : 900), function () { if (p === 3) R.mr.cells.forEach(function (c) { hl7(c, null); }); done(); });
+    }
+    if (p === 2) {
+      tl.at(W + 3900, function () {
+        tween(500, function (e) { k.wd = 1 - e; k.ring = 0.8 * e; });
+        tween(400, function (e) { k.bt = 1 - e; });
+        tween(1200, function (e) { k.sd = e; k.trail = 0.75; });
+      });
+      loc(W + 5100);
+    } else loc(W + 3600);
+  }
+  function page7(p, after) {
+    return function (el0) {
+      var w = rec5(el0), grid = p === 2 || after, k0 = p === 2 ? { sdo: 1, bt: 1 } : {};
+      var b = board(w, s7(grid ? M7 : I4, grid ? 0.4 : 0, k0), after && p !== 2 ? 1500 : undefined);   // pages 1 and 3 tween on the kit's morph
+      var R = eq7(w, p); R.w = w; R.b = b; R.k = Object.assign({}, k0);
+      if (!after) return;
+      var r = button(b, 'replay off', '&#8635;', 'Replay'), shown = function () { r.classList.remove('off'); };
+      var end = function () { return s7(M7, 0.4, {}); };
+      function reset() {   // the page as it was before Play
+        R.k = Object.assign({}, k0);
+        [R.mm, R.pv, R.mr].forEach(function (m) { if (m) m.cells.forEach(function (c) { c.style.transition = 'none'; c.style.background = c.style.boxShadow = c.style.color = ''; }); });
+        if (R.mr) R.mr.cells.forEach(function (c) { c.style.opacity = 0; });
+        if (R.mm) hb7(R.mm, false);
+        var st = s7(p === 2 ? M7 : I4, p === 2 ? 0.4 : 0, R.k); st.V = copy(st.V); B.set(b, st);
+      }
+      function tween(tl, t) {   // grid tween (pages 1 and 3) from the start, like the original's replay
+        tl.at(t, function () { if (R.mm && p === 3) hb7(R.mm, true); B.play(b, end(), 1500); });
+        if (p === 3) tl.at(t + 1500, function () { hb7(R.mm, false); });
+      }
+      var tl = B.timeline(w);
+      if (p === 1) tl.at(300 + 1500 + 300, shown);   // the kit's morph does the tween
+      if (p === 2) walk7(R, tl, KIT_IN + 150, 2, shown);
+      if (p === 3) { tl.at(300, function () { hb7(R.mm, true); }); tl.at(300 + 1500, function () { hb7(R.mm, false); }); walk7(R, tl, 300 + 1500 + 300, 3, shown); }
+      r.onclick = function () {
+        var t2 = B.timeline(w); r.classList.add('off'); reset();
+        if (p === 1) { tween(t2, 500); t2.at(500 + 1500 + 300, shown); }
+        if (p === 2) walk7(R, t2, 500, 2, shown);
+        if (p === 3) { tween(t2, 500); walk7(R, t2, 500 + 1500 + 300, 3, shown); }
+      };
+    };
+  }
+  var SECTION7 = [
+    { id: 'together-before', kind: 'content', section: 'together', next: 'Play', lead: TOGETHER[0], holdLead: true, visual: page7(1, false) },
+    { id: 'together-after', kind: 'content', lead: TOGETHER[0], holdLead: true, visual: page7(1, true) },
+    { id: 'follow-before', kind: 'content', next: 'Play', lead: TOGETHER[1], holdLead: true, visual: page7(2, false) },
+    { id: 'follow-after', kind: 'content', lead: TOGETHER[1], holdLead: true, visual: page7(2, true) },
+    { id: 'multiply-before', kind: 'content', next: 'Play', lead: TOGETHER[2], holdLead: true, visual: page7(3, false) },
+    { id: 'multiply-after', kind: 'content', lead: TOGETHER[2], holdLead: true, visual: page7(3, true) }
+  ];
+
   LessonKit.create({
     title: 'Linear transformations and matrices',
     finish: { label: 'Finish', href: '/' },
@@ -721,7 +844,7 @@
       { id: 'name-it-2', kind: 'content',
         lead: 'It maps any point with <span class="l">coordinates [x, y]</span> to a new <span class="lc">location</span> using the same instructions: x <span class="g">green vectors</span> combined with y <span class="o">orange vectors.</span>',
         visual: function (el) { board(el, whole(NEW), 900); } }
-    ]).concat(SECTION3).concat(SECTION4).concat(SECTION5).concat(SECTION6)
+    ]).concat(SECTION3).concat(SECTION4).concat(SECTION5).concat(SECTION6).concat(SECTION7)
   });
 })();
 </script>

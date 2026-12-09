@@ -17,7 +17,10 @@
      look.labelAt [dx, dy]  labels centered beyond each tip (tip + unit direction * [dx, dy]); default: beside the tip
      look.gridBox [x0, x1, y0, y1]  grid extent in grid units; default: the whole camera
      c0  where the origin sits in drawing coordinates (default 180; 0 puts it at the drawing's 0, 0)
+     marks[]  small drawings in grid units, drawn over everything else, each with an opacity op:
+       {k:'arrow', a, b, c:'g'|'o'}  {k:'dot', p}  {k:'ring', p}  {k:'trail', a, b}  {k:'text', p, dx, dy, c:'e3'|'e7'|..., t}  (dx, dy are in pixels)
    LTBoard.matrix(host, vals, cls?)  a bracketed 2x2 (vals row-major [a, b, c, d]); first column green, second orange; returns the cells
+   LTBoard.column(host, vals, cls?)  a bracketed 2x1 with blue cells; cls 'vp' blue brackets, 'vr' pink brackets and cells
    LTBoard.matrixChoice(parent, vals)  a button holding a small matrix (class "mo")
    LTBoard.timeline(owner)  timed steps that stop when the owner leaves the page or a newer timeline starts on it:
      .at(ms, fn)  .tween(ms, step(e), done?, delay?)  .alive()  .stop() */
@@ -49,7 +52,11 @@
     '.mo{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:5px;border-radius:14px;border:2px solid var(--trayline);background:var(--card);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .3s,background .3s}',
     '.mo:active{background:color-mix(in srgb,var(--e4) 12%,var(--card))}.mo:focus-visible{outline:3px solid color-mix(in srgb,var(--e3) 50%,transparent);outline-offset:2px}',
     '.mo.bad{opacity:.3;pointer-events:none}.mo.good{border-color:var(--e4);background:color-mix(in srgb,var(--e4) 12%,var(--card))}.mo.lock{pointer-events:none}',
-    '.mo .mx{pointer-events:none}.mo .mx .c{width:31px;height:28px;font-size:15px;border-radius:8px}.mo .mx .cells{gap:4px 5px;padding:4px 1px}.mo .mx .br{width:5px}'
+    '.mo .mx{pointer-events:none}.mo .mx .c{width:31px;height:28px;font-size:15px;border-radius:8px}.mo .mx .cells{gap:4px 5px;padding:4px 1px}.mo .mx .br{width:5px}',
+    /* the column (a point's coordinates, or where it ends up) */
+    '.mx.vc .cells{grid-template-columns:auto}',
+    '.mx .c.l{color:var(--e3);background:color-mix(in srgb,var(--e3) 12%,transparent)}.mx.vp .br{border-color:var(--e3);opacity:.8}',
+    '.mx.vr .br{border-color:var(--e7);opacity:.8}.mx.vr .c.l{color:var(--e7);background:color-mix(in srgb,var(--e7) 12%,transparent)}'
   ].join('\n');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -117,6 +124,14 @@
     }
     return out;
   }
+  function mark(m, L) {
+    var at = m.p && S(m.p);
+    if (m.k === 'arrow') return arrow(S(m.a), S(m.b), 'var(--e' + (m.c === 'o' ? 2 : 1) + ')', L.basisW);
+    if (m.k === 'dot') return '<circle cx="' + at[0] + '" cy="' + at[1] + '" r="' + (L.ptR || 5.2) + '" fill="var(--pt)" stroke="var(--board)" stroke-width="1.4"/>';
+    if (m.k === 'ring') return '<circle cx="' + at[0] + '" cy="' + at[1] + '" r="' + (L.ptR || 5.2) + '" fill="none" stroke="var(--pt)" stroke-width="1.4" stroke-dasharray="2.5 2.2"/>';
+    if (m.k === 'trail') return line(S(m.a), S(m.b), 'stroke="var(--pt)" stroke-width="1.7" stroke-dasharray="2 4" stroke-linecap="round"');
+    return label(at[0] + (m.dx || 0), at[1] + (m.dy || 0), L.label, L.labelSW || 2.4, 'var(--' + m.c + ')', m.t, 'text-anchor="middle" dominant-baseline="central"');
+  }
   function drawGeneral(s) {
     var v = s.vb, L = s.look, x0 = v[0], y0 = v[1], x1 = v[0] + v[2], y1 = v[1] + v[3], out = '', i, V = s.V;
     if (L.gridBox) { x0 = X(L.gridBox[0]); x1 = X(L.gridBox[1]); y0 = Y(L.gridBox[3]); y1 = Y(L.gridBox[2]); }
@@ -137,6 +152,7 @@
     }).join(''));
     else out += group(s.vl, label(g[0] + 8, g[1] - 8, L.label, L.labelSW || 2.4, 'var(--e1)', txt(0), 'text-anchor="start"') +
       label(o[0] - 8, o[1] - 8, L.label, L.labelSW || 2.4, 'var(--e2)', txt(1), 'text-anchor="end"'));
+    (s.marks || []).forEach(function (m) { out += group(m.op, mark(m, L)); });
     (s.hit || []).forEach(function (h, k) { if (h > 0.5) { var t = k ? o : g; out += '<circle cx="' + t[0] + '" cy="' + t[1] + '" r="20" fill="transparent" style="cursor:grab"/>'; } });
     return out;
   }
@@ -217,6 +233,13 @@
     for (var i = 0; i < 4; i++) { var c = document.createElement('span'); c.className = 'c ' + (i % 2 ? 'o' : 'g'); c.textContent = num(vals[i]); cs.appendChild(c); cells.push(c); }
     host.appendChild(m); m.cells = cells; return m;
   }
+  function column(host, vals, cls) {
+    var m = document.createElement('div'); m.className = 'mx vc' + (cls ? ' ' + cls : '');
+    m.innerHTML = '<span class="br l"></span><div class="cells"></div><span class="br r"></span>';
+    var cs = m.querySelector('.cells'), cells = [];
+    for (var i = 0; i < 2; i++) { var c = document.createElement('span'); c.className = 'c l'; c.textContent = num(vals[i]); cs.appendChild(c); cells.push(c); }
+    host.appendChild(m); m.cells = cells; return m;
+  }
   function matrixChoice(parent, vals) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'mo';
     b.setAttribute('aria-label', 'Matrix ' + vals.map(num).join(' '));
@@ -245,5 +268,5 @@
     };
   }
 
-  global.LTBoard = { matrix: matrix, matrixChoice: matrixChoice, timeline: timeline, num: num, mul: mul, make: make, play: play, set: set, state: state, draw: draw, mix: mix, copy: copy, ap: ap, pair: pair, S: S, LOOK: LOOK };
+  global.LTBoard = { matrix: matrix, column: column, matrixChoice: matrixChoice, timeline: timeline, num: num, mul: mul, make: make, play: play, set: set, state: state, draw: draw, mix: mix, copy: copy, ap: ap, pair: pair, S: S, LOOK: LOOK };
 })(window);
