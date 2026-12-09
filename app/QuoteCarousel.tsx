@@ -8,7 +8,7 @@ export function QuoteCarousel({ quotes }: { quotes: string[] }) {
 
   return (
     <figure
-      className="rounded-2xl border p-4"
+      className="rounded-lg border p-4"
       style={{
         background: "color-mix(in srgb, var(--accent) 7%, var(--card))",
         borderColor: "color-mix(in srgb, var(--accent) 22%, var(--line))",
@@ -19,7 +19,7 @@ export function QuoteCarousel({ quotes }: { quotes: string[] }) {
       <blockquote className="min-h-[6.5rem] text-[15px] leading-snug" aria-live="polite">
         &ldquo;{quotes[i]}&rdquo;
       </blockquote>
-      <figcaption className="mt-3 flex items-center gap-2 text-xs font-semibold text-[var(--muted)]">
+      <figcaption className="mt-3 flex items-center gap-2 font-mono text-xs font-medium text-[var(--muted)]">
         <span>Learner comment</span>
         <span className="flex-1" />
         <button
