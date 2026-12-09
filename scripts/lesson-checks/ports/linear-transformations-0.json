@@ -111,6 +111,21 @@
  ],
  "allow": [
   {
+   "drawing": "rect 6,184,140,30",
+   "steps": ["learn 2"],
+   "reason": "The pill behind 'this transformation' is removed at the user's request."
+  },
+  {
+   "drawing": "rect 173,184,110,30",
+   "steps": ["learn 2"],
+   "reason": "The pill behind 'to this matrix' is removed at the user's request."
+  },
+  {
+   "drawing": "rect 88,200,128,36",
+   "steps": ["learn 3"],
+   "reason": "The pill behind 'and vice versa' is removed at the user's request."
+  },
+  {
    "port": "Back",
    "reason": "The kit adds a Back link."
   }

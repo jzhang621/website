@@ -199,13 +199,11 @@
       el('path', { d: 'M' + (ax1 - 9) + ' ' + (ay - 6) + ' L' + ax1 + ' ' + ay + ' L' + (ax1 - 9) + ' ' + (ay + 6), fill: 'none', stroke: MUT, 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
     var TS = { 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 600, 'font-family': FONT, fill: 'var(--fg)', 'fill-opacity': 0.7 };
     function txt(x, y, t, over) { return el('text', Object.assign({ x: x, y: y }, TS, over || {}), t); }
-    var tag = { fill: 'color-mix(in srgb,var(--fg) 6%,var(--board))', stroke: 'var(--trayline)', 'stroke-width': 1.2 };
     if (s.a > 0.005) out += el('g', { opacity: s.a },
       el('rect', { x: 77, y: 10, width: 150, height: 36, rx: 18, fill: 'color-mix(in srgb,var(--e6) 14%,var(--board))', stroke: 'color-mix(in srgb,var(--e6) 40%,transparent)', 'stroke-width': 1.2 }) +
       txt(152, 34, 'How to go from', { 'font-size': 16, 'font-weight': 700, fill: 'var(--e6)', 'fill-opacity': 1 }) +
-      el('rect', Object.assign({ x: LX + SW / 2 - 70, y: PY0 + PH + 12, width: 140, height: 30, rx: 15 }, tag)) + txt(LX + SW / 2, PY0 + PH + 31, 'this transformation') +
-      el('rect', Object.assign({ x: RX + SW / 2 - 55, y: PY0 + PH + 12, width: 110, height: 30, rx: 15 }, tag)) + txt(RX + SW / 2, PY0 + PH + 31, 'to this matrix'));
-    if (s.b > 0.005) out += el('g', { opacity: s.b }, el('rect', Object.assign({ x: 88, y: 200, width: 128, height: 36, rx: 18 }, tag)) + txt(152, 222, 'and vice versa'));
+      txt(LX + SW / 2, PY0 + PH + 31, 'this transformation') + txt(RX + SW / 2, PY0 + PH + 31, 'to this matrix'));
+    if (s.b > 0.005) out += el('g', { opacity: s.b }, txt(152, 222, 'and vice versa'));
     return out;
   }
   function lerp(a, b, t) { return LessonKit.mix(a, b, t); }

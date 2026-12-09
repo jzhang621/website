@@ -173,10 +173,14 @@ def run(browser, base, spec, mutate=None, verbose=True):
         if split: om_words, nw = ' '.join(om_words).split(), ' '.join(nw).split()
         miss, extra = minus(om_words, nw), minus(nw, om_words)
         for i, al in enumerate(spec['allow']):
-            if al.get('steps') and not any(x in name for x in al['steps']): continue
+            if 'drawing' in al or (al.get('steps') and not any(x in name for x in al['steps'])): continue
             pool, key = (miss, 'original') if 'original' in al else (extra, 'port')
             if al[key] in pool: pool.remove(al[key]); used.add(i)
         dm, de = minus(o['draw'], n['draw']), minus(n['draw'], o['draw'])
+        for i, al in enumerate(spec['allow']):   # a chosen drawing difference: 'drawing' gives the start of the shape's description
+            if 'drawing' not in al or (al.get('steps') and not any(x in name for x in al['steps'])): continue
+            for pool in (dm, de):
+                for x in [x for x in pool if x.startswith(al['drawing'])]: pool.remove(x); used.add(i)
         motion = ''
         if om and not split:
             motion = f'{om["ms"]}/{om["frames"]} -> {nm["ms"]}/{nm["frames"]}'
