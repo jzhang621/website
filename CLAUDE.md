@@ -8,7 +8,7 @@ This repo has phone-first interactive lessons in `public/`.
 - Fill in the slots (title, lead, visual, choices). Never position them by hand, and never add your own footer, progress bar or Home button.
 - Leads are 4 lines at most, 3 on check slides.
 - Use the kit's colors (`var(--lk-*)`) so dark mode works.
-- If a picture carries over between slides, give it the same `data-o` name on both so it glides.
+- If a picture carries over between slides, give it the same `data-o` name on both so it glides. If it should also change shape while it glides, give it `lkState` and `lkMorph` (see the top of `public/lesson-kit.js`). `public/linear-transformations.html` is the worked example.
 - A free slide needs a written reason. Use one only when the layout rule truly can't work.
 
 ## Writing style for lesson text
@@ -20,7 +20,7 @@ These rules cover all text a learner reads: titles, leads, answer choices and fe
 
 ## Do not touch
 - `public/lesson-kit.js` and its `TOKENS` (changing them changes every lesson at once).
-- `svd.html`, `svd-2.html`, `basis-vectors.html` (older lessons with their own code).
+- `svd.html`, `svd-2.html` (older lessons with their own code).
 
 ## Before you say you're done
 1. Open the lesson with `?dev` at 390x667, 360x640 and 820x1180. Fix every red-banner violation.

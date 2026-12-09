@@ -7,7 +7,8 @@
 - Open the lesson with `?dev` to run the kit's self-check after every slide settles. It checks lead lines, gaps, footer and Home pill clearance, and glide hand-off. A red banner and `console.error` mark each violation.
 - `kind:'free'` opts a slide out of the 40/60 placement only. It must give a `reason`, and a dev run lists every reason at the end.
 - `npm run check:lessons` finds every page that loads the kit, walks it with `?dev` at 390x667, 360x640, 820x1180 and 390x780, and fails if the kit reported a violation.
-- `svd.html`, `svd-2.html` and `basis-vectors.html` predate the kit and keep their own code (below).
+- A shared picture that should change shape during a glide opts in to morphing: it sets `node.lkState` (plain numbers, arrays and objects) and `node.lkMorph = { draw(node, state), ms?, mix? }`, and the kit blends the old state into the new one on every frame. `holdLead: true` on a slide keeps its lead from fading again when the lead is the same as on the previous slide. The full contract is at the top of `public/lesson-kit.js`; `public/linear-transformations.html` and `public/lt-board.js` are the worked example.
+- `svd.html` and `svd-2.html` predate the kit and keep their own code (below).
 
 ## Existing lessons
 

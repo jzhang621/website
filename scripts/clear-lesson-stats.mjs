@@ -5,8 +5,8 @@
 //   KV_REST_API_URL=... KV_REST_API_TOKEN=... node scripts/clear-lesson-stats.mjs basis
 //   KV_REST_API_URL=... KV_REST_API_TOKEN=... node scripts/clear-lesson-stats.mjs basis --yes
 //
-// The prefix is the one in app/lib/lessonStats.ts (the old basis-vectors lesson uses "basis").
-// Run it only after the old lesson is retired, or visitors to the old page will write new keys.
+// The prefix is the lesson's key prefix. The retired basis-vectors lesson used "basis"; lessons in app/lib/lessonStats.ts list theirs.
+// The old page now redirects to /linear-transformations, so it no longer writes new "basis" keys.
 import { Redis } from "@upstash/redis";
 
 const [prefix, flag] = process.argv.slice(2);

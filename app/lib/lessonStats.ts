@@ -16,7 +16,6 @@ export type LessonInfo = { prefix: string; title: string; slides: string; checks
 export const LESSONS: Record<string, LessonInfo> = {
   "svd-2": { prefix: "svd2", title: "SVD part 2: predicting movie taste", slides: "slides", checks: "checks" },
   svd: { prefix: "svd1", title: "SVD part 1: images as layers", slides: "slides", checks: "checks" },
-  "basis-vectors": { prefix: "basis", title: "Basis vectors and matrices", slides: "pages", checks: "puzzles" },
   "linear-transformations": { prefix: "lintx", title: "Linear transformations and matrices", slides: "slides", checks: "puzzles" },
   "sliding-window": { prefix: "slidewin", title: "Sliding window", slides: "steps", checks: "questions" },
 };
