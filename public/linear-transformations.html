@@ -7,9 +7,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
 <style>
   /* identity colors from the original lesson */
-  :root{--e1:#4F8A62;--e2:#BE6A38;--e3:#3E6FB0;--e4:#7A5C9E;--e7:#B0457A;--pt:#7B808A;--grid:#E0DFD7;--axis:#BDBCB1;--board:#FFFFFF;--trayline:#DAD8CB;--card:#FBFAF6;--qink:#FFFFFF}
-  @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--e1:#8DB596;--e2:#DB8D5E;--e3:#8FB4E8;--e4:#B79BD6;--e7:#E58FB8;--pt:#A3A8B2;--grid:#2C2E2A;--axis:#4B4D46;--board:#0E100E;--trayline:#363932;--card:#232622;--qink:#121417}}
-  :root[data-theme=dark]{--e1:#8DB596;--e2:#DB8D5E;--e3:#8FB4E8;--e4:#B79BD6;--e7:#E58FB8;--pt:#A3A8B2;--grid:#2C2E2A;--axis:#4B4D46;--board:#0E100E;--trayline:#363932;--card:#232622;--qink:#121417}
+  :root{--fg:#22251F;--e6:#2E8C95;--e1:#4F8A62;--e2:#BE6A38;--e3:#3E6FB0;--e4:#7A5C9E;--e7:#B0457A;--pt:#7B808A;--grid:#E0DFD7;--axis:#BDBCB1;--board:#FFFFFF;--trayline:#DAD8CB;--card:#FBFAF6;--qink:#FFFFFF}
+  @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--fg:#ECE9DF;--e6:#6CC3CB;--e1:#8DB596;--e2:#DB8D5E;--e3:#8FB4E8;--e4:#B79BD6;--e7:#E58FB8;--pt:#A3A8B2;--grid:#2C2E2A;--axis:#4B4D46;--board:#0E100E;--trayline:#363932;--card:#232622;--qink:#121417}}
+  :root[data-theme=dark]{--fg:#ECE9DF;--e6:#6CC3CB;--e1:#8DB596;--e2:#DB8D5E;--e3:#8FB4E8;--e4:#B79BD6;--e7:#E58FB8;--pt:#A3A8B2;--grid:#2C2E2A;--axis:#4B4D46;--board:#0E100E;--trayline:#363932;--card:#232622;--qink:#121417}
   .g,.o,.l,.lc{font-weight:700;white-space:nowrap}.g{color:var(--e1)}.o{color:var(--e2)}.l{color:var(--e3)}.lc{color:var(--e7)}
   /* narrow phones: let colored phrases wrap so every lead stays within the kit's 4 lines */
   @media (max-width:380px){.g,.o,.l,.lc{white-space:normal}}
@@ -31,6 +31,24 @@
 .dpill{pointer-events:none;position:absolute;top:10px;right:12px;z-index:4;font:600 13px var(--font);color:var(--e3);background:color-mix(in srgb,var(--e3) 14%,var(--board));border:1px solid color-mix(in srgb,var(--e3) 35%,transparent);border-radius:999px;padding:6px 14px;transition:opacity .4s}.dpill.off{opacity:0}
 .p{color:var(--e4);font-weight:700;white-space:nowrap}
   .row{margin-top:16px}.dpill.off{opacity:0}
+  /* intro: the playground controls and the board for the "What we'll learn" screens, copied from the original */
+  .board.wide{height:auto;aspect-ratio:304/262}
+  .pgc{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:22px}
+  .pmx{display:flex;align-items:stretch;gap:5px}
+  .pmx .br{width:8px;height:auto;border:2.5px solid var(--fg);opacity:.7}.pmx .br.l{border-right:none;border-radius:6px 0 0 6px}.pmx .br.r{border-left:none;border-radius:0 6px 6px 0}
+  .pmg{display:grid;grid-template-columns:auto auto;gap:6px 8px;padding:3px 0}
+  .pmg input{all:unset;box-sizing:border-box;width:52px;height:34px;text-align:center;font:700 17px var(--font);font-variant-numeric:tabular-nums;border-radius:12px;background:var(--card);border:2px solid var(--c);pointer-events:none;caret-color:transparent;-webkit-user-select:none;user-select:none}
+  .pmg input.g{--c:var(--e1);color:var(--e1)}.pmg input.o{--c:var(--e2);color:var(--e2)}
+  .ppres{display:grid;grid-template-columns:repeat(2,auto);gap:6px}
+  .ppre{all:unset;cursor:pointer;font:600 13px var(--font);padding:6px 12px;text-align:center;border-radius:999px;border:1.5px solid var(--trayline);background:var(--board);color:var(--fg)}
+  .ppre[aria-pressed=true]{border-color:var(--e4);background:color-mix(in srgb,var(--e4) 16%,var(--board));color:var(--e4)}
+  .ppre:focus-visible,.pgreset:focus-visible{outline:2px solid var(--e4);outline-offset:2px}
+  .pgreset{all:unset;cursor:pointer;position:absolute;top:10px;right:10px;z-index:2;font:600 13px var(--font);color:var(--muted);padding:6px 13px;border:1px solid var(--trayline);border-radius:999px;background:color-mix(in srgb,var(--board) 90%,transparent)}
+  @media (max-width:360px){.pmg input{width:48px;height:32px;font-size:16px}.ppre{padding:6px 10px;font-size:13px}}
+  .hp{transform-box:fill-box;transform-origin:center;animation:hpulse 1.8s ease-in-out infinite}
+  @keyframes hpulse{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.45);opacity:.15}}
+  .ipill{pointer-events:none;position:absolute;top:10px;left:12px;z-index:4;font:600 13px var(--font);color:var(--e3);background:color-mix(in srgb,var(--e3) 14%,var(--board));border:1px solid color-mix(in srgb,var(--e3) 35%,transparent);border-radius:999px;padding:6px 14px;transition:opacity .4s}.ipill.off{opacity:0}
+  @media (prefers-reduced-motion:reduce){.hp{animation:none}}
   .picks{display:flex;justify-content:center;gap:7px;margin-top:12px}
   .mcb{min-width:84px;height:44px;padding:0 14px;border-radius:14px;border:2px solid var(--e7);background:var(--card);color:var(--e7);font:700 21px Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;transition:opacity .3s,background .3s}
   .mcb.bad{opacity:.3;pointer-events:none}.mcb.good{background:color-mix(in srgb,var(--e7) 16%,var(--card))}.mcb.lock{pointer-events:none}
@@ -100,6 +118,175 @@
       });
     };
   }
+
+  // ================= intro: playground and "What we'll learn"
+  // One drawing covers all four screens, so the kit can morph it: kind 'plane' (the big grid) and kind 'learn'
+  // (matrix and thumbnail) blend their numbers; going from one kind to the other zooms the F and arrows into the thumbnail.
+  var SHP = FP, TV = [[1.25, 0], [0.5, 1]], LX = 16, RX = 168, SW = 120, PY0 = 60, PH = 112, FONT = 'Figtree,system-ui,sans-serif', CLIP = 0;
+  function at(attrs) { return Object.keys(attrs).map(function (k) { return k + '="' + attrs[k] + '"'; }).join(' '); }
+  function el(tag, attrs, inner) { return '<' + tag + ' ' + at(attrs) + (inner == null ? '/>' : '>' + inner + '</' + tag + '>'); }
+  function head(a, b, col, w, hl, hw, round) {   // line plus arrowhead, the way the original draws it
+    var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 0.5) return '';
+    var ux = dx / L, uy = dy / L, h = Math.min(hl, L * 0.7), bx = b[0] - ux * h, by = b[1] - uy * h, k = h * hw;
+    return el('line', { x1: a[0], y1: a[1], x2: bx, y2: by, stroke: col, 'stroke-width': w, 'stroke-linecap': 'round' }) +
+      el('polygon', { points: b[0] + ',' + b[1] + ' ' + (bx - uy * k) + ',' + (by + ux * k) + ' ' + (bx + uy * k) + ',' + (by - ux * k), fill: col });
+  }
+  // grid lines are cut to the drawing's frame, so the kit measures only what shows
+  function gridLine(vb, x1, y1, x2, y2, attrs) {
+    var l = vb[0], t = vb[1], r = vb[0] + vb[2], b = vb[1] + vb[3];
+    if (Math.max(x1, x2) < l || Math.min(x1, x2) > r || Math.max(y1, y2) < t || Math.min(y1, y2) > b) return '';
+    var c = function (v, a, z) { return Math.min(Math.max(v, a), z); };
+    return el('line', Object.assign({ x1: c(x1, l, r), y1: c(y1, t, b), x2: c(x2, l, r), y2: c(y2, t, b) }, attrs));
+  }
+  function mul(V, q) { return [q[0] * V[0][0] + q[1] * V[1][0], q[0] * V[0][1] + q[1] * V[1][1]]; }
+  function pts(list) { return list.map(function (m) { return m[0] + ',' + m[1]; }).join(' '); }
+
+  // where the F and the two arrows are, in the drawing's own coordinates (used to morph between kinds)
+  function shapes(s) {
+    if (s.kind === 'plane') {
+      var P = function (v) { return [180 + 32 * v[0], 180 - 32 * v[1]]; }, sh = SHP.map(function (q) { return [q[0] + s.sh[0], q[1] + s.sh[1]]; });
+      return { F: sh.map(function (q) { return P(mul(s.V, q)); }), O: sh.map(P), fw: 2.2, ow: 1.6, dash: 4,
+        g: [P([0, 0]), P(s.V[0])], o: [P([0, 0]), P(s.V[1])], aw: 4.2, hl: s.hd, hw: 0.42 };
+    }
+    var ox = s.tx + 14, oy = PY0 + PH - 14, Q = function (v) { return [ox + 12 * v[0], oy - 12 * v[1]]; };
+    return { F: SHP.map(function (q) { return Q(mul(TV, q)); }), O: SHP.map(Q), fw: 1.8, ow: 1.2, dash: 3,
+      g: [Q([0, 0]), Q(TV[0])], o: [Q([0, 0]), Q(TV[1])], aw: 2.8, hl: 6, hw: 0.5 };
+  }
+  function drawShapes(g, op) {
+    return el('polygon', { points: pts(g.O), fill: 'none', stroke: 'var(--e4)', 'stroke-width': g.ow, 'stroke-dasharray': g.dash + ' ' + g.dash, 'stroke-linejoin': 'round', opacity: 0.4 * op }) +
+      el('polygon', { points: pts(g.F), fill: 'color-mix(in srgb,var(--e4) 38%,transparent)', stroke: 'var(--e4)', 'stroke-width': g.fw, 'stroke-linejoin': 'round', opacity: op }) +
+      el('g', { opacity: op }, head(g.g[0], g.g[1], 'var(--e1)', g.aw, g.hl, g.hw) + head(g.o[0], g.o[1], 'var(--e2)', g.aw, g.hl, g.hw));
+  }
+  function planeSvg(s, noShapes) {
+    var P = function (v) { return [180 + 32 * v[0], 180 - 32 * v[1]]; }, out = '', i;
+    for (i = -8; i <= 8; i++) { if (!i) continue;
+      out += gridLine(s.vb, P([i, 0])[0], -100, P([i, 0])[0], s.gy, { stroke: 'var(--grid)', 'stroke-width': 1 }) +
+        gridLine(s.vb, -100, P([0, i])[1], 500, P([0, i])[1], { stroke: 'var(--grid)', 'stroke-width': 1 }); }
+    out += gridLine(s.vb, 180, -100, 180, s.gy, { stroke: 'var(--axis)', 'stroke-width': 1.5 }) + gridLine(s.vb, -100, 180, 500, 180, { stroke: 'var(--axis)', 'stroke-width': 1.5 });
+    if (!noShapes) out += drawShapes(shapes(s), 1);
+    if (s.hl > 0.005) out += el('g', { opacity: s.hl },
+      el('rect', { x: 164, y: 134, width: 76, height: 58, rx: 10, fill: 'color-mix(in srgb,var(--e6) 14%,transparent)', stroke: 'color-mix(in srgb,var(--e6) 60%,transparent)', 'stroke-width': 1.6 }) +
+      el('line', { x1: 202, y1: 192, x2: 202, y2: 214, stroke: 'var(--e6)', 'stroke-width': 1.8, 'stroke-dasharray': '1.5 4', 'stroke-linecap': 'round' }) +
+      el('rect', { x: 156, y: 214, width: 264, height: 38, rx: 19, fill: 'color-mix(in srgb,var(--e6) 14%,var(--board))', stroke: 'color-mix(in srgb,var(--e6) 40%,transparent)', 'stroke-width': 1.2 }) +
+      [['Why these two vectors define', 230], ['a linear transformation', 245]].map(function (l) {
+        return el('text', { x: 288, y: l[1], fill: 'var(--e6)', 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600, 'font-family': FONT }, l[0]); }).join(''));
+    if (s.hand > 0.005) [0, 1].forEach(function (k) { var c = P(s.V[k]);
+      out += el('circle', { cx: c[0], cy: c[1], r: 7, fill: 'none', stroke: k ? 'var(--e2)' : 'var(--e1)', 'stroke-width': 1.5, opacity: 0.5 * s.hand, class: s.pulse ? 'hp' : '', style: 'cursor:grab' }); });
+    return out;
+  }
+  function learnSvg(s, noShapes) {
+    var out = el('rect', { x: LX, y: PY0, width: SW, height: PH, rx: 12, fill: 'color-mix(in srgb,var(--fg) 5%,transparent)', stroke: 'var(--trayline)', 'stroke-width': 1.2 });
+    // the matrix
+    var cx = s.mx + SW / 2, vals = [[TV[0][0], TV[1][0]], [TV[0][1], TV[1][1]]], cw = 36, ch = 32, gap = 6, top = PY0 + (PH - (2 * ch + gap)) / 2, left = cx - (2 * cw + gap) / 2, r, c;
+    for (r = 0; r < 2; r++) for (c = 0; c < 2; c++) { var col = c ? 'var(--e2)' : 'var(--e1)', x = left + c * (cw + gap), y = top + r * (ch + gap);
+      out += el('rect', { x: x, y: y, width: cw, height: ch, rx: 9, fill: 'color-mix(in srgb,' + col + ' 12%,var(--board))', stroke: col, 'stroke-width': 1.8 }) +
+        el('text', { x: x + cw / 2, y: y + ch / 2 + 6, fill: col, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, 'font-family': FONT }, String(vals[r][c])); }
+    var bl = left - 8, br = left + 2 * cw + gap + 8, bt = top - 5, bb = top + 2 * ch + gap + 5, bs = { fill: 'none', stroke: 'var(--fg)', 'stroke-opacity': 0.6, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' };
+    out += el('path', Object.assign({ d: 'M' + (bl + 6) + ' ' + bt + ' L' + bl + ' ' + bt + ' L' + bl + ' ' + bb + ' L' + (bl + 6) + ' ' + bb }, bs)) +
+      el('path', Object.assign({ d: 'M' + (br - 6) + ' ' + bt + ' L' + br + ' ' + bt + ' L' + br + ' ' + bb + ' L' + (br - 6) + ' ' + bb }, bs));
+    // the thumbnail of the transformation
+    var x0 = s.tx, id = 'ltcp' + (++CLIP), ox = x0 + 14, oy = PY0 + PH - 14, i, g = '';
+    out += el('defs', {}, el('clipPath', { id: id }, el('rect', { x: x0, y: PY0, width: SW, height: PH, rx: 10 }))) +
+      el('rect', { x: x0, y: PY0, width: SW, height: PH, rx: 10, fill: 'var(--board)', stroke: 'var(--trayline)', 'stroke-width': 1.2 });
+    for (i = -2; i <= 12; i++) { if (!i) continue;
+      g += gridLine(s.vb, ox + 12 * i, PY0, ox + 12 * i, PY0 + PH, { stroke: 'var(--grid)', 'stroke-width': 1 }) + el('line', { x1: x0, y1: oy - 12 * i, x2: x0 + SW, y2: oy - 12 * i, stroke: 'var(--grid)', 'stroke-width': 1 }); }
+    g += el('line', { x1: ox, y1: PY0, x2: ox, y2: PY0 + PH, stroke: 'var(--axis)', 'stroke-width': 1.3 }) + el('line', { x1: x0, y1: oy, x2: x0 + SW, y2: oy, stroke: 'var(--axis)', 'stroke-width': 1.3 });
+    if (!noShapes) g += drawShapes(shapes(s), 1);
+    out += el('g', { 'clip-path': 'url(#' + id + ')' }, g);
+    // the arrow between, and the labels
+    var ax0 = LX + SW + 8, ax1 = RX - 8, ay = PY0 + PH / 2, MUT = 'var(--muted)';
+    out += el('line', { x1: ax0, y1: ay, x2: ax1 - 4, y2: ay, stroke: MUT, 'stroke-width': 2.2, 'stroke-linecap': 'round' }) +
+      el('path', { d: 'M' + (ax1 - 9) + ' ' + (ay - 6) + ' L' + ax1 + ' ' + ay + ' L' + (ax1 - 9) + ' ' + (ay + 6), fill: 'none', stroke: MUT, 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    var TS = { 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 600, 'font-family': FONT, fill: 'var(--fg)', 'fill-opacity': 0.7 };
+    function txt(x, y, t, over) { return el('text', Object.assign({ x: x, y: y }, TS, over || {}), t); }
+    var tag = { fill: 'color-mix(in srgb,var(--fg) 6%,var(--board))', stroke: 'var(--trayline)', 'stroke-width': 1.2 };
+    if (s.a > 0.005) out += el('g', { opacity: s.a },
+      el('rect', { x: 77, y: 10, width: 150, height: 36, rx: 18, fill: 'color-mix(in srgb,var(--e6) 14%,var(--board))', stroke: 'color-mix(in srgb,var(--e6) 40%,transparent)', 'stroke-width': 1.2 }) +
+      txt(152, 34, 'How to go from', { 'font-size': 16, 'font-weight': 700, fill: 'var(--e6)', 'fill-opacity': 1 }) +
+      el('rect', Object.assign({ x: LX + SW / 2 - 70, y: PY0 + PH + 12, width: 140, height: 30, rx: 15 }, tag)) + txt(LX + SW / 2, PY0 + PH + 31, 'this transformation') +
+      el('rect', Object.assign({ x: RX + SW / 2 - 55, y: PY0 + PH + 12, width: 110, height: 30, rx: 15 }, tag)) + txt(RX + SW / 2, PY0 + PH + 31, 'to this matrix'));
+    if (s.b > 0.005) out += el('g', { opacity: s.b }, el('rect', Object.assign({ x: 88, y: 200, width: 128, height: 36, rx: 18 }, tag)) + txt(152, 222, 'and vice versa'));
+    return out;
+  }
+  function lerp(a, b, t) { return LessonKit.mix(a, b, t); }
+  function introDraw(node, s) {
+    var svg = node.querySelector('svg.plane'), out;
+    if (s.kind === 'blend') {   // zoom from one kind into the other: the F and arrows morph, the rest cross-fades
+      var A = s.a, B = s.b, t = s.t, va = A.vb, vb = B.vb, k = vb[2] / va[2], tx = vb[0] - k * va[0], ty = vb[1] - k * va[1];
+      var ga = shapes(A), gb = shapes(B), map = function (p) { return [k * p[0] + tx, k * p[1] + ty]; };
+      ga = { F: ga.F.map(map), O: ga.O.map(map), g: ga.g.map(map), o: ga.o.map(map), fw: ga.fw * k, ow: ga.ow * k, dash: ga.dash * k, aw: ga.aw * k, hl: ga.hl * k, hw: ga.hw };
+      var fa = 1 - Math.min(1, Math.max(0, (t - 0.1) / 0.5)), fb = Math.min(1, Math.max(0, (t - 0.4) / 0.5));
+      out = el('g', { transform: 'matrix(' + k + ',0,0,' + k + ',' + tx + ',' + ty + ')', opacity: fa }, (A.kind === 'plane' ? planeSvg : learnSvg)(A, true)) +
+        el('g', { opacity: fb }, (B.kind === 'plane' ? planeSvg : learnSvg)(B, true)) + drawShapes(lerp(ga, gb, t), 1);
+      svg.setAttribute('viewBox', vb.join(' '));
+    } else {
+      out = s.kind === 'plane' ? planeSvg(s) : learnSvg(s);
+      svg.setAttribute('viewBox', s.vb.join(' '));
+    }
+    svg.innerHTML = out;
+  }
+  function introMix(a, b, t) { return t >= 1 ? b : a.kind === b.kind ? LessonKit.mix(a, b, t) : { kind: 'blend', a: a, b: b, t: t }; }
+  function introBoard(el0, s, wide) {
+    var b = document.createElement('div'); b.className = 'board' + (wide ? ' wide' : ''); b.setAttribute('data-o', 'learn');
+    b.innerHTML = '<svg class="plane" role="img" aria-label="' + (s.kind === 'plane' ? 'Grid with an F shape and two vectors' : 'A matrix and the transformation it describes') + '"></svg>';
+    b.lkState = s; b.lkMorph = { draw: introDraw, mix: introMix };
+    el0.appendChild(b); introDraw(b, s); return b;
+  }
+  var PLAY = { kind: 'plane', vb: [20, 20, 320, 320], V: [[1, 0], [0, 1]], sh: [-2.5, -3], gy: 460, hd: 4.2 * 2.6, hand: 1, pulse: 1, hl: 0 };
+  var ZOOMED = { kind: 'plane', vb: [136, -4, 304, 262], V: TV, sh: [0, 0], gy: 300, hd: 11, hand: 0, pulse: 1, hl: 1 };
+  var LEARN_A = { kind: 'learn', vb: [0, 0, 304, 262], mx: RX, tx: LX, a: 1, b: 0 }, LEARN_B = { kind: 'learn', vb: [0, 0, 304, 262], mx: LX, tx: RX, a: 0, b: 1 };
+
+  function playground(el0) {
+    var b = introBoard(el0, copy(PLAY)), svg = b.querySelector('svg.plane'), tw = 0, sel = -1;
+    svg.style.touchAction = 'none'; svg.style.cursor = 'grab';
+    var pill = document.createElement('div'); pill.className = 'ipill'; pill.textContent = 'Drag the arrows'; b.appendChild(pill);
+    var reset = document.createElement('button'); reset.type = 'button'; reset.className = 'pgreset'; reset.textContent = 'Reset'; b.appendChild(reset);
+    var row = document.createElement('div'); row.className = 'pgc';
+    row.innerHTML = '<div class="pmx"><span class="br l"></span><div class="pmg"></div><span class="br r"></span></div><div class="ppres"></div>'; el0.appendChild(row);
+    var pmg = row.querySelector('.pmg'), ppres = row.querySelector('.ppres'), IN = [];
+    [[0, 0, 'g'], [1, 0, 'o'], [0, 1, 'g'], [1, 1, 'o']].forEach(function (c) {
+      var inp = document.createElement('input'); inp.type = 'text'; inp.readOnly = true; inp.tabIndex = -1; inp.className = c[2];
+      inp.setAttribute('aria-label', (c[0] ? 'Orange' : 'Green') + ' vector, ' + (c[1] ? 'up' : 'across')); inp.dataset.v = c[0]; inp.dataset.k = c[1]; pmg.appendChild(inp); IN.push(inp);
+    });
+    var PM = [[0, 1, -1, 0], [2, 0, 0, 1], [1, 0, 1, 1], [1, 0, 0, -1]], PRE = [['Rotate', PM[0]], ['Stretch', PM[1]], ['Shear', PM[2]], ['Flip', PM[3]]], tweening = false;
+    function fm(n) { var r = Math.round(n * 100) / 100; if (r === 0) r = 0; return String(r); }
+    function show(V) {
+      var s = copy(b.lkState); s.V = V; b.lkState = s; introDraw(b, s);
+      IN.forEach(function (inp) { inp.value = fm(V[+inp.dataset.v][+inp.dataset.k]); });
+      if (tweening) return;
+      var m = -1; PM.forEach(function (p, k) { if (Math.abs(V[0][0] - p[0]) < 0.01 && Math.abs(V[0][1] - p[1]) < 0.01 && Math.abs(V[1][0] - p[2]) < 0.01 && Math.abs(V[1][1] - p[3]) < 0.01) m = k; });
+      [].forEach.call(ppres.children, function (c, k) { c.setAttribute('aria-pressed', k === m ? 'true' : 'false'); });
+    }
+    function clr() { [].forEach.call(ppres.children, function (c) { c.setAttribute('aria-pressed', 'false'); }); }
+    function tweenTo(t) {
+      tweening = true; var id = ++tw, f = b.lkState.V, T = [[t[0], t[1]], [t[2], t[3]]], t0 = null;
+      function st(ts) { if (id !== tw || !b.isConnected) return; if (t0 === null) t0 = ts;
+        var u = Math.min(1, (ts - t0) / 600), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        var V = [[f[0][0] + (T[0][0] - f[0][0]) * e, f[0][1] + (T[0][1] - f[0][1]) * e], [f[1][0] + (T[1][0] - f[1][0]) * e, f[1][1] + (T[1][1] - f[1][1]) * e]];
+        if (u >= 1) { V = T; tweening = false; } show(V); if (u < 1) requestAnimationFrame(st); }
+      requestAnimationFrame(st);
+    }
+    PRE.forEach(function (p) { var c = document.createElement('button'); c.type = 'button'; c.className = 'ppre'; c.textContent = p[0]; c.setAttribute('aria-pressed', 'false');
+      c.onclick = function () { clr(); c.setAttribute('aria-pressed', 'true'); tweenTo(p[1]); }; ppres.appendChild(c); });
+    reset.onclick = function () { clr(); tweenTo([1, 0, 0, 1]); };
+    function uPt(e) { var m = svg.getScreenCTM().inverse(), x = m.a * e.clientX + m.c * e.clientY + m.e, y = m.b * e.clientX + m.d * e.clientY + m.f; return [(x - 180) / 32, (180 - y) / 32]; }
+    function mv(e) { tweening = false; clr(); var u = uPt(e), c = function (v) { return Math.max(-2.5, Math.min(2.5, Math.round(v * 4) / 4)); }, V = copy(b.lkState.V); V[sel] = [c(u[0]), c(u[1])]; show(V); }
+    svg.addEventListener('pointerdown', function (e) {
+      var u = uPt(e), V = b.lkState.V, d0 = Math.hypot(u[0] - V[0][0], u[1] - V[0][1]), d1 = Math.hypot(u[0] - V[1][0], u[1] - V[1][1]);
+      if (Math.min(d0, d1) > 1.2) return;
+      tw++; pill.classList.add('off'); b.lkState.pulse = 0; sel = d1 < d0 ? 1 : 0; try { svg.setPointerCapture(e.pointerId); } catch (x) {} mv(e); e.preventDefault();
+    });
+    svg.addEventListener('pointermove', function (e) { if (sel >= 0) mv(e); });
+    ['pointerup', 'pointercancel'].forEach(function (n) { svg.addEventListener(n, function () { sel = -1; }); });
+    show(PLAY.V);
+  }
+
+  var INTRO_SLIDES = [
+    { id: 'title', kind: 'content', section: 'intro', title: 'Linear transformations and matrices', next: 'What we’ll learn', visual: playground },
+    { id: 'learn-1', kind: 'content', title: 'What we\'ll learn', visual: function (el0) { introBoard(el0, copy(ZOOMED), true); } },
+    { id: 'learn-2', kind: 'content', title: 'What we\'ll learn', visual: function (el0) { introBoard(el0, copy(LEARN_A), true); } },
+    { id: 'learn-3', kind: 'content', title: 'What we\'ll learn', next: 'Start', visual: function (el0) { introBoard(el0, copy(LEARN_B), true); } }
+  ];
 
   // ================= section 1: coordinates are instructions
   var S1LOOK = { grid: 0.8, axis: 1.2, fStroke: 1.6, basisW: 3, chainW: 2.4, label: 10.5, ptR: 4, ptLabel: 10.5, ptStroke: 2.4 };
@@ -187,7 +374,7 @@
   LessonKit.create({
     title: 'Linear transformations and matrices',
     finish: { label: 'Next lesson', href: '/' },
-    slides: SECTION1.concat([
+    slides: INTRO_SLIDES.concat(SECTION1).concat([
       { id: 'tilt-before', kind: 'content', section: 'transform', next: 'Play', lead: INTRO, holdLead: true,
         visual: function (el) { board(el, intro(ID)); } },
       { id: 'tilt-after', kind: 'content', lead: INTRO, holdLead: true,

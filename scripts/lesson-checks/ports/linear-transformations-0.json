@@ -1,0 +1,135 @@
+{
+ "original": {
+  "file": "basis-vectors.html",
+  "section": 0
+ },
+ "port": {
+  "file": "linear-transformations.html",
+  "start": 1
+ },
+ "nextLabels": [
+  "What we\u2019ll learn",
+  "Next",
+  "Start"
+ ],
+ "steps": [
+  {
+   "name": "title"
+  },
+  {
+   "name": "title: drag green",
+   "do": [
+    {
+     "drag": [
+      [
+       212,
+       180
+      ],
+      [
+       228,
+       164
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "title: drag orange",
+   "do": [
+    {
+     "drag": [
+      [
+       180,
+       148
+      ],
+      [
+       148,
+       132
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "title: shear",
+   "do": [
+    {
+     "tap": "Shear"
+    }
+   ]
+  },
+  {
+   "name": "title: rotate",
+   "do": [
+    {
+     "tap": "Rotate"
+    }
+   ]
+  },
+  {
+   "name": "title: stretch",
+   "do": [
+    {
+     "tap": "Stretch"
+    }
+   ]
+  },
+  {
+   "name": "title: reset",
+   "do": [
+    {
+     "tap": "Reset"
+    }
+   ]
+  },
+  {
+   "name": "title: flip",
+   "do": [
+    {
+     "tap": "Flip"
+    }
+   ]
+  },
+  {
+   "name": "learn 1",
+   "do": [
+    "next"
+   ]
+  },
+  {
+   "name": "learn 2",
+   "do": [
+    "next"
+   ]
+  },
+  {
+   "name": "learn 3",
+   "do": [
+    "next"
+   ]
+  }
+ ],
+ "allow": [
+  {
+   "port": "Back",
+   "reason": "The kit adds a Back link."
+  }
+ ],
+ "selftest": [
+  {
+   "name": "title word changed",
+   "find": "title: 'Linear transformations and matrices'",
+   "replace": "title: 'Linear transformations and matrix'"
+  },
+  {
+   "name": "thumbnail matrix value changed",
+   "find": "TV = [[1.25, 0], [0.5, 1]]",
+   "replace": "TV = [[1.5, 0], [0.5, 1]]"
+  },
+  {
+   "name": "preset tween instant",
+   "find": "(ts - t0) / 600)",
+   "replace": "(ts - t0) / 1)"
+  }
+ ]
+}

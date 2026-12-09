@@ -24,8 +24,10 @@ window.__pc = (() => {
       return (c.fill === 'none' || c.fillOpacity === '0') && (c.stroke === 'none' || c.strokeOpacity === '0'); };   // draws nothing
   const up = n => n.parentNode && (n.parentNode.host || n.parentNode);
   const opacity = n => { let o = 1; for (; n && n.nodeType === 1; n = up(n)) { const c = getComputedStyle(n);
-      if (c.display === 'none' || c.visibility === 'hidden') return 0; if (!n.classList.contains('mvp')) o *= +c.opacity; } return o; };
-  const root = (isNew, sec) => isNew ? document.querySelector('.lk-card') : R[sec].querySelector('.app');
+      if (c.display === 'none' || c.visibility === 'hidden') return 0; if (!(n.getAnimations && n.getAnimations().some(a => a.constructor.name === 'CSSAnimation' && a.effect && a.effect.getComputedTiming().iterations === Infinity))) o *= +c.opacity; } return o; };   // looping pulses don't count
+  // the original shows one page (shadow root) at a time; follow whichever is on screen
+  const cur = () => [...Object.keys(R)].map(Number).find(i => !H[i].hidden && H[i].style.position !== 'fixed');
+  const root = isNew => isNew ? document.querySelector('.lk-card') : R[cur()].querySelector('.app');
   const r = x => Math.round(x * 2) / 2;
   function drawings(el) {
     const out = [];
@@ -78,12 +80,13 @@ window.__pc = (() => {
       svg.querySelectorAll('g,' + SHAPES).forEach(n => { const o = opacity(n); if (o < 0.05 || blank(n)) return; if (n.tagName !== 'g') s += 'o' + Math.round(o * 10) + ';'; for (const k of ['x','y','x1','y1','x2','y2','cx','cy','points','d','transform']) {
         const v = n.getAttribute(k); if (v) s += v.replace(/-?\d+\.\d+/g, m => (+m).toFixed(1)) + ';'; } });
     });
-    scan(document); if (!isNew) scan(R[sec]);
+    scan(document); if (!isNew) Object.keys(R).forEach(i => { if (!H[i].hidden) scan(R[i]); });
     return s;
   }
   let rec = null;
   return {
-    snap: (isNew, sec) => { const el = root(isNew, sec); return { words: words(el), draw: drawings(el), buttons: buttons(el),
+    cur,
+    snap: (isNew, sec) => { const el = root(isNew); return { words: words(el), draw: drawings(el), buttons: buttons(el),
         busy: isNew && LessonKit.current.state.busy }; },
     record(sec, isNew) { const t0 = performance.now(); rec = { last: geometry(sec, isNew), changes: [], on: true }; const mine = rec;
       (function f() { if (!mine.on) return; const g = geometry(sec, isNew); if (g !== mine.last) { mine.changes.push(performance.now() - t0); mine.last = g; } requestAnimationFrame(f); })(); },
@@ -127,11 +130,11 @@ class Side:
         return s
 
     def do(self, action):
-        scope = self.pg.locator('.lk-card' if self.isNew else f'#h{self.sec}')
+        scope = self.pg.locator('.lk-card' if self.isNew else f'#h{self.pg.evaluate("__pc.cur()")}')
         if action == 'next': target = scope.locator('.lk-next' if self.isNew else '#next')
         elif 'drag' in action:   # drag in the drawing's own coordinates: {"drag": [[x1, y1], [x2, y2]]}
             pts = self.pg.evaluate('''([isNew, sec, pts]) => {
-                const svg = isNew ? [...document.querySelectorAll('.lk-card svg.plane')].pop() : R[sec].getElementById('sv');
+                const svg = isNew ? [...document.querySelectorAll('.lk-card svg.plane')].pop() : R[__pc.cur()].querySelector('.stage svg');
                 const m = svg.getScreenCTM(); return pts.map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]); }''',
                 [self.isNew, self.sec, action['drag']])
             self.pg.evaluate('([s, n]) => __pc.record(s, n)', [self.sec, self.isNew])
