@@ -175,7 +175,8 @@
   {
    "name": "morph switched off",
    "find": "b.lkMorph = {",
-   "replace": "b.lkMorphOff = {"
+   "replace": "b.lkMorphOff = {",
+   "file": "lt-board.js"
   },
   {
    "name": "one corner of the F nudged (no words change)",

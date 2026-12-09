@@ -103,10 +103,11 @@ class Side:
         ctx = browser.new_context(viewport={'width': 390, 'height': 780}); self.ctx = ctx
         self.pg = pg = ctx.new_page(); self.errors = []; pg.on('pageerror', lambda e: self.errors.append(str(e)))
         name = spec['port' if isNew else 'original']['file']
-        if mutate:
-            src = (PUBLIC / name).read_text()
-            assert src.count(mutate['find']) >= 1, f"self-test text not found: {mutate['find']}"
-            pg.route(f'**/{name}', lambda route: route.fulfill(status=200, content_type='text/html', body=src.replace(mutate['find'], mutate['replace'], 1)))
+        if mutate:   # self-test: serve one file (default: the port page) with a deliberate break
+            target = mutate.get('file', name); src = (PUBLIC / target).read_text()
+            assert src.count(mutate['find']) >= 1, f"self-test text not found in {target}: {mutate['find']}"
+            pg.route(f'**/{target}', lambda route: route.fulfill(status=200, content_type='text/javascript' if target.endswith('.js') else 'text/html',
+                                                                 body=src.replace(mutate['find'], mutate['replace'], 1)))
         pg.goto(f'{base}/{name}'); pg.wait_for_timeout(1500); pg.evaluate(LIB)
         if not isNew: pg.click(f'#h0 .seg[data-t="{self.sec}"]')
         self.settle()
