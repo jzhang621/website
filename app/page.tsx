@@ -13,8 +13,8 @@ const lessons = [
     height: 763,
   },
   {
-    href: "/basis-vectors",
-    preview: "/basis-vectors-preview.webp",
+    href: "/linear-transformations",
+    preview: "/linear-transformations-preview.webp",
     alt: "Linear transformations lesson on a phone: a sheared letter F with draggable basis arrows and a 2 by 2 matrix",
     title: "Linear transformations and matrices",
     height: 763,
