@@ -62,6 +62,13 @@
   .opt:focus-visible{outline:3px solid color-mix(in srgb,var(--e3) 50%,transparent);outline-offset:2px}
   .opt.bad{opacity:.3}.opt.good{border-color:var(--e4);border-width:2.6px}
   .opts.done .opt{pointer-events:none}
+  /* section 5: the board and the matrix in one box; the chips fly between them */
+  .rec5{position:relative;display:flex;flex-direction:column;align-items:center}
+  .rec5 .board{--bs:clamp(200px,calc(100vh - 416px),296px);--bs:clamp(200px,calc(100dvh - 416px),296px)}   /* room for the matrix below */
+  @media (min-width:500px){.rec5 .board{--bs:202px}}
+  .rec5 .mx.big{margin-top:12px}
+  .chip5{position:absolute;pointer-events:none;box-sizing:border-box;border-radius:10px;border:2px solid;z-index:5;opacity:0;transition:opacity .35s}
+  .mopts{display:flex;gap:8px;justify-content:center;margin-top:10px}
 </style>
 </head>
 <body>
@@ -549,6 +556,96 @@
     { id: 'shape-4', kind: 'content', lead: 'Drag the <span class="o">orange</span> vector to match the outline.', visual: shapePuzzle(4) }
   ];
 
+  // ================= section 5: record a transformation as a matrix
+  // The board is LTBoard's general mode; the matrix sits under it in the same visual, so the chips can fly from
+  // the arrow labels into the matrix columns (LTBoard.timeline runs the steps).
+  var L5 = { grid: 0.9, axis: 1.3, fStroke: 2.1, basisW: 3.8, label: 13, labelSW: 3, origW: 1.7, origDash: '4 4', labelAt: [24, 20], gridBox: [-2.25, 9.6, -3.1, 8.75] };
+  var T5 = [[1, 0.5], [-0.5, 1]];
+  var PZ5 = [
+    { V: [[1, 0], [-0.5, 1]], ans: 1, opt: [[1, 0, -0.5, 1], [1, -0.5, 0, 1], [1, 0.5, 0, 1]] },
+    { V: [[1.5, 0], [0, 1]], ans: 2, opt: [[1, 1.5, 0, 1], [1, 0, 0, 1.5], [1.5, 0, 0, 1]] },
+    { V: [[1, 0.5], [0, 1]], ans: 0, opt: [[1, 0, 0.5, 1], [1, 0.5, 0, 1], [1, 0, -0.5, 1]] }
+  ];
+  var RECORD = 'To describe a linear transformation, we record where the transformation moves the <span class="g">green</span> and <span class="o">orange</span> vectors as the columns of a matrix.';
+  function s5(V, tg) {
+    return B.state({ vb: [-72, -280, 380, 380], c0: 0, look: Object.assign({}, L5), shape: FP, V: copy(V), origV: copy(I4), orig: 0.4, tg: tg, basis: 1, vl: 1, f: 1 });
+  }
+  function rec5(el0) {   // board plus the matrix, in one box so the chips can travel between them
+    var w = document.createElement('div'); w.className = 'rec5'; el0.appendChild(w);
+    return w;
+  }
+  function recordBoard(el0, played) {
+    var w = rec5(el0), b = board(w, s5(played ? T5 : I4, played ? 0.4 : 0), played ? 1400 : undefined);
+    var m = B.matrix(w, [T5[0][0], T5[1][0], T5[0][1], T5[1][1]], 'big'); m.setAttribute('data-o', 'mx5');
+    m.cells.forEach(function (c) { c.style.opacity = 0; });
+    return { w: w, b: b, m: m };
+  }
+  // the chips: one box around each arrow label grows into its matrix column, then the numbers fade in
+  function recordFlight(R, tl, t0, done) {
+    var chips = [];
+    tl.at(t0, function () {
+      var wr = R.w.getBoundingClientRect(), labels = R.b.querySelectorAll('svg.plane text');
+      [0, 1].forEach(function (k) {
+        var a = labels[k].getBoundingClientRect(), col = k ? 'var(--e2)' : 'var(--e1)', c = document.createElement('div');
+        c.className = 'chip5';
+        c.style.cssText = 'border-color:' + col + ';background:color-mix(in srgb,' + col + ' 14%,transparent);left:' + (a.left - wr.left - 6) + 'px;top:' + (a.top - wr.top - 3) + 'px;width:' + (a.width + 12) + 'px;height:' + (a.height + 6) + 'px';
+        R.w.appendChild(c); chips.push(c); void c.offsetWidth; c.style.opacity = 1;
+      });
+    });
+    tl.at(t0 + 450, function () {
+      var wr = R.w.getBoundingClientRect();
+      chips.forEach(function (c, k) {
+        var top = R.m.cells[k].getBoundingClientRect(), bot = R.m.cells[k + 2].getBoundingClientRect();
+        c.style.transition = 'all 1.1s cubic-bezier(.45,0,.2,1)';
+        c.style.left = (top.left - wr.left - 3) + 'px'; c.style.top = (top.top - wr.top - 3) + 'px';
+        c.style.width = (top.width + 6) + 'px'; c.style.height = (bot.bottom - top.top + 6) + 'px';
+      });
+    });
+    tl.at(t0 + 1750, function () {
+      R.m.cells.forEach(function (c) { c.style.transition = 'opacity .5s'; c.style.opacity = 1; });
+      chips.forEach(function (c) { c.style.transition = 'opacity .6s'; c.style.opacity = 0; });
+    });
+    tl.at(t0 + 2550, function () { chips.forEach(function (c) { c.remove(); }); if (done) done(); });
+    return chips;
+  }
+  function recordAfter(el0) {
+    var R = recordBoard(el0, true), r = button(R.b, 'replay off', '&#8635;', 'Replay'), chips = [];
+    function start(tl, t0) { chips = recordFlight(R, tl, t0, function () { r.classList.remove('off'); }); }
+    start(B.timeline(R.w), 300 + 1400 + 500);   // after the kit's morph (fade, then 1.4s), like the original's 0.5s pause
+    r.onclick = function () {   // like the original: back to the start, wait, tween, then the chips again
+      var tl = B.timeline(R.w);
+      r.classList.add('off'); chips.forEach(function (c) { c.remove(); });
+      R.m.cells.forEach(function (c) { c.style.transition = 'none'; c.style.opacity = 0; });
+      var keep = copy(R.b.lkState); keep.V = copy(I4); B.set(R.b, keep);
+      tl.at(400, function () { var from = copy(R.b.lkState); from.tg = 0; B.set(R.b, from); B.play(R.b, s5(T5, 0.4), 1400); });
+      start(tl, 400 + 1400 + 500);
+    };
+  }
+  function matrixPuzzle(k) {
+    return function (el0) {
+      var P = PZ5[k], w = rec5(el0), b = board(w, s5(P.V, 0.4)), solved = false;
+      var row = document.createElement('div'); row.className = 'mopts'; w.appendChild(row);
+      var retry = document.createElement('div'); retry.className = 'retry'; retry.textContent = 'Not quite, try again.'; w.appendChild(retry);
+      var all = P.opt.map(function (o, j) {
+        var c = B.matrixChoice(row, o);
+        c.onclick = function () {
+          if (solved) return;
+          if (j !== P.ans) { c.classList.add('bad'); retry.classList.add('on'); return; }
+          solved = true; retry.classList.remove('on'); c.classList.add('good'); b.classList.add('win');
+          all.forEach(function (n) { n.classList.add('lock'); });
+        };
+        return c;
+      });
+    };
+  }
+  var SECTION5 = [
+    { id: 'record-before', kind: 'content', section: 'matrix', next: 'Play', lead: RECORD, holdLead: true, visual: function (el0) { recordBoard(el0, false); } },
+    { id: 'record-after', kind: 'content', lead: RECORD, holdLead: true, visual: recordAfter },
+    { id: 'matrix-1', kind: 'content', lead: 'Describe the transformation below as a matrix.', visual: matrixPuzzle(0) },
+    { id: 'matrix-2', kind: 'content', lead: 'What matrix describes this transformation?', visual: matrixPuzzle(1) },
+    { id: 'matrix-3', kind: 'content', lead: 'And this one?', visual: matrixPuzzle(2) }
+  ];
+
   LessonKit.create({
     title: 'Linear transformations and matrices',
     finish: { label: 'Finish', href: '/' },
@@ -567,7 +664,7 @@
       { id: 'name-it-2', kind: 'content',
         lead: 'It maps any point with <span class="l">coordinates [x, y]</span> to a new <span class="lc">location</span> using the same instructions: x <span class="g">green vectors</span> combined with y <span class="o">orange vectors.</span>',
         visual: function (el) { board(el, whole(NEW), 900); } }
-    ]).concat(SECTION3).concat(SECTION4)
+    ]).concat(SECTION3).concat(SECTION4).concat(SECTION5)
   });
 })();
 </script>

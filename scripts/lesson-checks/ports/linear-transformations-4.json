@@ -9,8 +9,7 @@
  },
  "nextLabels": [
   "Next",
-  "Next lesson",
-  "Finish"
+  "Next lesson"
  ],
  "allow": [
   {
@@ -30,18 +29,18 @@
    "reason": "Next stays active while a puzzle is unsolved (the original dims it)."
   },
   {
-   "port": "Finish",
+   "port": "Next",
    "steps": [
-    "p4"
+    "p4: solved"
    ],
-   "reason": "User chose Finish, going to the homepage."
+   "reason": "Section 5 follows in the same lesson, so the last button says Next."
   },
   {
    "original": "Next lesson",
    "steps": [
     "p4: solved"
    ],
-   "reason": "User chose Finish, going to the homepage."
+   "reason": "Section 5 follows in the same lesson, so the last button says Next."
   },
   {
    "port": "Back",

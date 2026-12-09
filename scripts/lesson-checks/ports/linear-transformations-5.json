@@ -1,0 +1,169 @@
+{
+ "original": {
+  "file": "basis-vectors.html",
+  "section": 5,
+  "choices": "#mx .mo"
+ },
+ "port": {
+  "file": "linear-transformations.html",
+  "start": 28,
+  "choices": ".mo"
+ },
+ "nextLabels": [
+  "Play",
+  "Next",
+  "Next lesson",
+  "Finish"
+ ],
+ "allow": [
+  {
+   "original": "Skip",
+   "steps": [
+    "asking",
+    "wrong"
+   ],
+   "reason": "No Skip link: Next is always active."
+  },
+  {
+   "port": "Next",
+   "steps": [
+    "asking",
+    "wrong"
+   ],
+   "reason": "Next stays active while a puzzle is unsolved (the original dims it)."
+  },
+  {
+   "port": "Finish",
+   "steps": [
+    "[1 0; .5 1]"
+   ],
+   "reason": "User chose Finish, going to the homepage."
+  },
+  {
+   "original": "Next lesson",
+   "steps": [
+    "[1 0; .5 1]: solved"
+   ],
+   "reason": "User chose Finish, going to the homepage."
+  },
+  {
+   "port": "Back",
+   "reason": "The kit adds a Back link."
+  }
+ ],
+ "steps": [
+  {
+   "name": "record: before"
+  },
+  {
+   "name": "record: after",
+   "do": [
+    "next"
+   ],
+   "hold": 3500
+  },
+  {
+   "name": "record: replay",
+   "do": [
+    {
+     "tap": "Replay"
+    }
+   ],
+   "hold": 3500
+  },
+  {
+   "name": "[1 −.5; 0 1]: asking",
+   "do": [
+    "next"
+   ]
+  },
+  {
+   "name": "[1 −.5; 0 1]: wrong",
+   "do": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "name": "[1 −.5; 0 1]: solved",
+   "do": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "name": "[1.5 0; 0 1]: asking",
+   "do": [
+    "next"
+   ]
+  },
+  {
+   "name": "[1.5 0; 0 1]: wrong",
+   "do": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "name": "[1.5 0; 0 1]: solved",
+   "do": [
+    {
+     "choice": 2
+    }
+   ]
+  },
+  {
+   "name": "[1 0; .5 1]: asking",
+   "do": [
+    "next"
+   ]
+  },
+  {
+   "name": "[1 0; .5 1]: wrong",
+   "do": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "name": "[1 0; .5 1]: solved",
+   "do": [
+    {
+     "choice": 0
+    }
+   ]
+  }
+ ],
+ "selftest": [
+  {
+   "name": "lead word changed",
+   "find": "as the columns of a matrix.",
+   "replace": "as the rows of a matrix."
+  },
+  {
+   "name": "an option value changed",
+   "find": "opt: [[1, 0, -0.5, 1], [1, -0.5, 0, 1]",
+   "replace": "opt: [[1, 0, -0.5, 1], [1, -0.25, 0, 1]"
+  },
+  {
+   "name": "record tween instant",
+   "find": "played ? 1400 : undefined",
+   "replace": "played ? 1 : undefined"
+  },
+  {
+   "name": "matrix numbers never shown",
+   "find": "c.style.transition = 'opacity .5s'; c.style.opacity = 1;",
+   "replace": "c.style.opacity = 0;"
+  },
+  {
+   "name": "arrow labels placed wrong",
+   "file": "lt-board.js",
+   "find": "t[0] + dx / n * L.labelAt[0]",
+   "replace": "t[0] + dx / n * L.labelAt[1]"
+  }
+ ]
+}

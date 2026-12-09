@@ -2,6 +2,7 @@
 
 The engine knows nothing about any one section. Each section is described by a file in ports/*.json:
 which learner actions to take ("next", {"tap": label}, {"choice": n}, {"drag": [[x1, y1], [x2, y2]]}), and which differences were chosen on purpose (with the reason).
+A step can add "hold": ms to wait that long after its actions before comparing, for animations that pause the drawing.
 Both pages are driven through those actions and compared at every step:
   words     every visible text block outside the drawings
   drawings  every visible shape and label in every SVG, in its own coordinates, with color and opacity
@@ -154,11 +155,15 @@ class Side:
             m.up(); snap = self.settle(); return snap, self.pg.evaluate('__pc.stop()')
         elif 'choice' in action:   # the n-th picture choice (buttons with no words): {"choice": n}
             target = scope.locator(self.choices).nth(action['choice'])
+            self.picked = target.evaluate("b => (b.getAttribute('aria-label') || b.textContent).trim()")
         else: target = scope.locator(f'button[aria-label="{action["tap"]}"], button:text-is("{action["tap"]}")')
         self.pg.evaluate('([s, n]) => __pc.record(s, n)', [self.sec, self.isNew])
         target.first.click(timeout=5000)
         snap = self.settle()
         return snap, self.pg.evaluate('__pc.stop()')
+
+    def hold(self, ms):   # let a long animation finish even if the drawing sits still for a while (e.g. HTML moving over it)
+        self.pg.wait_for_timeout(ms); return self.settle()
 
 def minus(a, b): return list((collections.Counter(a) - collections.Counter(b)).elements())
 
@@ -174,6 +179,8 @@ def run(browser, base, spec, mutate=None, verbose=True):
             for a in actions:
                 (o, om), (n, nm) = old.do(a), new.do(a)
                 tapped.add('next' if a == 'next' else a.get('tap', 'choice' if 'choice' in a else 'drag'))
+                if 'choice' in a: tapped.add(old.picked)
+            if step.get('hold'): o, n = old.hold(step['hold']), new.hold(step['hold'])
         except Exception as e:
             fails.append(f'{name}: could not do the step ({str(e).splitlines()[0]})'); break
         offered.update(o['buttons'])

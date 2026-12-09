@@ -13,7 +13,14 @@
    General mode (opt-in; leave V out and nothing above changes):
      V [[gx,gy],[ox,oy]] both arrows move: the F, arrows and labels follow V, and the grid fills the camera
      origV the dashed outline's matrix   tg faint transformed grid opacity   hit [0|1, 0|1] invisible drag circles at the tips
-     look.origW / look.origDash outline line   look.labelSW label halo */
+     look.origW / look.origDash outline line   look.labelSW label halo
+     look.labelAt [dx, dy]  labels centered beyond each tip (tip + unit direction * [dx, dy]); default: beside the tip
+     look.gridBox [x0, x1, y0, y1]  grid extent in grid units; default: the whole camera
+     c0  where the origin sits in drawing coordinates (default 180; 0 puts it at the drawing's 0, 0)
+   LTBoard.matrix(host, vals, cls?)  a bracketed 2x2 (vals row-major [a, b, c, d]); first column green, second orange; returns the cells
+   LTBoard.matrixChoice(parent, vals)  a button holding a small matrix (class "mo")
+   LTBoard.timeline(owner)  timed steps that stop when the owner leaves the page or a newer timeline starts on it:
+     .at(ms, fn)  .tween(ms, step(e), done?, delay?)  .alive()  .stop() */
 (function (global) {
   'use strict';
   var U = 32, C = 180;
@@ -32,7 +39,17 @@
     '.board .badge path{stroke-dasharray:24;stroke-dashoffset:24}',
     '.win .badge{animation:winpop .45s cubic-bezier(.2,1.7,.4,1) .08s forwards}.win .badge path{animation:wincheck .35s ease-out .32s forwards}',
     '@keyframes winpop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}@keyframes wincheck{to{stroke-dashoffset:0}}',
-    '@media (prefers-reduced-motion:reduce){.mvp,.win,.win .badge,.win .badge path{animation:none}.win .badge{transform:none;opacity:1}.win .badge path{stroke-dashoffset:0}}'
+    '@media (prefers-reduced-motion:reduce){.mvp,.win,.win .badge,.win .badge path{animation:none}.win .badge{transform:none;opacity:1}.win .badge path{stroke-dashoffset:0}}',
+    /* the matrix and the matrix choice buttons, copied from the original lesson */
+    '.mx{display:inline-flex;align-items:stretch;gap:3px}',
+    '.mx .br{width:7px;height:auto;border:2.4px solid var(--fg);opacity:.55}.mx .br.l{border-right:none;border-radius:6px 0 0 6px}.mx .br.r{border-left:none;border-radius:0 6px 6px 0}',
+    '.mx .cells{display:grid;grid-template-columns:auto auto;gap:6px 8px;padding:6px 3px}',
+    '.mx .c{box-sizing:border-box;width:56px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font:700 21px Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums}',
+    '.mx .c.g{color:var(--e1);background:color-mix(in srgb,var(--e1) 12%,transparent)}.mx .c.o{color:var(--e2);background:color-mix(in srgb,var(--e2) 12%,transparent)}',
+    '.mo{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:5px;border-radius:14px;border:2px solid var(--trayline);background:var(--card);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .3s,background .3s}',
+    '.mo:active{background:color-mix(in srgb,var(--e4) 12%,var(--card))}.mo:focus-visible{outline:3px solid color-mix(in srgb,var(--e3) 50%,transparent);outline-offset:2px}',
+    '.mo.bad{opacity:.3;pointer-events:none}.mo.good{border-color:var(--e4);background:color-mix(in srgb,var(--e4) 12%,var(--card))}.mo.lock{pointer-events:none}',
+    '.mo .mx{pointer-events:none}.mo .mx .c{width:31px;height:28px;font-size:15px;border-radius:8px}.mo .mx .cells{gap:4px 5px;padding:4px 1px}.mo .mx .br{width:5px}'
   ].join('\n');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -102,6 +119,7 @@
   }
   function drawGeneral(s) {
     var v = s.vb, L = s.look, x0 = v[0], y0 = v[1], x1 = v[0] + v[2], y1 = v[1] + v[3], out = '', i, V = s.V;
+    if (L.gridBox) { x0 = X(L.gridBox[0]); x1 = X(L.gridBox[1]); y0 = Y(L.gridBox[3]); y1 = Y(L.gridBox[2]); }
     for (i = Math.ceil((x0 - C) / U); i <= Math.floor((x1 - C) / U); i++) out += line([X(i), y0], [X(i), y1], 'stroke="var(--' + (i ? 'grid' : 'axis') + ')" stroke-width="' + (i ? L.grid : L.axis) + '"');
     for (i = Math.ceil((C - y1) / U); i <= Math.floor((C - y0) / U); i++) out += line([x0, Y(i)], [x1, Y(i)], 'stroke="var(--' + (i ? 'grid' : 'axis') + ')" stroke-width="' + (i ? L.grid : L.axis) + '"');
     out += group(s.tg || 0, faint(V, v));
@@ -112,14 +130,23 @@
     }
     var g = S(V[0]), o = S(V[1]);
     out += group(s.basis, arrow(S([0, 0]), g, 'var(--e1)', L.basisW) + arrow(S([0, 0]), o, 'var(--e2)', L.basisW));
-    out += group(s.vl, label(g[0] + 8, g[1] - 8, L.label, L.labelSW || 2.4, 'var(--e1)', '[' + num(V[0][0]) + ', ' + num(V[0][1]) + ']', 'text-anchor="start"') +
-      label(o[0] - 8, o[1] - 8, L.label, L.labelSW || 2.4, 'var(--e2)', '[' + num(V[1][0]) + ', ' + num(V[1][1]) + ']', 'text-anchor="end"'));
+    var txt = function (k) { return '[' + num(V[k][0]) + ', ' + num(V[k][1]) + ']'; };
+    if (L.labelAt) out += group(s.vl, [g, o].map(function (t, k) {   // centered beyond the tip, along the arrow
+      var dx = t[0] - C, dy = t[1] - C, n = Math.hypot(dx, dy) || 1;
+      return label(t[0] + dx / n * L.labelAt[0], t[1] + dy / n * L.labelAt[1], L.label, L.labelSW || 2.4, k ? 'var(--e2)' : 'var(--e1)', txt(k), 'text-anchor="middle" dominant-baseline="central"');
+    }).join(''));
+    else out += group(s.vl, label(g[0] + 8, g[1] - 8, L.label, L.labelSW || 2.4, 'var(--e1)', txt(0), 'text-anchor="start"') +
+      label(o[0] - 8, o[1] - 8, L.label, L.labelSW || 2.4, 'var(--e2)', txt(1), 'text-anchor="end"'));
     (s.hit || []).forEach(function (h, k) { if (h > 0.5) { var t = k ? o : g; out += '<circle cx="' + t[0] + '" cy="' + t[1] + '" r="20" fill="transparent" style="cursor:grab"/>'; } });
     return out;
   }
 
   function draw(node, s) {
-    if (s.V) { var sv = node.querySelector('svg.plane'); sv.setAttribute('viewBox', s.vb.join(' ')); sv.innerHTML = drawGeneral(s); return; }
+    if (s.V) {
+      var sv = node.querySelector('svg.plane'), keep = C; C = s.c0 == null ? 180 : s.c0;
+      try { sv.setAttribute('viewBox', s.vb.join(' ')); sv.innerHTML = drawGeneral(s); } finally { C = keep; }
+      return;
+    }
     var v = s.vb, L = s.look, x0 = v[0], y0 = v[1], x1 = v[0] + v[2], y1 = v[1] + v[3], out = '', i;
     for (i = 0; i <= 7; i++) {   // grid and axes, cut to the camera
       var col = 'stroke="var(--' + (i ? 'grid' : 'axis') + ')" stroke-width="' + (i ? L.grid : L.axis) + '"';
@@ -183,5 +210,40 @@
   }
   function set(b, s) { b.run = (b.run || 0) + 1; b.lkState = s; draw(b, s); }
 
-  global.LTBoard = { mul: mul, make: make, play: play, set: set, state: state, draw: draw, mix: mix, copy: copy, ap: ap, pair: pair, S: S, LOOK: LOOK };
+  function matrix(host, vals, cls) {
+    var m = document.createElement('div'); m.className = 'mx' + (cls ? ' ' + cls : '');
+    m.innerHTML = '<span class="br l"></span><div class="cells"></div><span class="br r"></span>';
+    var cs = m.querySelector('.cells'), cells = [];
+    for (var i = 0; i < 4; i++) { var c = document.createElement('span'); c.className = 'c ' + (i % 2 ? 'o' : 'g'); c.textContent = num(vals[i]); cs.appendChild(c); cells.push(c); }
+    host.appendChild(m); m.cells = cells; return m;
+  }
+  function matrixChoice(parent, vals) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'mo';
+    b.setAttribute('aria-label', 'Matrix ' + vals.map(num).join(' '));
+    matrix(b, vals); parent.appendChild(b); return b;
+  }
+  function timeline(owner) {
+    var run = owner.tl = (owner.tl || 0) + 1, alive = function () { return owner.tl === run && owner.isConnected; };
+    return {
+      alive: alive,
+      stop: function () { if (owner.tl === run) owner.tl++; },
+      at: function (ms, fn) { setTimeout(function () { if (alive()) fn(); }, calm ? 0 : ms); },
+      tween: function (ms, step, done, delay) {   // eased in and out, like the boards
+        var t0 = null;
+        if (calm) { ms = 0; delay = 0; }
+        (function tick(ts) {
+          if (!alive()) return;
+          if (ts !== undefined) {
+            if (t0 === null) t0 = ts + (delay || 0);
+            var u = ms ? Math.max(0, Math.min(1, (ts - t0) / ms)) : 1;
+            step(u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
+            if (u >= 1) { if (done) done(); return; }
+          }
+          requestAnimationFrame(tick);
+        })();
+      }
+    };
+  }
+
+  global.LTBoard = { matrix: matrix, matrixChoice: matrixChoice, timeline: timeline, num: num, mul: mul, make: make, play: play, set: set, state: state, draw: draw, mix: mix, copy: copy, ap: ap, pair: pair, S: S, LOOK: LOOK };
 })(window);
