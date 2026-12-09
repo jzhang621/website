@@ -1,0 +1,186 @@
+{
+ "original": {
+  "file": "basis-vectors.html",
+  "section": 2
+ },
+ "port": {
+  "file": "linear-transformations.html"
+ },
+ "nextLabels": [
+  "Play",
+  "Next",
+  "Next lesson"
+ ],
+ "steps": [
+  {
+   "name": "tilt: before"
+  },
+  {
+   "name": "tilt: after",
+   "do": [
+    "next"
+   ]
+  },
+  {
+   "name": "tilt: replay",
+   "do": [
+    {
+     "tap": "Replay"
+    }
+   ]
+  },
+  {
+   "name": "[3,2]: asking",
+   "do": [
+    "next"
+   ]
+  },
+  {
+   "name": "[3,2]: wrong pick",
+   "do": [
+    {
+     "tap": "[3, 2]"
+    }
+   ]
+  },
+  {
+   "name": "[3,2]: 2nd wrong",
+   "do": [
+    {
+     "tap": "[2, 2]"
+    }
+   ]
+  },
+  {
+   "name": "[3,2]: hint",
+   "do": [
+    {
+     "tap": "Hint"
+    }
+   ]
+  },
+  {
+   "name": "[3,2]: solved",
+   "do": [
+    {
+     "tap": "[4, 2]"
+    }
+   ]
+  },
+  {
+   "name": "[1,4]: asking",
+   "do": [
+    "next"
+   ]
+  },
+  {
+   "name": "[1,4]: wrong pick",
+   "do": [
+    {
+     "tap": "[1, 4]"
+    }
+   ]
+  },
+  {
+   "name": "[1,4]: 2nd wrong",
+   "do": [
+    {
+     "tap": "[-1, 4]"
+    }
+   ]
+  },
+  {
+   "name": "[1,4]: solved",
+   "do": [
+    {
+     "tap": "[3, 4]"
+    }
+   ]
+  },
+  {
+   "name": "[4,4]: asking",
+   "do": [
+    "next"
+   ]
+  },
+  {
+   "name": "[4,4]: wrong pick",
+   "do": [
+    {
+     "tap": "[2, 4]"
+    }
+   ]
+  },
+  {
+   "name": "[4,4]: 2nd wrong",
+   "do": [
+    {
+     "tap": "[4, 4]"
+    }
+   ]
+  },
+  {
+   "name": "[4,4]: solved",
+   "do": [
+    {
+     "tap": "[6, 4]"
+    }
+   ]
+  },
+  {
+   "name": "whole F",
+   "do": [
+    "next"
+   ],
+   "portAlso": [
+    "next"
+   ]
+  }
+ ],
+ "allow": [
+  {
+   "original": "Skip",
+   "steps": [
+    "asking",
+    "wrong",
+    "hint"
+   ],
+   "reason": "No Skip link: Next is always active."
+  },
+  {
+   "port": "Next",
+   "steps": [
+    "asking",
+    "wrong",
+    "hint"
+   ],
+   "reason": "Next stays active while a puzzle is unsolved (original dims it)."
+  },
+  {
+   "port": "Back",
+   "reason": "The kit adds a Back link."
+  }
+ ],
+ "selftest": [
+  {
+   "name": "one word changed",
+   "find": "Where do we end up?",
+   "replace": "Where do we finish up?"
+  },
+  {
+   "name": "a point moved",
+   "find": "var PTS = [[3,2],[1,4],[4,4]]",
+   "replace": "var PTS = [[3,2],[1,4],[4,5]]"
+  },
+  {
+   "name": "morph switched off",
+   "find": "b.lkMorph = {",
+   "replace": "b.lkMorphOff = {"
+  },
+  {
+   "name": "one corner of the F nudged (no words change)",
+   "find": "[4,5],[1,5]];",
+   "replace": "[4,5],[1,5.2]];"
+  }
+ ]
+}

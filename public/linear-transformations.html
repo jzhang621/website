@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Linear transformations and matrices</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+  /* identity colors from the original lesson */
+  :root{--e1:#4F8A62;--e2:#BE6A38;--e3:#3E6FB0;--e4:#7A5C9E;--e7:#B0457A;--pt:#7B808A;--grid:#E0DFD7;--axis:#BDBCB1;--board:#FFFFFF;--trayline:#DAD8CB;--card:#FBFAF6;--qink:#FFFFFF}
+  @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--e1:#8DB596;--e2:#DB8D5E;--e3:#8FB4E8;--e4:#B79BD6;--e7:#E58FB8;--pt:#A3A8B2;--grid:#2C2E2A;--axis:#4B4D46;--board:#0E100E;--trayline:#363932;--card:#232622;--qink:#121417}}
+  :root[data-theme=dark]{--e1:#8DB596;--e2:#DB8D5E;--e3:#8FB4E8;--e4:#B79BD6;--e7:#E58FB8;--pt:#A3A8B2;--grid:#2C2E2A;--axis:#4B4D46;--board:#0E100E;--trayline:#363932;--card:#232622;--qink:#121417}
+  .g,.o,.l,.lc{font-weight:700;white-space:nowrap}.g{color:var(--e1)}.o{color:var(--e2)}.l{color:var(--e3)}.lc{color:var(--e7)}
+  /* narrow phones: let colored phrases wrap so every lead stays within the kit's 4 lines */
+  @media (max-width:380px){.g,.o,.l,.lc{white-space:normal}}
+
+  .board{--bs:clamp(220px,calc(100vh - 390px),322px);--bs:clamp(220px,calc(100dvh - 390px),322px);position:relative;width:var(--bs);height:var(--bs);flex:none;background:var(--board);border:1.5px solid var(--trayline);border-radius:24px;padding:4px}
+  @media (min-width:500px){.board{--bs:228px}}   /* the kit's card is a fixed 560px tall on wide screens */
+  .board svg.plane{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+  .board text{font-family:Figtree,system-ui,sans-serif;font-weight:700;paint-order:stroke;stroke:var(--board)}
+  .mvp{animation:mvp 1.5s ease-in-out infinite;pointer-events:none}@keyframes mvp{0%,100%{opacity:.45}50%{opacity:1}}
+  .pill{position:absolute;top:10px;right:12px;font:600 13px Figtree,system-ui,sans-serif;color:var(--e3);background:color-mix(in srgb,var(--e3) 14%,var(--board));border:1px solid color-mix(in srgb,var(--e3) 35%,transparent);border-radius:999px;padding:6px 14px;cursor:pointer;transition:opacity .4s}
+  .replay{position:absolute;bottom:10px;right:10px;width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--board) 92%,transparent);border:1px solid var(--trayline);color:var(--lk-muted);font:600 20px/1 Figtree,system-ui,sans-serif;cursor:pointer;transition:opacity .3s;padding:0}
+  .pill.off,.replay.off{opacity:0;pointer-events:none}
+  .board.win{border-color:var(--e1);animation:winring .9s ease-out}
+  @keyframes winring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--e1) 50%,transparent)}100%{box-shadow:0 0 0 16px color-mix(in srgb,var(--e1) 0%,transparent)}}
+  .badge{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:var(--e1);display:flex;align-items:center;justify-content:center;transform:scale(0);opacity:0;pointer-events:none}
+  .badge path{stroke-dasharray:24;stroke-dashoffset:24}
+  .win .badge{animation:winpop .45s cubic-bezier(.2,1.7,.4,1) .08s forwards}.win .badge path{animation:wincheck .35s ease-out .32s forwards}
+  @keyframes winpop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}@keyframes wincheck{to{stroke-dashoffset:0}}
+
+  .picks{display:flex;justify-content:center;gap:7px;margin-top:12px}
+  .mcb{min-width:84px;height:44px;padding:0 14px;border-radius:14px;border:2px solid var(--e7);background:var(--card);color:var(--e7);font:700 21px Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;transition:opacity .3s,background .3s}
+  .mcb.bad{opacity:.3;pointer-events:none}.mcb.good{background:color-mix(in srgb,var(--e7) 16%,var(--card))}.mcb.lock{pointer-events:none}
+  .retry{font:500 14px/1.4 Figtree,system-ui,sans-serif;color:var(--lk-muted);margin-top:4px;min-height:20px;visibility:hidden}.retry.on{visibility:visible}
+  @media (prefers-reduced-motion:reduce){.mvp,.win,.win .badge,.win .badge path{animation:none}.win .badge{transform:none;opacity:1}.win .badge path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<script src="/lesson-kit.js"></script>
+<script>
+(function () {
+  var U = 32, C = 180, ID = [0, 1], NEW = [0.5, 1];            // ID: orange arrow upright; NEW: tilted
+  var ZOOM = [156, 4, 200, 200], WIDE = [156, -60, 264, 264];  // the two camera framings
+  var FP = [[1,1],[2,1],[2,2],[3,2],[3,3],[2,3],[2,4],[4,4],[4,5],[1,5]];
+  var PTS = [[3,2],[1,4],[4,4]], ORDER = [[1,2,0],[2,0,1],[0,2,1]];
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function X(x) { return C + U * x; } function Y(y) { return C - U * y; } function S(v) { return [X(v[0]), Y(v[1])]; }
+  function ap(e, p) { return [p[0] + p[1] * e[0], p[1] * e[1]]; }   // green stays [1,0]; e is the orange arrow
+  function nf(v) { return parseFloat(v.toFixed(2)); }
+  function pair(v) { return '[' + nf(v[0]) + ', ' + nf(v[1]) + ']'; }
+
+  // ---------------- the board: everything on it is drawn from one state object
+  function state(over) {
+    var s = { vb: WIDE.slice(), o: NEW.slice(), basis: 1, vl: 0, f: 1, fe: ID.slice(), orig: 0, q: [0,0,0],
+      ch: PTS.map(function () { return { op: 0, e: NEW.slice() }; }),
+      pt: PTS.map(function () { return { op: 0, e: ID.slice(), ly: 34, link: 0, pink: 0 }; }) };
+    for (var k in over) s[k] = over[k];
+    return s;
+  }
+  function line(a, b, attrs) { return '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" ' + attrs + '/>'; }
+  function arrow(a, b, col, w) {
+    var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 0.5) return '';
+    var ux = dx / L, uy = dy / L, h = Math.min(w * 3, L * 0.7), bx = b[0] - ux * h, by = b[1] - uy * h, hw = h * 0.42;
+    return '<g>' + line(a, [bx, by], 'stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"') +
+      '<polygon fill="' + col + '" points="' + b[0] + ',' + b[1] + ' ' + (bx - uy * hw) + ',' + (by + ux * hw) + ' ' + (bx + uy * hw) + ',' + (by - ux * hw) + '"/></g>';
+  }
+  function label(x, y, size, sw, col, text, extra) {
+    return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" stroke-width="' + sw + '" fill="' + col + '" ' + (extra || '') + '>' + text + '</text>';
+  }
+  function group(op, inner) { return op > 0.005 ? '<g opacity="' + op + '">' + inner + '</g>' : ''; }
+  // the row of copies that reaches a point; home 0..1 flies every copy back into its basis arrow
+  function chain(p, e, home) {
+    var out = '', x = 0, y = 0, k;
+    function copy(v, col) {
+      var a = [x * (1 - home), y * (1 - home)], basis = v[0] === 1 && v[1] === 0 ? v : NEW;
+      var d = [v[0] + (basis[0] - v[0]) * home, v[1] + (basis[1] - v[1]) * home];
+      out += arrow(S(a), S([a[0] + d[0], a[1] + d[1]]), col, 3.2 + 0.6 * home); x += v[0]; y += v[1];
+    }
+    for (k = 0; k < p[0]; k++) copy([1, 0], 'var(--e1)');
+    for (k = 0; k < p[1]; k++) copy(e, 'var(--e2)');
+    return out;
+  }
+  function marker(p) {
+    var a = S(p), arms = [[1,0],[0,-1],[-1,0],[0,1]].map(function (d) { return arrow([a[0] + d[0] * 11, a[1] + d[1] * 11], [a[0] + d[0] * 23, a[1] + d[1] * 23], 'var(--pt)', 2.1); }).join('');
+    return '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="8.5" fill="var(--pt)" stroke="var(--board)" stroke-width="1.4"/>' +
+      '<text x="' + a[0] + '" y="' + (a[1] + 0.5) + '" text-anchor="middle" dominant-baseline="central" font-size="9.5" style="fill:var(--qink);stroke:none">?</text><g class="mvp">' + arms + '</g>';
+  }
+  function draw(node, s) {
+    var v = s.vb, x0 = v[0], y0 = v[1], x1 = v[0] + v[2], y1 = v[1] + v[3], out = '', i;
+    for (i = 0; i <= 7; i++) {   // grid and axes, cut to the camera so nothing is measured outside the board
+      var col = 'stroke="var(--' + (i ? 'grid' : 'axis') + ')" stroke-width="' + (i ? 0.9 : 1.3) + '"';
+      if (X(i) >= x0 && X(i) <= x1) out += line([X(i), y0], [X(i), Math.min(y1, 204)], col);
+      if (Y(i) >= y0 && Y(i) <= y1) out += line([Math.max(x0, 156), Y(i)], [x1, Y(i)], col);
+    }
+    var poly = function (e) { return FP.map(function (p) { return S(ap(e, p)).join(','); }).join(' '); };
+    out += group(s.orig, '<polygon points="' + poly(ID) + '" fill="none" stroke="var(--e4)" stroke-width="1.8" stroke-dasharray="4 4" stroke-linejoin="round"/>');
+    out += group(s.f, '<polygon points="' + poly(s.fe) + '" style="fill:color-mix(in srgb,var(--e4) 30%,transparent)" stroke="var(--e4)" stroke-width="2.1" stroke-linejoin="round"/>');
+    s.ch.forEach(function (c, k) { out += group(c.op, chain(PTS[k], c.e, c.home || 0)); });
+    var g = S([1, 0]), o = S(s.o);
+    out += group(s.basis, arrow(S([0, 0]), g, 'var(--e1)', 3.8) + arrow(S([0, 0]), o, 'var(--e2)', 3.8));
+    out += group(s.vl, label(g[0] + 7, g[1] - 6, 10.5, 2.4, 'var(--e1)', '[1, 0]', 'dominant-baseline="central"') +
+      label(o[0], o[1] - 12, 10.5, 2.4, 'var(--e2)', s.o[0] >= 0.499 ? '[0.5, 1]' : '[0, 1]', 'text-anchor="middle" dominant-baseline="central"'));
+    s.pt.forEach(function (p, k) {
+      var from = S(PTS[k]), now = S(ap(p.e, PTS[k])), moved = p.pink >= 0.999;
+      out += group(p.link, line(from, now, 'stroke="var(--pt)" stroke-width="1.7" stroke-dasharray="2 4" stroke-linecap="round"'));
+      out += group(p.link > 0 ? p.op * 0.8 : 0, '<circle cx="' + from[0] + '" cy="' + from[1] + '" r="5.2" fill="none" stroke="var(--pt)" stroke-width="1.4" stroke-dasharray="2.5 2.2"/>');
+      out += group(p.op, '<circle cx="' + now[0] + '" cy="' + now[1] + '" r="5.2" fill="var(--pt)" stroke="var(--board)" stroke-width="1.4"/>' +
+        label(now[0], now[1] + p.ly, 13.5, 3, moved ? 'var(--e7)' : 'var(--e3)', pair(moved ? ap(NEW, PTS[k]) : PTS[k]), 'text-anchor="middle"'));
+    });
+    s.q.forEach(function (op, k) { out += group(op, marker(PTS[k])); });
+    var svg = node.querySelector('svg.plane'); svg.setAttribute('viewBox', v.join(' ')); svg.innerHTML = out;
+  }
+  // while morphing, things that are fading out stay where they were
+  function mixStates(a, b, t) {
+    var to = JSON.parse(JSON.stringify(b));
+    var from = JSON.parse(JSON.stringify(a));
+    a.pt.forEach(function (p, k) { if (b.pt[k].op === 0 && p.op > 0) to.pt[k] = Object.assign({}, p, { op: 0, link: 0 }); });
+    a.ch.forEach(function (c, k) { if (b.ch[k].op === 0 && c.op > 0) { from.ch[k].home = c.home || 0; to.ch[k] = { op: 0, e: c.e, home: 1 }; } });
+    return t >= 1 ? b : LessonKit.mix(from, to, t);
+  }
+
+  function board(el, s, ms) {
+    var b = document.createElement('div'); b.className = 'board'; b.setAttribute('data-o', 'board');
+    b.innerHTML = '<svg class="plane" role="img" aria-label="Grid with an F shape and two vectors"></svg>' +
+      '<div class="badge"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></div>';
+    b.lkState = s; b.lkMorph = { draw: draw, mix: mixStates, ms: ms };
+    el.appendChild(b); draw(b, s); return b;
+  }
+  // animate a board that is already on screen; stops by itself if the slide is gone or a newer run starts
+  function play(b, to, ms, delay, done) {
+    var from = b.lkState, run = b.run = (b.run || 0) + 1, t0 = null;
+    if (calm) { ms = 0; delay = 0; }
+    function step(ts) {
+      if (b.run !== run || !b.isConnected) return;
+      if (t0 === null) t0 = ts + (delay || 0);
+      var u = ms ? Math.max(0, Math.min(1, (ts - t0) / ms)) : 1, e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      b.lkState = mixStates(from, to, e); draw(b, b.lkState);
+      if (u < 1) requestAnimationFrame(step); else if (done) done();
+    }
+    requestAnimationFrame(step);
+  }
+  function button(parent, cls, html, label) {
+    var n = document.createElement('button'); n.type = 'button'; n.className = cls; n.innerHTML = html; if (label) n.setAttribute('aria-label', label); parent.appendChild(n); return n;
+  }
+
+  // ---------------- states
+  function intro(o) { return state({ vb: ZOOM.slice(), o: o.slice(), vl: 1, f: 0 }); }
+  function asking(k) { var s = state({}); s.pt[k].op = 1; s.q[k] = 1; return s; }
+  function whole(e) {
+    var s = state({ o: e.slice(), fe: e.slice(), orig: 0.45 });
+    s.pt.forEach(function (p) { p.op = 1; p.ly = 23; p.e = e.slice(); p.pink = e[0] === NEW[0] ? 1 : 0; });
+    return s;
+  }
+
+  // ---------------- puzzle: pick where the point ends up (retry until right, then watch it happen)
+  function puzzle(k) {
+    return function (el) {
+      var b = board(el, asking(k)), solved = false;
+      var hint = button(b, 'pill', 'Hint');
+      var picks = document.createElement('div'); picks.className = 'picks'; el.appendChild(picks);
+      var retry = document.createElement('div'); retry.className = 'retry'; retry.textContent = 'Not quite, try again.'; el.appendChild(retry);
+      var p = PTS[k], opts = [[p[0] - p[1] * 0.5, p[1]], p, ap(NEW, p)];
+      function copy() { return JSON.parse(JSON.stringify(b.lkState)); }
+      hint.onclick = function () { if (solved) return; var s = copy(); s.ch[k] = { op: 0.4, e: NEW.slice() }; play(b, s, 500); hint.classList.add('off'); };
+      ORDER[k].forEach(function (j) {
+        var c = button(picks, 'mcb', pair(opts[j]));
+        c.onclick = function () {
+          if (solved) return;
+          if (j !== 2) { c.classList.add('bad'); retry.classList.add('on'); return; }
+          solved = true; c.classList.add('good'); retry.classList.remove('on'); hint.classList.add('off'); b.classList.add('win');
+          [].forEach.call(picks.children, function (n) { n.classList.add('lock'); });
+          // 1. the copies appear along the old grid and the two basis arrows fade out
+          var one = copy(); one.q[k] = 0; one.basis = 0; one.ch[k] = { op: 1, e: ID.slice() }; one.pt[k].op = 0;
+          var start = copy(); start.q[k] = 0; start.ch[k] = { op: 0, e: ID.slice() }; b.lkState = start; draw(b, start);
+          play(b, one, 1000, 700, function () {
+            // 2. the orange copies tilt and carry the point to its new location
+            var two = copy(); two.ch[k].e = NEW.slice(); two.pt[k] = { op: 1, e: NEW.slice(), ly: 23, link: 0.75, pink: 1 };
+            var mid = copy(); mid.pt[k] = { op: 1, e: ID.slice(), ly: 23, link: 0.75, pink: 0 }; b.lkState = mid;
+            play(b, two, 1100, 350);
+          });
+        };
+      });
+    };
+  }
+
+  var INTRO = 'Let’s now move the <span class="o">orange vector</span> from <span class="o">[0, 1]</span> to <span class="o">[0.5, 1]</span>. What changes when we use coordinates to reach a point like we did before?';
+  function replayable(b, restart, end, ms) {
+    var r = button(b, 'replay off', '&#8635;', 'Replay');
+    function run(delay) { r.classList.add('off'); play(b, end, ms, delay, function () { r.classList.remove('off'); }); }
+    r.onclick = function () { b.lkState = restart(); draw(b, b.lkState); run(350); };
+    return { show: function () { r.classList.remove('off'); }, run: run };
+  }
+
+  LessonKit.create({
+    title: 'Linear transformations and matrices',
+    finish: { label: 'Next lesson', href: '/' },
+    slides: [
+      { id: 'tilt-before', kind: 'content', section: 'transform', next: 'Play', lead: INTRO, holdLead: true,
+        visual: function (el) { board(el, intro(ID)); } },
+      { id: 'tilt-after', kind: 'content', lead: INTRO, holdLead: true,
+        visual: function (el) { var b = board(el, intro(NEW), 1100); replayable(b, function () { return intro(ID); }, intro(NEW), 1100).show(); } },
+      { id: 'point-32', kind: 'content',
+        lead: 'Take the point with <span class="l">coordinates [3, 2]</span>. The instructions call for 3 copies of the <span class="g">green vector</span> and 2 copies of the new <span class="o">orange vector</span>. What new <span class="lc">location</span> is this?',
+        visual: puzzle(0) },
+      { id: 'point-14', kind: 'content', lead: 'Where does the point with <span class="l">coordinate</span> <span class="l">[1, 4]</span> end up?', visual: puzzle(1) },
+      { id: 'point-44', kind: 'content', lead: 'One more point with <span class="l">coordinate</span> <span class="l">[4, 4]</span>. Where do we end up?', visual: puzzle(2) },
+      { id: 'name-it', kind: 'content', lead: 'This is an example of a <b>linear transformation</b>.',
+        visual: function (el) { var b = board(el, whole(ID)); replayable(b, function () { return whole(ID); }, whole(NEW), 1500).run(950); } },
+      { id: 'name-it-2', kind: 'content',
+        lead: 'It maps any point with <span class="l">coordinates [x, y]</span> to a new <span class="lc">location</span> using the same instructions: x <span class="g">green vectors</span> combined with y <span class="o">orange vectors.</span>',
+        visual: function (el) { board(el, whole(NEW), 900); } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

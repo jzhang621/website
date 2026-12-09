@@ -16,6 +16,13 @@
    Common fields: id, section (progress chunk; a check without one joins the section before it), next (button label).
    Objects that should glide between slides carry the same data-o="name" on both slides.
 
+   Morphing (opt-in). If the shared object can draw itself from numbers, the kit morphs it instead of cross-fading.
+   On the data-o element set:
+     node.lkState = { ...numbers, arrays, objects }      how the object looks now (keep it current if it changes)
+     node.lkMorph = { draw(node, state), ms?, mix? }     draw any state into node (node may be a copy of the element,
+                                                         so find parts inside node, never by id)
+   The kit blends from the old slide's lkState to the new one's and calls draw on every frame.
+
    Add ?dev to the URL to run the self-check after every slide settles (see devCheck). */
 (function (global) {
   'use strict';
@@ -135,6 +142,18 @@
   }
   function reducedMotion() { return !!(global.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
 
+  // blend two states: numbers move smoothly, anything else switches at the end
+  function mix(a, b, t) {
+    if (t >= 1) return b;
+    if (typeof a === 'number' && typeof b === 'number') return a + (b - a) * t;
+    if (a && b && typeof a === 'object' && typeof b === 'object') {
+      var o = Array.isArray(b) ? [] : {};
+      Object.keys(b).forEach(function (k) { o[k] = k in a ? mix(a[k], b[k], t) : b[k]; });
+      return o;
+    }
+    return a;
+  }
+
   // ------------------------------------------------------------------ the kit
   function create(cfg) {
     var T = TOKENS, slides = (cfg && cfg.slides) || [];
@@ -161,7 +180,7 @@
       var s = slides[i]; cur = i; answered = false; head.innerHTML = ''; stage.innerHTML = '';
       ctx = { slide: s, index: i, kit: api, card: card };
       if (s.title) { var ti = el('h2', 'lk-title', head, s.title); ti.setAttribute('data-o', 'lk-title'); }
-      if (s.lead) el('p', 'lk-lead', head, s.lead);
+      if (s.lead) { var ld = el('p', 'lk-lead', head, s.lead); if (s.holdLead) ld.setAttribute('data-o', 'lk-lead'); }
       if (s.kind === 'free') {
         var fr = el('div', 'lk-free', stage); s.build(fr, ctx);
       } else {
@@ -300,12 +319,24 @@
       olds.forEach(function (c) { c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: M.fade, fill: 'forwards' }); });
       render(i);
       head.style.opacity = stage.style.opacity = '0';
-      var tg = shared(card), pairs = [], anims = [];
+      var tg = shared(card), pairs = [], anims = [], morphs = [];
       Object.keys(gh).forEach(function (id) {
         var g = gh[id], t = tg[id];
         if (t && id === 'lk-title' && t.n.textContent !== src[id].n.textContent) t = null; // different words: fade, don't glide
         if (!t) { anims.push(g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: M.fade, fill: 'forwards' })); return; }
         t.n.style.visibility = 'hidden';
+        var spec = t.n.lkMorph, was = src[id].n.lkState;
+        if (spec && was) {
+          // morph: one copy of the new object, redrawn from the old state to the new one while its box moves
+          var m = ghost(t.n, src[id].r); ov.appendChild(m); g.remove();
+          var r0 = src[id].r, r1 = t.r;
+          var anim = m.animate([{ left: r0.left + 'px', top: r0.top + 'px', width: r0.width + 'px', height: r0.height + 'px' }, { left: r1.left + 'px', top: r1.top + 'px', width: r1.width + 'px', height: r1.height + 'px' }],
+            { duration: spec.ms || M.glide, delay: M.fade, easing: M.ease, fill: 'both' });
+          spec.draw(m, was);
+          morphs.push({ copy: m, spec: spec, from: was, node: t.n, anim: anim });
+          anims.push(anim); pairs.push({ id: id, copy: m, target: t.n });
+          return;
+        }
         var a = src[id].r, b = t.r, same = Math.abs(a.width - b.width) < 0.5 && Math.abs(a.height - b.height) < 0.5 &&
           src[id].n.textContent === t.n.textContent && src[id].n.className === t.n.className && src[id].n.innerHTML === t.n.innerHTML;
         var timing = { duration: M.glide, delay: M.fade, easing: M.ease, fill: 'both' };
@@ -323,7 +354,16 @@
       });
       var fadeIn = [head, stage].map(function (n) { return n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: M.fade, delay: M.fade, fill: 'backwards' }); });
       head.style.opacity = stage.style.opacity = '';
+      (function frame() {
+        if (!busy) return;
+        morphs.forEach(function (m) {
+          var p = m.anim.effect.getComputedTiming().progress;
+          if (p != null) m.spec.draw(m.copy, (m.spec.mix || mix)(m.from, m.node.lkState, p));
+        });
+        if (morphs.length) requestAnimationFrame(frame);
+      })();
       Promise.all(anims.concat(fadeIn).map(function (a) { return a.finished; })).then(function () {
+        morphs.forEach(function (m) { m.spec.draw(m.copy, m.node.lkState); });
         // hand-off: the copy must sit exactly on the real element before it is swapped in
         var deltas = pairs.map(function (p) {
           var a = p.copy.getBoundingClientRect(), b = p.target.getBoundingClientRect();
@@ -485,5 +525,5 @@
     return G;
   }
 
-  global.LessonKit = { create: create, TOKENS: TOKENS, version: 1 };
+  global.LessonKit = { create: create, mix: mix, TOKENS: TOKENS, version: 1 };
 })(window);
