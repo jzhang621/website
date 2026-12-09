@@ -85,7 +85,7 @@ const quotes = [
 export default function Home() {
   return (
     <main className="mx-auto max-w-5xl px-5 pb-24 pt-8 sm:px-8">
-      <header className="flex items-center justify-end gap-5 text-sm font-semibold text-[var(--muted)]">
+      <header className="flex items-center justify-end gap-5 font-mono text-[13px] font-medium text-[var(--muted)]">
         <a href="https://github.com/jzhang621" className="underline-offset-4 hover:text-[var(--ink)] hover:underline">
           GitHub
         </a>
@@ -97,23 +97,19 @@ export default function Home() {
         </a>
       </header>
 
-      <section className="pb-12 pt-14 sm:pt-20">
-        <div className="flex items-center gap-4 sm:gap-6">
-          <span className="h-px flex-1 bg-[var(--line)]" aria-hidden />
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">Jimmy Zhang</h1>
-          <span className="h-px flex-1 bg-[var(--line)]" aria-hidden />
-        </div>
-        <p className="mt-3 text-center text-sm font-bold uppercase tracking-widest text-[var(--muted)]">
+      <section className="mb-10 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-[var(--line)] pb-10 pt-14 sm:pt-20">
+        <h1 className="text-5xl font-semibold leading-none tracking-[-0.045em] sm:text-[76px]">Jimmy Zhang</h1>
+        <p className="font-mono text-[13px] font-medium text-[var(--muted)] sm:mb-2">
           Portfolio for Brilliant&rsquo;s Learning Designer roles
         </p>
       </section>
 
       <article className="work-card grid gap-8 p-5 sm:p-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="flex flex-col gap-5">
-          <p className="text-xs font-bold uppercase tracking-widest text-[var(--muted)]">
+          <p className="font-mono text-xs font-medium uppercase tracking-wider text-[var(--muted)]">
             Hello Interview &middot; primary author
           </p>
-          <h2 className="text-3xl font-extrabold leading-tight tracking-tight">
+          <h2 className="text-3xl font-semibold leading-[1.08] tracking-[-0.03em] sm:text-4xl">
             An interactive data structures and algorithms course
           </h2>
           <a
@@ -135,7 +131,7 @@ export default function Home() {
           {tiles.map((t) => (
             <li key={t.title}>
               <a href={t.href} className="block">
-                <div className="flex aspect-[4/3] items-center overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--bg)]">
+                <div className="flex aspect-[4/3] items-center overflow-hidden rounded-md border border-[var(--line)] bg-[var(--bg)]">
                   <Image
                     src={t.src}
                     alt={t.alt}
@@ -145,7 +141,7 @@ export default function Home() {
                     className="h-auto w-full"
                   />
                 </div>
-                <span className="mt-2 block text-sm font-bold">{t.title} &#8599;</span>
+                <span className="mt-2 block text-sm font-semibold">{t.title} &#8599;</span>
               </a>
             </li>
           ))}
@@ -155,13 +151,13 @@ export default function Home() {
       <section aria-label="Interactive lessons" className="mt-14">
         <div className="mb-8 flex items-center gap-4">
           <span className="h-px flex-1 bg-[var(--line)]" aria-hidden />
-          <h2 className="text-xs font-bold uppercase tracking-widest text-[var(--muted)]">Interactive lessons</h2>
+          <h2 className="font-mono text-xs font-medium uppercase tracking-wider text-[var(--muted)]">Interactive lessons</h2>
           <span className="h-px flex-1 bg-[var(--line)]" aria-hidden />
         </div>
         <div className="grid items-start gap-8 md:grid-cols-2 lg:grid-cols-3 md:justify-items-center">
         {lessons.map((l) => (
           <Link key={l.href} href={l.href} className="lesson-card group mx-auto flex w-full max-w-[340px] flex-col">
-            <h3 className="px-1 text-xl font-extrabold leading-tight tracking-tight md:min-h-[3.1rem]">
+            <h3 className="px-1 text-xl font-semibold leading-tight tracking-[-0.02em] md:min-h-[3.1rem]">
               {l.title.slice(0, l.title.lastIndexOf(" ") + 1)}
               <span className="whitespace-nowrap">
                 {l.title.slice(l.title.lastIndexOf(" ") + 1)}

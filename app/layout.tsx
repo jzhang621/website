@@ -4,11 +4,18 @@ import "./globals.css";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
-const figtree = localFont({
-  src: "./fonts/Figtree.woff2",
-  weight: "300 900",
+const spaceGrotesk = localFont({
+  src: "./fonts/SpaceGrotesk.woff2",
+  weight: "300 700",
   display: "swap",
-  variable: "--font-figtree",
+  variable: "--font-space-grotesk",
+});
+
+const jetbrainsMono = localFont({
+  src: "./fonts/JetBrainsMono.woff2",
+  weight: "100 800",
+  display: "swap",
+  variable: "--font-jetbrains-mono",
 });
 
 export const metadata: Metadata = {
@@ -21,7 +28,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={figtree.variable}>
+    <html lang="en" className={`${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
       <body className="font-sans">
         {children}
         <Analytics />

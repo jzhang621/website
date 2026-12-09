@@ -3,22 +3,22 @@
 @tailwind utilities;
 
 :root {
-  --bg: #fbfaf6;
+  --bg: #f6f7f5;
   --card: #ffffff;
-  --line: #e7e4da;
-  --ink: #1b1d1a;
-  --muted: #62665f;
-  --accent: #3f5bd9;
+  --line: #dde1dc;
+  --ink: #121513;
+  --muted: #5b625d;
+  --accent: #2f6fe4;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #14150f;
-    --card: #1c1d17;
-    --line: #2f3128;
-    --ink: #f1efe6;
-    --muted: #a6a99d;
-    --accent: #8ea2ff;
+    --bg: #111312;
+    --card: #181b19;
+    --line: #2b302c;
+    --ink: #eef1ee;
+    --muted: #9ba39d;
+    --accent: #7ea3ff;
   }
 }
 
@@ -42,7 +42,7 @@ a:focus-visible {
 .work-card {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 28px;
+  border-radius: 10px;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -59,7 +59,7 @@ a:focus-visible {
 .lesson-card {
   /* no card surface: the phone preview sits straight on the page, so there are two tones instead of three */
   background: transparent;
-  border-radius: 28px;
+  border-radius: 10px;
   transition: transform 0.2s ease;
 }
 
@@ -78,7 +78,7 @@ a:focus-visible {
 
 .phone {
   border: 1px solid var(--line);
-  border-radius: 26px;
+  border-radius: 10px;
   overflow: hidden;
   background: var(--bg);
 }
