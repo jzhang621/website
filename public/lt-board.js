@@ -8,7 +8,8 @@
    State (all numbers blend; strings switch at the end):
      vb [x,y,w,h] camera   look {...} line widths and sizes   shape [[x,y]...] the F   f/fe F opacity and its orange vector
      orig/origE dashed outline of the F and its orange vector   basis/o the two arrows' opacity and the orange arrow
-     vl/oLabel arrow labels   ch[] arrow chains {p, op, e, home}   pt[] points {p, op, e, ly, link, pink}   q[] "?" markers {p, op} */
+     vl/oLabel/vlAt arrow labels ('tip' or 'side')   ch[] arrow chains {p, op, e, home, fade}
+     pt[] points {p, op, e, ly, lx?, anchor?, r?, size?, sw?, lop? (label opacity), link, pink}   q[] markers {p, op, kind?: '?' or 'dot'} */
 (function (global) {
   'use strict';
   var U = 32, C = 180;
@@ -38,7 +39,7 @@
   function copy(s) { return JSON.parse(JSON.stringify(s)); }
 
   function state(over) {
-    var s = { vb: [156, -60, 264, 264], look: Object.assign({}, LOOK), shape: [], o: [0, 1], oLabel: '[0, 1]', basis: 1, vl: 0,
+    var s = { vb: [156, -60, 264, 264], look: Object.assign({}, LOOK), shape: [], o: [0, 1], oLabel: '[0, 1]', vlAt: 'tip', basis: 1, vl: 0,
       f: 1, fe: [0, 1], orig: 0, origE: [0, 1], ch: [], pt: [], q: [] };
     for (var k in over) s[k] = over[k];
     return s;
@@ -88,16 +89,21 @@
     s.ch.forEach(function (c) { out += group(c.op, chain(c.p, c.e, c.home || 0, s.o, L.chainW)); });
     var g = S([1, 0]), o = S(s.o);
     out += group(s.basis, arrow(S([0, 0]), g, 'var(--e1)', L.basisW) + arrow(S([0, 0]), o, 'var(--e2)', L.basisW));
-    out += group(s.vl, label(g[0] + 7, g[1] - 6, L.label, 2.4, 'var(--e1)', '[1, 0]', 'dominant-baseline="central"') +
+    if (s.vlAt === 'side') out += group(s.vl, label(g[0] + 7, Y(0) - 3, L.label, 2.4, 'var(--e1)', '[1, 0]', 'text-anchor="start"') +
+      label(X(0) + 8, o[1] + 2, L.label, 2.4, 'var(--e2)', s.oLabel, 'text-anchor="start"'));
+    else out += group(s.vl, label(g[0] + 7, g[1] - 6, L.label, 2.4, 'var(--e1)', '[1, 0]', 'dominant-baseline="central"') +
       label(o[0], o[1] - 12, L.label, 2.4, 'var(--e2)', s.oLabel, 'text-anchor="middle" dominant-baseline="central"'));
     s.pt.forEach(function (p) {
-      var from = S(p.p), at = ap(p.e, p.p), now = S(at), moved = p.pink >= 0.999;
+      var from = S(p.p), at = ap(p.e, p.p), now = S(at), moved = p.pink >= 0.999, r = p.r || L.ptR;
       out += group(p.link, line(from, now, 'stroke="var(--pt)" stroke-width="1.7" stroke-dasharray="2 4" stroke-linecap="round"'));
-      out += group(p.link > 0 ? p.op * 0.8 : 0, '<circle cx="' + from[0] + '" cy="' + from[1] + '" r="' + L.ptR + '" fill="none" stroke="var(--pt)" stroke-width="1.4" stroke-dasharray="2.5 2.2"/>');
-      out += group(p.op, '<circle cx="' + now[0] + '" cy="' + now[1] + '" r="' + L.ptR + '" fill="var(--pt)" stroke="var(--board)" stroke-width="1.4"/>' +
-        label(now[0], now[1] + p.ly, L.ptLabel, L.ptStroke, moved ? 'var(--e7)' : 'var(--e3)', pair(moved ? at : p.p), 'text-anchor="middle"'));
+      out += group(p.link > 0 ? p.op * 0.8 : 0, '<circle cx="' + from[0] + '" cy="' + from[1] + '" r="' + r + '" fill="none" stroke="var(--pt)" stroke-width="1.4" stroke-dasharray="2.5 2.2"/>');
+      out += group(p.op, '<circle cx="' + now[0] + '" cy="' + now[1] + '" r="' + r + '" fill="var(--pt)" stroke="var(--board)" stroke-width="1.4"/>');
+      out += group(p.op * (p.lop == null ? 1 : p.lop), label(now[0] + (p.lx || 0), now[1] + p.ly, p.size || L.ptLabel, p.sw || L.ptStroke, moved ? 'var(--e7)' : 'var(--e3)', pair(moved ? at : p.p), 'text-anchor="' + (p.anchor || 'middle') + '"'));
     });
-    s.q.forEach(function (m) { out += group(m.op, marker(m.p)); });
+    s.q.forEach(function (m) {
+      var a = S(m.p);
+      out += group(m.op, m.kind === 'dot' ? '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="5" fill="var(--pt)" stroke="var(--board)" stroke-width="1.4"/>' : marker(m.p));
+    });
     var svg = node.querySelector('svg.plane'); svg.setAttribute('viewBox', v.join(' ')); svg.innerHTML = out;
   }
 
@@ -106,7 +112,7 @@
     if (t >= 1) return b;
     var from = copy(a), to = copy(b);
     a.pt.forEach(function (p, k) { if (b.pt[k] && b.pt[k].op === 0 && p.op > 0) to.pt[k] = Object.assign({}, p, { op: 0, link: 0 }); });
-    a.ch.forEach(function (c, k) { if (b.ch[k] && b.ch[k].op === 0 && c.op > 0) { from.ch[k].home = c.home || 0; to.ch[k] = Object.assign({}, c, { op: 0, home: 1 }); } });
+    a.ch.forEach(function (c, k) { if (b.ch[k] && b.ch[k].op === 0 && c.op > 0) { from.ch[k].home = c.home || 0; to.ch[k] = Object.assign({}, c, { op: 0, home: c.fade ? 0 : 1 }); } });
     return LessonKit.mix(from, to, t);
   }
 

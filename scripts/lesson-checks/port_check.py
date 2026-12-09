@@ -20,6 +20,8 @@ QUIET, LIMIT, MOVES, SLACK = 1700, 15000, 8, 400   # ms unchanged = settled; giv
 LIB = r'''
 window.__pc = (() => {
   const SHAPES = 'line,polygon,circle,rect,path,text';
+  const blank = n => { if (n.tagName === 'text' || n.tagName === 'g') return false; const c = getComputedStyle(n);
+      return (c.fill === 'none' || c.fillOpacity === '0') && (c.stroke === 'none' || c.strokeOpacity === '0'); };   // draws nothing
   const up = n => n.parentNode && (n.parentNode.host || n.parentNode);
   const opacity = n => { let o = 1; for (; n && n.nodeType === 1; n = up(n)) { const c = getComputedStyle(n);
       if (c.display === 'none' || c.visibility === 'hidden') return 0; if (!n.classList.contains('mvp')) o *= +c.opacity; } return o; };
@@ -32,7 +34,7 @@ window.__pc = (() => {
       const vb = (svg.getAttribute('viewBox') || '0 0 0 0').split(' ').map(Number);
       const mine = [];
       svg.querySelectorAll(SHAPES).forEach(n => {
-        const o = opacity(n); if (o < 0.05) return;
+        const o = opacity(n); if (o < 0.05 || blank(n)) return;
         const c = getComputedStyle(n), a = k => +n.getAttribute(k); let g;
         if (n.tagName === 'line') {
           const [x1, y1, x2, y2] = [a('x1'), a('y1'), a('x2'), a('y2')];
@@ -67,13 +69,13 @@ window.__pc = (() => {
   }
   const buttons = el => [...el.querySelectorAll('button')].filter(b => !b.closest('header') && opacity(b) > 0.5 && b.getBoundingClientRect().width > 0)
       .map(b => (b.getAttribute('aria-label') || b.textContent).trim());
-  // shape positions only (no color or opacity), across the page and its transition overlays
+  // shape positions and opacity (no color), across the page and its transition overlays: fades count as motion
   function geometry(sec, isNew) {
     let s = '';
     const scan = el => el.querySelectorAll('svg').forEach(svg => {
       if (getComputedStyle(svg).visibility === 'hidden' || (svg.getRootNode().host && svg.getRootNode().host.hidden)) return;
       s += svg.getAttribute('viewBox') || '';
-      svg.querySelectorAll('g,' + SHAPES).forEach(n => { if (opacity(n) < 0.05) return; for (const k of ['x','y','x1','y1','x2','y2','cx','cy','points','d','transform']) {
+      svg.querySelectorAll('g,' + SHAPES).forEach(n => { const o = opacity(n); if (o < 0.05 || blank(n)) return; if (n.tagName !== 'g') s += 'o' + Math.round(o * 10) + ';'; for (const k of ['x','y','x1','y1','x2','y2','cx','cy','points','d','transform']) {
         const v = n.getAttribute(k); if (v) s += v.replace(/-?\d+\.\d+/g, m => (+m).toFixed(1)) + ';'; } });
     });
     scan(document); if (!isNew) scan(R[sec]);
@@ -110,6 +112,8 @@ class Side:
                                                                  body=src.replace(mutate['find'], mutate['replace'], 1)))
         pg.goto(f'{base}/{name}'); pg.wait_for_timeout(1500); pg.evaluate(LIB)
         if not isNew: pg.click(f'#h0 .seg[data-t="{self.sec}"]')
+        elif spec['port'].get('start', 1) > 1:
+            pg.evaluate(f"LessonKit.current.go({spec['port']['start'] - 1})")
         self.settle()
 
     def snap(self): return self.pg.evaluate('([n, s]) => __pc.snap(n, s)', [self.isNew, self.sec])
@@ -125,6 +129,15 @@ class Side:
     def do(self, action):
         scope = self.pg.locator('.lk-card' if self.isNew else f'#h{self.sec}')
         if action == 'next': target = scope.locator('.lk-next' if self.isNew else '#next')
+        elif 'drag' in action:   # drag in the drawing's own coordinates: {"drag": [[x1, y1], [x2, y2]]}
+            pts = self.pg.evaluate('''([isNew, sec, pts]) => {
+                const svg = isNew ? [...document.querySelectorAll('.lk-card svg.plane')].pop() : R[sec].getElementById('sv');
+                const m = svg.getScreenCTM(); return pts.map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]); }''',
+                [self.isNew, self.sec, action['drag']])
+            self.pg.evaluate('([s, n]) => __pc.record(s, n)', [self.sec, self.isNew])
+            m = self.pg.mouse; m.move(*pts[0]); m.down()
+            for i in range(1, 11): m.move(pts[0][0] + (pts[1][0] - pts[0][0]) * i / 10, pts[0][1] + (pts[1][1] - pts[0][1]) * i / 10); self.pg.wait_for_timeout(30)
+            m.up(); snap = self.settle(); return snap, self.pg.evaluate('__pc.stop()')
         else: target = scope.locator(f'button[aria-label="{action["tap"]}"], button:text-is("{action["tap"]}")')
         self.pg.evaluate('([s, n]) => __pc.record(s, n)', [self.sec, self.isNew])
         target.first.click(timeout=5000)
@@ -144,7 +157,7 @@ def run(browser, base, spec, mutate=None, verbose=True):
             if not actions: o, n, om, nm = old.snap(), new.snap(), None, None
             for a in actions:
                 (o, om), (n, nm) = old.do(a), new.do(a)
-                tapped.add('next' if a == 'next' else a['tap'])
+                tapped.add('next' if a == 'next' else a.get('tap', 'drag'))
         except Exception as e:
             fails.append(f'{name}: could not do the step ({str(e).splitlines()[0]})'); break
         offered.update(o['buttons'])

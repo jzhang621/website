@@ -18,6 +18,19 @@
   .replay{position:absolute;bottom:10px;right:10px;width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--board) 92%,transparent);border:1px solid var(--trayline);color:var(--lk-muted);font:600 20px/1 Figtree,system-ui,sans-serif;cursor:pointer;transition:opacity .3s;padding:0}
   .pill.off,.replay.off{opacity:0;pointer-events:none}
 
+  /* section 1: stepper row and drag pill, copied from the original lesson */
+  :root{--font:Figtree,system-ui,-apple-system,'Segoe UI',sans-serif;--muted:var(--lk-muted)}
+.row{display:flex;align-items:center;gap:7px;transition:opacity .3s}
+.stp{display:flex;flex-direction:row;align-items:center;gap:2px;--c:var(--e1)}.stp.o{--c:var(--e2)}.stp button{all:unset;box-sizing:border-box;width:24px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font:700 19px var(--font);color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}.stp button:active{background:color-mix(in srgb,var(--c) 26%,transparent)}.stp.lock button{opacity:.35;pointer-events:none}.stp .val{box-sizing:border-box;width:34px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:700 22px var(--font);font-variant-numeric:tabular-nums;background:var(--card);border:2px solid var(--c);color:var(--c)}
+.t{font:600 17px var(--font);color:var(--muted)}.p{font:600 20px var(--font);color:var(--muted);margin:0 2px}
+.vec{display:flex;align-items:stretch;gap:2px}
+.vec .br{width:5px;border:2.2px solid currentColor;opacity:.8}.vec .br.l{border-right:none;border-radius:4px 0 0 4px}.vec .br.r{border-left:none;border-radius:0 4px 4px 0}
+.vec .n{display:flex;flex-direction:column;gap:1px;font:700 16px/1.2 var(--font);text-align:center;min-width:1.4ch}
+.vec.g{color:var(--e1)}.vec.o{color:var(--e2)}
+@media (max-width:360px){.stp button,.stp .val{width:34px}.t{font-size:15px}.row{gap:5px}}
+.dpill{pointer-events:none;position:absolute;top:10px;right:12px;z-index:4;font:600 13px var(--font);color:var(--e3);background:color-mix(in srgb,var(--e3) 14%,var(--board));border:1px solid color-mix(in srgb,var(--e3) 35%,transparent);border-radius:999px;padding:6px 14px;transition:opacity .4s}.dpill.off{opacity:0}
+.p{color:var(--e4);font-weight:700;white-space:nowrap}
+  .row{margin-top:16px}.dpill.off{opacity:0}
   .picks{display:flex;justify-content:center;gap:7px;margin-top:12px}
   .mcb{min-width:84px;height:44px;padding:0 14px;border-radius:14px;border:2px solid var(--e7);background:var(--card);color:var(--e7);font:700 21px Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;transition:opacity .3s,background .3s}
   .mcb.bad{opacity:.3;pointer-events:none}.mcb.good{background:color-mix(in srgb,var(--e7) 16%,var(--card))}.mcb.lock{pointer-events:none}
@@ -78,15 +91,91 @@
           var start = copy(b.lkState); start.q[k].op = 0; start.ch[k] = { p: PTS[k], op: 0, e: ID.slice() }; draw(b, start);
           play(b, one, 1000, 700, function () {
             // 2. the orange copies tilt and carry the point to its new location
-            var two = copy(b.lkState); two.ch[k].e = NEW.slice(); two.pt[k] = { p: PTS[k], op: 1, e: NEW.slice(), ly: 23, link: 0.75, pink: 1 };
-            var mid = copy(b.lkState); mid.pt[k] = { p: PTS[k], op: 1, e: ID.slice(), ly: 23, link: 0.75, pink: 0 }; draw(b, mid);
-            play(b, two, 1100, 350);
+            var two = copy(b.lkState); two.ch[k].e = NEW.slice(); two.pt[k] = { p: PTS[k], op: 1, lop: 0, e: NEW.slice(), ly: 23, link: 0.75, pink: 1 };
+            var mid = copy(b.lkState); mid.pt[k] = { p: PTS[k], op: 1, lop: 0, e: ID.slice(), ly: 23, link: 0.75, pink: 0 }; draw(b, mid);
+            // 3. the new location's label fades in
+            play(b, two, 1100, 350, function () { var three = copy(b.lkState); three.pt[k].lop = 1; play(b, three, 600); });
           });
         };
       });
     };
   }
 
+  // ================= section 1: coordinates are instructions
+  var S1LOOK = { grid: 0.8, axis: 1.2, fStroke: 1.6, basisW: 3, chainW: 2.4, label: 10.5, ptR: 4, ptLabel: 10.5, ptStroke: 2.4 };
+  var P1 = [{ p: [3,2], lab: [8,3,'start'] }, { p: [1,4], lab: [-8,3,'end'] }, { p: [4,4], lab: [8,3,'start'] }];
+  function s1(over) {
+    return B.state(Object.assign({ vb: ZOOM.slice(), look: Object.assign({}, S1LOOK), shape: FP, o: ID.slice(), fe: ID.slice(), vlAt: 'side', basis: 0, f: 1,
+      ch: P1.map(function () { return { p: [1, 1], op: 0, e: ID.slice(), fade: 1 }; }).concat([{ p: [2, 2], op: 0, e: ID.slice(), fade: 1 }]),
+      pt: P1.map(function (P) { return { p: P.p, op: 0, e: ID.slice(), lx: P.lab[0], ly: P.lab[1], anchor: P.lab[2], link: 0, pink: 0 }; })
+        .concat([{ p: [2, 2], op: 0, e: ID.slice(), lx: 9, ly: 3, anchor: 'start', r: 5, size: 11, link: 0, pink: 0 }]),
+      q: P1.map(function (P) { return { p: P.p, op: 0, kind: 'dot' }; }) }, over));
+  }
+  function s1intro() { return s1({ basis: 1, vl: 1, f: 0 }); }
+  function s1combine(at) { var s = s1({ f: 0 }); s.ch[3].op = 1; s.ch[3].p = at.slice(); s.pt[3].op = 1; s.pt[3].p = at.slice(); return s; }
+  function s1ask(k) { var s = s1({}); for (var j = 0; j < k; j++) s.pt[j].op = 0.5; s.ch[k].op = 1; s.q[k].op = 1; return s; }
+  function s1done() { var s = s1({}); s.pt.forEach(function (p, j) { if (j < 3) p.op = 1; }); s.ch[3].op = 1; s.ch[3].p = [3, 2]; return s; }
+
+  function dragPoint(el) {
+    var b = board(el, s1combine([2, 2]), 1000), svg = b.querySelector('svg.plane'), on = false;
+    var pill = document.createElement('div'); pill.className = 'dpill'; pill.textContent = 'Drag the point'; b.appendChild(pill);
+    svg.style.touchAction = 'none';
+    function move(e) {
+      var m = svg.getScreenCTM().inverse(), x = m.a * e.clientX + m.c * e.clientY + m.e, y = m.b * e.clientX + m.d * e.clientY + m.f;
+      var at = [Math.max(0, Math.min(5, Math.round((x - 180) / 32))), Math.max(0, Math.min(5, Math.round((180 - y) / 32)))];
+      var s = copy(b.lkState); if (s.pt[3].p[0] === at[0] && s.pt[3].p[1] === at[1]) return;
+      s.ch[3].p = at; s.pt[3].p = at; s.pt[3].lx = at[0] >= 4 ? -9 : 9; s.pt[3].anchor = at[0] >= 4 ? 'end' : 'start'; draw(b, s);
+    }
+    svg.addEventListener('pointerdown', function (e) { on = true; pill.classList.add('off'); try { svg.setPointerCapture(e.pointerId); } catch (x) {} move(e); e.preventDefault(); });
+    svg.addEventListener('pointermove', function (e) { if (on) move(e); });
+    ['pointerup', 'pointercancel'].forEach(function (n) { svg.addEventListener(n, function () { on = false; }); });
+  }
+
+  function stepper(cls, lbl) {
+    return '<div class="stp ' + cls + '"><button type="button" class="dn" aria-label="Remove one ' + lbl + ' vector">\u2212</button><span class="val" aria-live="polite">1</span>' +
+      '<button type="button" class="up" aria-label="Add one ' + lbl + ' vector">+</button></div>';
+  }
+  function vec(cls, a, c) { return '<div class="vec ' + cls + '"><span class="br l"></span><span class="n"><i style="font-style:normal">' + a + '</i><i style="font-style:normal">' + c + '</i></span><span class="br r"></span></div>'; }
+  function countPuzzle(k) {
+    return function (el) {
+      var b = board(el, s1ask(k), k ? undefined : 1000), val = [1, 1], solved = false, timer = 0;
+      var row = document.createElement('div'); row.className = 'row';
+      row.innerHTML = stepper('g', 'green') + '<span class="t">&times;</span>' + vec('g', 1, 0) + '<span class="p">+</span>' + stepper('o', 'orange') + '<span class="t">&times;</span>' + vec('o', 0, 1);
+      el.appendChild(row);
+      var retry = document.createElement('div'); retry.className = 'retry'; retry.textContent = 'Not quite, try again.'; el.appendChild(retry);
+      var st = row.querySelectorAll('.stp');
+      function check() {
+        clearTimeout(timer); retry.classList.remove('on');
+        var s = copy(b.lkState); s.ch[k].p = val.slice(); draw(b, s);
+        var goal = P1[k].p;
+        if (val[0] === goal[0] && val[1] === goal[1]) {
+          solved = true; [].forEach.call(st, function (n) { n.classList.add('lock'); }); b.classList.add('win');
+          s = copy(b.lkState); s.q[k].op = 0; draw(b, s);
+          var t = copy(s); t.pt[k].op = 1; play(b, t, 500);
+          return;
+        }
+        timer = setTimeout(function () { if (!solved && b.isConnected) retry.classList.add('on'); }, 800);
+      }
+      [].forEach.call(st, function (n, j) {
+        n.querySelector('.up').onclick = function () { if (solved) return; val[j] = Math.min(6, val[j] + 1); n.querySelector('.val').textContent = val[j]; check(); };
+        n.querySelector('.dn').onclick = function () { if (solved) return; val[j] = Math.max(1, val[j] - 1); n.querySelector('.val').textContent = val[j]; check(); };
+      });
+    };
+  }
+
+  var SECTION1 = [
+    { id: 'vectors', kind: 'content', section: 'coords', lead: 'Let’s start with the <span class="g">green</span> and <span class="o">orange</span> vectors below.',
+      visual: function (el) { board(el, s1intro()); } },
+    { id: 'combine', kind: 'content', lead: 'By combining them, we can reach any point on our grid. That combination is stored in each point’s <span class="l">coordinates.</span>',
+      visual: dragPoint },
+    { id: 'count-32', kind: 'content', lead: 'How many <span class="g">green</span> and <span class="o">orange</span> vectors are needed to reach the marked point?', visual: countPuzzle(0) },
+    { id: 'count-14', kind: 'content', lead: 'How many copies of each vector are needed to reach this point?', visual: countPuzzle(1) },
+    { id: 'count-44', kind: 'content', lead: 'What about this point?', visual: countPuzzle(2) },
+    { id: 'instructions', kind: 'content', lead: 'We can think of <span class="l">coordinates</span> as <i>instructions</i> for reaching a point using the <span class="g">green</span> and <span class="o">orange</span> vectors.',
+      visual: function (el) { board(el, s1done()); } }
+  ];
+
+  // ================= section 2: move the orange vector
   var INTRO = 'Let’s now move the <span class="o">orange vector</span> from <span class="o">[0, 1]</span> to <span class="o">[0.5, 1]</span>. What changes when we use coordinates to reach a point like we did before?';
   function replayable(b, restart, end, ms) {
     var r = button(b, 'replay off', '&#8635;', 'Replay');
@@ -98,7 +187,7 @@
   LessonKit.create({
     title: 'Linear transformations and matrices',
     finish: { label: 'Next lesson', href: '/' },
-    slides: [
+    slides: SECTION1.concat([
       { id: 'tilt-before', kind: 'content', section: 'transform', next: 'Play', lead: INTRO, holdLead: true,
         visual: function (el) { board(el, intro(ID)); } },
       { id: 'tilt-after', kind: 'content', lead: INTRO, holdLead: true,
@@ -113,7 +202,7 @@
       { id: 'name-it-2', kind: 'content',
         lead: 'It maps any point with <span class="l">coordinates [x, y]</span> to a new <span class="lc">location</span> using the same instructions: x <span class="g">green vectors</span> combined with y <span class="o">orange vectors.</span>',
         visual: function (el) { board(el, whole(NEW), 900); } }
-    ]
+    ])
   });
 })();
 </script>

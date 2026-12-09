@@ -1,0 +1,203 @@
+{
+ "original": {
+  "file": "basis-vectors.html",
+  "section": 1
+ },
+ "port": {
+  "file": "linear-transformations.html",
+  "start": 1
+ },
+ "nextLabels": [
+  "Next",
+  "Next lesson"
+ ],
+ "steps": [
+  {
+   "name": "vectors"
+  },
+  {
+   "name": "combine",
+   "do": [
+    "next"
+   ]
+  },
+  {
+   "name": "combine: drag",
+   "do": [
+    {
+     "drag": [
+      [
+       244,
+       116
+      ],
+      [
+       308,
+       148
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "[3,2]: asking",
+   "do": [
+    "next"
+   ]
+  },
+  {
+   "name": "[3,2]: wrong",
+   "do": [
+    {
+     "tap": "Add one green vector"
+    }
+   ]
+  },
+  {
+   "name": "[3,2]: wrong again",
+   "do": [
+    {
+     "tap": "Add one orange vector"
+    },
+    {
+     "tap": "Remove one green vector"
+    }
+   ]
+  },
+  {
+   "name": "[3,2]: solved",
+   "do": [
+    {
+     "tap": "Add one green vector"
+    },
+    {
+     "tap": "Add one green vector"
+    }
+   ]
+  },
+  {
+   "name": "[1,4]: asking",
+   "do": [
+    "next"
+   ]
+  },
+  {
+   "name": "[1,4]: wrong",
+   "do": [
+    {
+     "tap": "Add one orange vector"
+    },
+    {
+     "tap": "Add one green vector"
+    },
+    {
+     "tap": "Remove one green vector"
+    },
+    {
+     "tap": "Remove one orange vector"
+    }
+   ]
+  },
+  {
+   "name": "[1,4]: solved",
+   "do": [
+    {
+     "tap": "Add one orange vector"
+    },
+    {
+     "tap": "Add one orange vector"
+    },
+    {
+     "tap": "Add one orange vector"
+    }
+   ]
+  },
+  {
+   "name": "[4,4]: asking",
+   "do": [
+    "next"
+   ]
+  },
+  {
+   "name": "[4,4]: solved",
+   "do": [
+    {
+     "tap": "Add one green vector"
+    },
+    {
+     "tap": "Add one green vector"
+    },
+    {
+     "tap": "Add one green vector"
+    },
+    {
+     "tap": "Add one orange vector"
+    },
+    {
+     "tap": "Add one orange vector"
+    },
+    {
+     "tap": "Add one orange vector"
+    }
+   ]
+  },
+  {
+   "name": "instructions",
+   "do": [
+    "next"
+   ]
+  }
+ ],
+ "allow": [
+  {
+   "original": "Skip",
+   "steps": [
+    "asking",
+    "wrong"
+   ],
+   "reason": "No Skip link: Next is always active."
+  },
+  {
+   "port": "Next",
+   "steps": [
+    "asking",
+    "wrong"
+   ],
+   "reason": "Next stays active while a puzzle is unsolved (original dims it)."
+  },
+  {
+   "port": "Back",
+   "reason": "The kit adds a Back link."
+  },
+  {
+   "original": "Next lesson",
+   "steps": [
+    "instructions"
+   ],
+   "reason": "Section 1 now runs straight into section 2, so its last button says Next."
+  },
+  {
+   "port": "Next",
+   "steps": [
+    "instructions"
+   ],
+   "reason": "Same button as above."
+  }
+ ],
+ "selftest": [
+  {
+   "name": "one word changed",
+   "find": "What about this point?",
+   "replace": "And this point?"
+  },
+  {
+   "name": "a target moved",
+   "find": "{ p: [1,4], lab:",
+   "replace": "{ p: [1,3], lab:"
+  },
+  {
+   "name": "drag point stuck",
+   "find": "s.ch[3].p = at; s.pt[3].p = at;",
+   "replace": "s.ch[3].p = s.ch[3].p; s.pt[3].p = s.pt[3].p;"
+  }
+ ]
+}
