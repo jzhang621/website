@@ -848,5 +848,40 @@
   });
 })();
 </script>
+<script src="/lesson-track.js"></script>
+<script>
+/* anonymous learner tracking (see /lesson-track.js): which slide people reach, and which puzzles they solve or miss.
+   It only watches the page, so the lesson code does not know about it. */
+(function () {
+  if (!window.LessonTrack || !window.LessonKit) return;
+  var TRK = LessonTrack('linear-transformations'), SECT = { intro: 'Introduction', coords: 'Section 1: Coordinates', transform: 'Section 2: Transformations', grid: 'Section 3: Transformed grids', shapes: 'Section 4: Different transformations', matrix: 'Section 5: Matrices', which: 'Section 6: Which matrix, which picture', together: 'Section 7: Putting it together' };
+  var K, names = [], within = {}, misses = {}, solved = {}, seen = -1;
+  function setup() {
+    K = LessonKit.current; if (!K) return false;
+    var sec = 'intro';
+    K.slides.forEach(function (s, i) {
+      if (s.section) sec = s.section; within[sec] = (within[sec] || 0) + 1;
+      names[i] = { id: s.id || ('s' + (i + 1)), name: (SECT[sec] || sec) + ' · ' + within[sec] };
+    });
+    return true;
+  }
+  function here() { var i = K.state.cur; return { i: i, id: names[i].id, name: names[i].name }; }
+  function poll() { var c = K.state.cur; if (c !== seen && names[c]) { seen = c; TRK.view(c, names[c].id, names[c].name, names.length); } }
+  function sendMiss() { var h = here(), n = misses[h.id] = (misses[h.id] || 0) + 1; TRK.answer(h.i, h.id, h.name, 1, 'Missed attempt', false, n, ['Completed', 'Missed attempt']); }
+  function sendSolved() { var h = here(); if (solved[h.id]) return; solved[h.id] = 1; TRK.answer(h.i, h.id, h.name, 0, 'Completed', true, (misses[h.id] || 0) + 1, ['Completed', 'Missed attempt']); }
+  function start() {
+    if (!setup()) return setTimeout(start, 100);
+    poll(); setInterval(poll, 250);
+    new MutationObserver(function (ms) {   // a wrong pick shows the retry text; a right one puts the win ring on the board
+      ms.forEach(function (m) {
+        var t = m.target, was = ' ' + (m.oldValue || '') + ' ', now = ' ' + t.getAttribute('class') + ' ';
+        if (t.classList.contains('retry') && now.indexOf(' on ') >= 0 && was.indexOf(' on ') < 0) sendMiss();
+        if (now.indexOf(' win ') >= 0 && was.indexOf(' win ') < 0) sendSolved();
+      });
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'], attributeOldValue: true, subtree: true });
+  }
+  start();
+})();
+</script>
 </body>
 </html>
