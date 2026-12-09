@@ -57,7 +57,7 @@ window.__pc = (() => {
           g = p.join(',') + ' ' + c.stroke + ' w' + c.strokeWidth + ' d' + c.strokeDasharray;
         } else if (n.tagName === 'polygon') {
           const pts = (n.getAttribute('points') || '').trim(); if (!pts) return;
-          g = pts.split(/\s+/).map(s => s.split(',').map(v => r(+v)).join(',')).join(' ') + ' ' + c.fill + ' ' + c.stroke + ' d' + c.strokeDasharray;
+          g = pts.split(/\s+/).map(s => s.split(',').map(v => r(+v)).join(',')).join(' ') + ' ' + c.fill + ' ' + c.stroke + (c.stroke === 'none' ? '' : ' w' + c.strokeWidth) + ' d' + c.strokeDasharray;   // a line's width is part of how it looks
         } else if (n.tagName === 'circle') { if (outside(a('cx'), a('cy'), vb)) return; g = [r(a('cx')), r(a('cy')), r(a('r'))].join(',') + ' ' + c.fill + ' ' + c.stroke; }
         else if (n.tagName === 'rect') g = [r(a('x')), r(a('y')), r(a('width')), r(a('height'))].join(',') + ' ' + c.fill + ' ' + c.stroke;
         else if (n.tagName === 'path') g = n.getAttribute('d') + ' ' + c.fill + ' ' + c.stroke;
