@@ -141,7 +141,7 @@ export default function Home() {
                     className="h-auto w-full"
                   />
                 </div>
-                <span className="mt-2 block font-mono text-[13px] font-medium">{t.title} &#8599;</span>
+                <span className="mt-2 block text-sm font-semibold">{t.title} &#8599;</span>
               </a>
             </li>
           ))}
