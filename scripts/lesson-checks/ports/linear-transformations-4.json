@@ -1,0 +1,278 @@
+{
+ "original": {
+  "file": "basis-vectors.html",
+  "section": 4
+ },
+ "port": {
+  "file": "linear-transformations.html",
+  "start": 23
+ },
+ "nextLabels": [
+  "Next",
+  "Next lesson"
+ ],
+ "allow": [
+  {
+   "original": "Skip",
+   "steps": [
+    "start",
+    "wrong"
+   ],
+   "reason": "No Skip link: Next is always active."
+  },
+  {
+   "port": "Next",
+   "steps": [
+    "start",
+    "wrong"
+   ],
+   "reason": "Next stays active while a puzzle is unsolved (the original dims it)."
+  },
+  {
+   "port": "Next",
+   "steps": [
+    "p4: solved"
+   ],
+   "reason": "Section 5 follows in the same lesson, so the last button says Next."
+  },
+  {
+   "original": "Next lesson",
+   "steps": [
+    "p4: solved"
+   ],
+   "reason": "Section 5 follows in the same lesson, so the last button says Next."
+  },
+  {
+   "port": "Back",
+   "reason": "The kit adds a Back link."
+  }
+ ],
+ "steps": [
+  {
+   "name": "free: start"
+  },
+  {
+   "name": "free: drag green",
+   "do": [
+    {
+     "drag": [
+      [
+       212,
+       180
+      ],
+      [
+       220,
+       156
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "free: drag orange",
+   "do": [
+    {
+     "drag": [
+      [
+       180,
+       148
+      ],
+      [
+       164,
+       140
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "p1: start",
+   "do": [
+    "next"
+   ]
+  },
+  {
+   "name": "p1: wrong",
+   "do": [
+    {
+     "drag": [
+      [
+       180,
+       148
+      ],
+      [
+       212,
+       148
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "p1: solved",
+   "do": [
+    {
+     "drag": [
+      [
+       212,
+       148
+      ],
+      [
+       164,
+       148
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "p2: start",
+   "do": [
+    "next"
+   ],
+   "smooth": true
+  },
+  {
+   "name": "p2: wrong",
+   "do": [
+    {
+     "drag": [
+      [
+       212,
+       180
+      ],
+      [
+       244,
+       148
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "p2: solved",
+   "do": [
+    {
+     "drag": [
+      [
+       244,
+       148
+      ],
+      [
+       228,
+       180
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "p3: start",
+   "do": [
+    "next"
+   ]
+  },
+  {
+   "name": "p3: wrong",
+   "do": [
+    {
+     "drag": [
+      [
+       212,
+       180
+      ],
+      [
+       244,
+       212
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "p3: solved",
+   "do": [
+    {
+     "drag": [
+      [
+       244,
+       212
+      ],
+      [
+       212,
+       164
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "p4: start",
+   "do": [
+    "next"
+   ],
+   "smooth": true
+  },
+  {
+   "name": "p4: wrong",
+   "do": [
+    {
+     "drag": [
+      [
+       180,
+       148
+      ],
+      [
+       212,
+       116
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "p4: solved",
+   "do": [
+    {
+     "drag": [
+      [
+       212,
+       116
+      ],
+      [
+       164,
+       148
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "selftest": [
+  {
+   "name": "one word changed",
+   "find": "until the F lands on the dashed outline",
+   "replace": "until the F fits the dashed outline"
+  },
+  {
+   "name": "a target moved",
+   "find": "{ d: 0, fix: [0, 1], t: [1.5, 0],",
+   "replace": "{ d: 0, fix: [0, 1], t: [1, 0],"
+  },
+  {
+   "name": "free-play snap step changed",
+   "find": "st = P.free ? 0.25 : 0.5",
+   "replace": "st = P.free ? 0.5 : 0.5"
+  },
+  {
+   "name": "faint grid missing",
+   "find": "fadeTo(isId(s.V) ? 0 : 0.4)",
+   "replace": "fadeTo(0)"
+  },
+  {
+   "name": "outline dash changed",
+   "find": "origDash: '5 4'",
+   "replace": "origDash: '4 4'"
+  }
+ ]
+}

@@ -1,0 +1,216 @@
+{
+ "original": {
+  "file": "basis-vectors.html",
+  "section": 6,
+  "choices": "#opts .opt"
+ },
+ "port": {
+  "file": "linear-transformations.html",
+  "start": 33,
+  "choices": ".opt"
+ },
+ "nextLabels": [
+  "Next",
+  "Next lesson",
+  "Finish"
+ ],
+ "allow": [
+  {
+   "original": "Skip",
+   "steps": [
+    "asking",
+    "wrong"
+   ],
+   "reason": "No Skip link: Next is always active."
+  },
+  {
+   "port": "Next",
+   "steps": [
+    "asking",
+    "wrong"
+   ],
+   "reason": "Next stays active while a puzzle is unsolved (the original dims it)."
+  },
+  {
+   "port": "Back",
+   "reason": "The kit adds a Back link."
+  },
+  {
+   "port": "Next",
+   "steps": [
+    "matrix 3"
+   ],
+   "reason": "Section 7 follows in the same lesson, so the last button says Next."
+  },
+  {
+   "original": "Next lesson",
+   "steps": [
+    "matrix 3"
+   ],
+   "reason": "Section 7 follows in the same lesson, so the last button says Next."
+  }
+ ],
+ "steps": [
+  {
+   "name": "picture 1: asking"
+  },
+  {
+   "name": "picture 1: wrong",
+   "do": [
+    {
+     "choice": 2
+    }
+   ]
+  },
+  {
+   "name": "picture 1: solved",
+   "do": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "name": "picture 2: asking",
+   "do": [
+    "next"
+   ]
+  },
+  {
+   "name": "picture 2: wrong",
+   "do": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "name": "picture 2: solved",
+   "do": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "name": "picture 3: asking",
+   "do": [
+    "next"
+   ]
+  },
+  {
+   "name": "picture 3: wrong",
+   "do": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "name": "picture 3: solved",
+   "do": [
+    {
+     "choice": 2
+    }
+   ]
+  },
+  {
+   "name": "matrix 1: asking",
+   "do": [
+    "next"
+   ]
+  },
+  {
+   "name": "matrix 1: wrong",
+   "do": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "name": "matrix 1: solved",
+   "do": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "name": "matrix 2: asking",
+   "do": [
+    "next"
+   ]
+  },
+  {
+   "name": "matrix 2: wrong",
+   "do": [
+    {
+     "choice": 2
+    }
+   ]
+  },
+  {
+   "name": "matrix 2: solved",
+   "do": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "name": "matrix 3: asking",
+   "do": [
+    "next"
+   ]
+  },
+  {
+   "name": "matrix 3: wrong",
+   "do": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "name": "matrix 3: solved",
+   "do": [
+    {
+     "choice": 2
+    }
+   ]
+  }
+ ],
+ "selftest": [
+  {
+   "name": "lead word changed",
+   "find": "var WHICH = 'Which transformation does this matrix describe?'",
+   "replace": "var WHICH = 'Which transformation does this matrix make?'"
+  },
+  {
+   "name": "solve tween instant",
+   "find": "play(b, s6(P.V, 0.4), 1200, 700)",
+   "replace": "play(b, s6(P.V, 0.4), 1, 0)"
+  },
+  {
+   "name": "matrix over the board shows the wrong values",
+   "find": "B.matrix(ov, cols(P.V))",
+   "replace": "B.matrix(ov, cols(I4))"
+  },
+  {
+   "name": "a matrix choice value changed",
+   "find": "[[-1, 0], [0, -1]]], ans: 1 }",
+   "replace": "[[-1, 0], [0, -0.5]]], ans: 1 }"
+  },
+  {
+   "name": "faint grid missing on the matrix slides",
+   "find": "s6(P.rev ? P.V : I4, P.rev ? 0.4 : 0)",
+   "replace": "s6(P.rev ? P.V : I4, 0)"
+  },
+  {
+   "name": "picture choice outline thinner",
+   "find": "'stroke-width': 5, 'stroke-linejoin': 'round' }) +\n      head",
+   "replace": "'stroke-width': 2, 'stroke-linejoin': 'round' }) +\n      head"
+  }
+ ]
+}

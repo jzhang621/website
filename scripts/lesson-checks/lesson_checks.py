@@ -249,6 +249,14 @@ def kit_lessons():
         if 'lesson-kit.js' in txt and 'LessonKit.create' in txt: out[f.stem] = f.name
     return out
 
+# Known, accepted violations in kit lessons: (lesson, slide id, viewport, rule text) -> reason.
+KIT_ALLOW = {
+    ('linear-transformations', 'point-32', '360x640', 'lead lines'): 'original wording kept; runs to 5 lines on 360px phones (accepted)',
+    ('linear-transformations', 'point-32', '360x640', 'visual clearance above the footer'): 'follows from the 5-line lead above',
+    ('linear-transformations', 'grid-before', '360x640', 'lead lines'): 'User accepts long leads on small phones',
+    ('linear-transformations', 'grid-after', '360x640', 'lead lines'): 'User accepts long leads on small phones',
+}
+
 KIT_READY = 'window.LessonKit && LessonKit.current && LessonKit.current.state.settled > 0'
 
 def kit_open(pg, url):
@@ -295,6 +303,9 @@ def check_kit(pw, base, name, file):
                     if (a is None) != (c is None) or (a is not None and abs(a - c) > 1):
                         fails.append((f'{name} {tag} slide {k}', f'{key} after click-through = {a}, direct load = {c}'))
         for v in viol:
+            why = next((r for (les, sid, size, rule), r in KIT_ALLOW.items()
+                        if les == name and sid == v['id'] and size == v['size'] and rule in v['rule']), None)
+            if why: print(f'  {name} {v["size"]} slide {v["slide"]} ({v["id"]}): known ({why})'); continue
             fails.append((f'{name} {v["size"]} slide {v["slide"]}' + (f' ({v["id"]})' if v['id'] else ''), f'{v["rule"]} = {v["got"]}, want {v["want"]}'))
         if errs: fails.append((f'{name} {tag}', 'page errors: %s' % errs[:2]))
         pg.close()

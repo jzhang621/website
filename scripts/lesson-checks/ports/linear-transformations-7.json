@@ -1,0 +1,123 @@
+{
+ "original": {
+  "file": "basis-vectors.html",
+  "section": 7
+ },
+ "port": {
+  "file": "linear-transformations.html",
+  "start": 39
+ },
+ "nextLabels": [
+  "Play",
+  "Next",
+  "Finish"
+ ],
+ "allow": [
+  {
+   "port": "Back",
+   "reason": "The kit adds a Back link."
+  }
+ ],
+ "steps": [
+  {
+   "name": "grid: before"
+  },
+  {
+   "name": "grid: after",
+   "do": [
+    "next"
+   ]
+  },
+  {
+   "name": "grid: replay",
+   "do": [
+    {
+     "tap": "Replay"
+    }
+   ]
+  },
+  {
+   "name": "walk: before",
+   "do": [
+    "next"
+   ],
+   "timingOk": "Only the point's dot and its label fade in here, on the kit's standard 0.65s slide change; the original's page change is slower."
+  },
+  {
+   "name": "walk: after",
+   "do": [
+    "next"
+   ],
+   "smooth": 0.85
+  },
+  {
+   "name": "walk: replay",
+   "do": [
+    {
+     "tap": "Replay"
+    }
+   ],
+   "smooth": 0.85
+  },
+  {
+   "name": "multiply: before",
+   "do": [
+    "next"
+   ]
+  },
+  {
+   "name": "multiply: after",
+   "do": [
+    "next"
+   ],
+   "smooth": 0.85
+  },
+  {
+   "name": "multiply: replay",
+   "do": [
+    {
+     "tap": "Replay"
+    }
+   ],
+   "smooth": 0.85
+  }
+ ],
+ "selftest": [
+  {
+   "name": "lead word changed",
+   "find": "Following the lines of the new grid",
+   "replace": "Following the lines of the grid"
+  },
+  {
+   "name": "result value changed",
+   "find": "B.column(row, B.mul(M7, PT7), 'vr')",
+   "replace": "B.column(row, [1, 6], 'vr')"
+  },
+  {
+   "name": "walk legs instant",
+   "find": "tween(600, function (e) { k.w = i + e; });",
+   "replace": "tween(0, function (e) { k.w = i + e; });"
+  },
+  {
+   "name": "grid tween instant",
+   "find": "after && p !== 2 ? 1500 : undefined",
+   "replace": "after && p !== 2 ? 1 : undefined"
+  },
+  {
+   "name": "point never slides to its new place",
+   "find": "tween(1200, function (e) { k.sd = e; k.trail = 0.75; });",
+   "replace": "k.sd = 1; k.trail = 0.75;"
+  },
+  {
+   "name": "new location label placed wrong",
+   "find": "dx: 0, dy: -22",
+   "replace": "dx: 0, dy: -12"
+  },
+  {
+   "name": "trail dashes changed",
+   "file": "lt-board.js",
+   "find": "stroke-width=\"1.7\" stroke-dasharray=\"2 4\"",
+   "replace": "stroke-width=\"1.7\" stroke-dasharray=\"2 8\""
+  }
+ ]
+}

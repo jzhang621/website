@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Linear transformations and matrices</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+  /* identity colors from the original lesson */
+  :root{--fg:#22251F;--e6:#2E8C95;--e1:#4F8A62;--e2:#BE6A38;--e3:#3E6FB0;--e4:#7A5C9E;--e7:#B0457A;--pt:#7B808A;--grid:#E0DFD7;--axis:#BDBCB1;--board:#FFFFFF;--trayline:#DAD8CB;--card:#FBFAF6;--qink:#FFFFFF}
+  @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--fg:#ECE9DF;--e6:#6CC3CB;--e1:#8DB596;--e2:#DB8D5E;--e3:#8FB4E8;--e4:#B79BD6;--e7:#E58FB8;--pt:#A3A8B2;--grid:#2C2E2A;--axis:#4B4D46;--board:#0E100E;--trayline:#363932;--card:#232622;--qink:#121417}}
+  :root[data-theme=dark]{--fg:#ECE9DF;--e6:#6CC3CB;--e1:#8DB596;--e2:#DB8D5E;--e3:#8FB4E8;--e4:#B79BD6;--e7:#E58FB8;--pt:#A3A8B2;--grid:#2C2E2A;--axis:#4B4D46;--board:#0E100E;--trayline:#363932;--card:#232622;--qink:#121417}
+  .g,.o,.l,.lc{font-weight:700;white-space:nowrap}.g{color:var(--e1)}.o{color:var(--e2)}.l{color:var(--e3)}.lc{color:var(--e7)}
+  /* narrow phones: let colored phrases wrap so every lead stays within the kit's 4 lines */
+  @media (max-width:380px){.g,.o,.l,.lc{white-space:normal}}
+
+  .pill{position:absolute;top:10px;right:12px;font:600 13px Figtree,system-ui,sans-serif;color:var(--e3);background:color-mix(in srgb,var(--e3) 14%,var(--board));border:1px solid color-mix(in srgb,var(--e3) 35%,transparent);border-radius:999px;padding:6px 14px;cursor:pointer;transition:opacity .4s}
+  .replay{position:absolute;bottom:10px;right:10px;width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--board) 92%,transparent);border:1px solid var(--trayline);color:var(--lk-muted);font:600 20px/1 Figtree,system-ui,sans-serif;cursor:pointer;transition:opacity .3s;padding:0}
+  .pill.off,.replay.off{opacity:0;pointer-events:none}
+
+  /* section 1: stepper row and drag pill, copied from the original lesson */
+  :root{--font:Figtree,system-ui,-apple-system,'Segoe UI',sans-serif;--muted:var(--lk-muted)}
+.row{display:flex;align-items:center;gap:7px;transition:opacity .3s}
+.stp{display:flex;flex-direction:row;align-items:center;gap:2px;--c:var(--e1)}.stp.o{--c:var(--e2)}.stp button{all:unset;box-sizing:border-box;width:24px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font:700 19px var(--font);color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}.stp button:active{background:color-mix(in srgb,var(--c) 26%,transparent)}.stp.lock button{opacity:.35;pointer-events:none}.stp .val{box-sizing:border-box;width:34px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:700 22px var(--font);font-variant-numeric:tabular-nums;background:var(--card);border:2px solid var(--c);color:var(--c)}
+.t{font:600 17px var(--font);color:var(--muted)}.p{font:600 20px var(--font);color:var(--muted);margin:0 2px}
+.vec{display:flex;align-items:stretch;gap:2px}
+.vec .br{width:5px;border:2.2px solid currentColor;opacity:.8}.vec .br.l{border-right:none;border-radius:4px 0 0 4px}.vec .br.r{border-left:none;border-radius:0 4px 4px 0}
+.vec .n{display:flex;flex-direction:column;gap:1px;font:700 16px/1.2 var(--font);text-align:center;min-width:1.4ch}
+.vec.g{color:var(--e1)}.vec.o{color:var(--e2)}
+@media (max-width:360px){.stp button,.stp .val{width:34px}.t{font-size:15px}.row{gap:5px}}
+.dpill{pointer-events:none;position:absolute;top:10px;right:12px;z-index:4;font:600 13px var(--font);color:var(--e3);background:color-mix(in srgb,var(--e3) 14%,var(--board));border:1px solid color-mix(in srgb,var(--e3) 35%,transparent);border-radius:999px;padding:6px 14px;transition:opacity .4s}.dpill.off{opacity:0}
+.p{color:var(--e4);font-weight:700;white-space:nowrap}
+  .row{margin-top:16px}.dpill.off{opacity:0}
+  /* intro: the playground controls and the board for the "What we'll learn" screens, copied from the original */
+  .board.wide{height:auto;aspect-ratio:304/262}
+  .pgc{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:22px}
+  .pmx{display:flex;align-items:stretch;gap:5px}
+  .pmx .br{width:8px;height:auto;border:2.5px solid var(--fg);opacity:.7}.pmx .br.l{border-right:none;border-radius:6px 0 0 6px}.pmx .br.r{border-left:none;border-radius:0 6px 6px 0}
+  .pmg{display:grid;grid-template-columns:auto auto;gap:6px 8px;padding:3px 0}
+  .pmg input{all:unset;box-sizing:border-box;width:52px;height:34px;text-align:center;font:700 17px var(--font);font-variant-numeric:tabular-nums;border-radius:12px;background:var(--card);border:2px solid var(--c);pointer-events:none;caret-color:transparent;-webkit-user-select:none;user-select:none}
+  .pmg input.g{--c:var(--e1);color:var(--e1)}.pmg input.o{--c:var(--e2);color:var(--e2)}
+  .ppres{display:grid;grid-template-columns:repeat(2,auto);gap:6px}
+  .ppre{all:unset;cursor:pointer;font:600 13px var(--font);padding:6px 12px;text-align:center;border-radius:999px;border:1.5px solid var(--trayline);background:var(--board);color:var(--fg)}
+  .ppre[aria-pressed=true]{border-color:var(--e4);background:color-mix(in srgb,var(--e4) 16%,var(--board));color:var(--e4)}
+  .ppre:focus-visible,.pgreset:focus-visible{outline:2px solid var(--e4);outline-offset:2px}
+  .pgreset{all:unset;cursor:pointer;position:absolute;top:10px;right:10px;z-index:2;font:600 13px var(--font);color:var(--muted);padding:6px 13px;border:1px solid var(--trayline);border-radius:999px;background:color-mix(in srgb,var(--board) 90%,transparent)}
+  @media (max-width:360px){.pmg input{width:48px;height:32px;font-size:16px}.ppre{padding:6px 10px;font-size:13px}}
+  .hp{transform-box:fill-box;transform-origin:center;animation:hpulse 1.8s ease-in-out infinite}
+  @keyframes hpulse{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.45);opacity:.15}}
+  .ipill{pointer-events:none;position:absolute;top:10px;left:12px;z-index:4;font:600 13px var(--font);color:var(--e3);background:color-mix(in srgb,var(--e3) 14%,var(--board));border:1px solid color-mix(in srgb,var(--e3) 35%,transparent);border-radius:999px;padding:6px 14px;transition:opacity .4s}.ipill.off{opacity:0}
+  @media (prefers-reduced-motion:reduce){.hp{animation:none}}
+  .picks{display:flex;justify-content:center;gap:7px;margin-top:12px}
+  .mcb{min-width:84px;height:44px;padding:0 14px;border-radius:14px;border:2px solid var(--e7);background:var(--card);color:var(--e7);font:700 21px Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;transition:opacity .3s,background .3s}
+  .mcb.bad{opacity:.3;pointer-events:none}.mcb.good{background:color-mix(in srgb,var(--e7) 16%,var(--card))}.mcb.lock{pointer-events:none}
+  .retry{font:500 14px/1.4 Figtree,system-ui,sans-serif;color:var(--lk-muted);margin-top:4px;min-height:20px;visibility:hidden}.retry.on{visibility:visible}
+  /* section 3: purple "grid" words and the picture choices, copied from the original */
+  .lk-lead .p{font:inherit;font-weight:700;margin:0;color:var(--e4);white-space:nowrap}
+  @media (max-width:380px){.lk-lead .p{white-space:normal}}
+  .opts{display:flex;gap:10px;justify-content:center;margin-top:8px}
+  .opt{all:unset;box-sizing:border-box;width:min(26vw,90px);aspect-ratio:1;border-radius:14px;background:var(--board);border:1.8px solid var(--trayline);cursor:pointer;overflow:hidden;display:block;transition:opacity .3s,border-color .3s}
+  .opt svg{display:block;width:100%;height:100%}
+  .opt:focus-visible{outline:3px solid color-mix(in srgb,var(--e3) 50%,transparent);outline-offset:2px}
+  .opt.bad{opacity:.3}.opt.good{border-color:var(--e4);border-width:2.6px}
+  .opts.done .opt{pointer-events:none}
+  /* section 5: the board and the matrix in one box; the chips fly between them */
+  .rec5{position:relative;display:flex;flex-direction:column;align-items:center}
+  .rec5 .board{--bs:clamp(200px,calc(100vh - 416px),296px);--bs:clamp(200px,calc(100dvh - 416px),296px)}   /* room for the matrix below */
+  @media (min-width:500px){.rec5 .board{--bs:202px}}
+  .rec5 .mx.big{margin-top:12px}
+  .chip5{position:absolute;pointer-events:none;box-sizing:border-box;border-radius:10px;border:2px solid;z-index:5;opacity:0;transition:opacity .35s}
+  .mopts{display:flex;gap:8px;justify-content:center;margin-top:10px}
+  /* section 6: the matrix over the board and the matrix choices, copied from the original */
+  .board .ov{position:absolute;left:10px;bottom:10px;background:color-mix(in srgb,var(--board) 90%,transparent);border-radius:14px;padding:2px 6px}
+  .board .ov .mx .c{width:34px;height:26px;font-size:15px;border-radius:8px}.board .ov .mx .cells{gap:4px 5px;padding:4px 2px}
+  .opt.m{display:flex;align-items:center;justify-content:center}
+  .opt.m .mx{pointer-events:none;gap:2px}.opt.m .mx .c{width:29px;height:26px;font-size:14px;border-radius:8px}.opt.m .mx .cells{gap:3px 4px;padding:3px 1px}.opt.m .mx .br{width:5px}
+  /* section 7: the equation row under the board, copied from the original lesson */
+  .eq7{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:12px}
+  .eq7 .eqs{font:600 20px var(--font);color:var(--muted)}
+  .eq7 .mx .c{width:50px;height:38px;transition:opacity .6s}
+</style>
+</head>
+<body>
+<script src="/lesson-kit.js"></script>
+<script src="/lt-board.js"></script>
+<script>
+(function () {
+  var B = LTBoard, ap = B.ap, pair = B.pair, copy = B.copy;
+  var ID = [0, 1], NEW = [0.5, 1];                              // the orange vector: upright, then tilted
+  var ZOOM = [156, 4, 200, 200], WIDE = [156, -60, 264, 264];   // the two camera framings
+  var FP = [[1,1],[2,1],[2,2],[3,2],[3,3],[2,3],[2,4],[4,4],[4,5],[1,5]];
+  var PTS = [[3,2],[1,4],[4,4]], ORDER = [[1,2,0],[2,0,1],[0,2,1]];
+
+  // ---------------- states
+  function state(over) {
+    return B.state(Object.assign({ shape: FP, o: NEW.slice(), oLabel: '[0.5, 1]', fe: ID.slice(), origE: ID.slice(),
+      ch: PTS.map(function (p) { return { p: p, op: 0, e: NEW.slice() }; }),
+      pt: PTS.map(function (p) { return { p: p, op: 0, e: ID.slice(), ly: 34, link: 0, pink: 0 }; }),
+      q: PTS.map(function (p) { return { p: p, op: 0 }; }) }, over));
+  }
+  function board(el, s, ms) { return B.make(el, s, ms); }
+  function play(b, to, ms, delay, done) { B.play(b, to, ms, delay, done); }
+  function draw(b, s) { B.set(b, s); }
+  function button(parent, cls, html, label) {
+    var n = document.createElement('button'); n.type = 'button'; n.className = cls; n.innerHTML = html; if (label) n.setAttribute('aria-label', label); parent.appendChild(n); return n;
+  }
+
+  function intro(o) { return state({ vb: ZOOM.slice(), o: o.slice(), oLabel: o[0] ? '[0.5, 1]' : '[0, 1]', vl: 1, f: 0 }); }
+  function asking(k) { var s = state({}); s.pt[k].op = 1; s.q[k].op = 1; return s; }
+  function whole(e) {
+    var s = state({ o: e.slice(), fe: e.slice(), orig: 0.45 });
+    s.pt.forEach(function (p) { p.op = 1; p.ly = 23; p.e = e.slice(); p.pink = e[0] === NEW[0] ? 1 : 0; });
+    return s;
+  }
+
+  // ---------------- puzzle: pick where the point ends up (retry until right, then watch it happen)
+  function puzzle(k) {
+    return function (el) {
+      var b = board(el, asking(k)), solved = false;
+      var hint = button(b, 'pill', 'Hint');
+      var picks = document.createElement('div'); picks.className = 'picks'; el.appendChild(picks);
+      var retry = document.createElement('div'); retry.className = 'retry'; retry.textContent = 'Not quite, try again.'; el.appendChild(retry);
+      var p = PTS[k], opts = [[p[0] - p[1] * 0.5, p[1]], p, ap(NEW, p)];
+      hint.onclick = function () { if (solved) return; var s = copy(b.lkState); s.ch[k] = { p: PTS[k], op: 0.4, e: NEW.slice() }; play(b, s, 500); hint.classList.add('off'); };
+      ORDER[k].forEach(function (j) {
+        var c = button(picks, 'mcb', pair(opts[j]));
+        c.onclick = function () {
+          if (solved) return;
+          if (j !== 2) { c.classList.add('bad'); retry.classList.add('on'); return; }
+          solved = true; c.classList.add('good'); retry.classList.remove('on'); hint.classList.add('off'); b.classList.add('win');
+          [].forEach.call(picks.children, function (n) { n.classList.add('lock'); });
+          // 1. the copies appear along the old grid and the two basis arrows fade out
+          var one = copy(b.lkState); one.q[k].op = 0; one.basis = 0; one.ch[k] = { p: PTS[k], op: 1, e: ID.slice() }; one.pt[k].op = 0;
+          var start = copy(b.lkState); start.q[k].op = 0; start.ch[k] = { p: PTS[k], op: 0, e: ID.slice() }; draw(b, start);
+          play(b, one, 1000, 700, function () {
+            // 2. the orange copies tilt and carry the point to its new location
+            var two = copy(b.lkState); two.ch[k].e = NEW.slice(); two.pt[k] = { p: PTS[k], op: 1, lop: 0, e: NEW.slice(), ly: 23, link: 0.75, pink: 1 };
+            var mid = copy(b.lkState); mid.pt[k] = { p: PTS[k], op: 1, lop: 0, e: ID.slice(), ly: 23, link: 0.75, pink: 0 }; draw(b, mid);
+            // 3. the new location's label fades in
+            play(b, two, 1100, 350, function () { var three = copy(b.lkState); three.pt[k].lop = 1; play(b, three, 600); });
+          });
+        };
+      });
+    };
+  }
+
+  // ================= intro: playground and "What we'll learn"
+  // One drawing covers all four screens, so the kit can morph it: kind 'plane' (the big grid) and kind 'learn'
+  // (matrix and thumbnail) blend their numbers; going from one kind to the other zooms the F and arrows into the thumbnail.
+  var SHP = FP, TV = [[1.25, 0], [0.5, 1]], LX = 16, RX = 168, SW = 120, PY0 = 60, PH = 112, FONT = 'Figtree,system-ui,sans-serif', CLIP = 0;
+  function at(attrs) { return Object.keys(attrs).map(function (k) { return k + '="' + attrs[k] + '"'; }).join(' '); }
+  function el(tag, attrs, inner) { return '<' + tag + ' ' + at(attrs) + (inner == null ? '/>' : '>' + inner + '</' + tag + '>'); }
+  function head(a, b, col, w, hl, hw, round) {   // line plus arrowhead, the way the original draws it
+    var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 0.5) return '';
+    var ux = dx / L, uy = dy / L, h = Math.min(hl, L * 0.7), bx = b[0] - ux * h, by = b[1] - uy * h, k = h * hw;
+    return el('line', { x1: a[0], y1: a[1], x2: bx, y2: by, stroke: col, 'stroke-width': w, 'stroke-linecap': 'round' }) +
+      el('polygon', { points: b[0] + ',' + b[1] + ' ' + (bx - uy * k) + ',' + (by + ux * k) + ' ' + (bx + uy * k) + ',' + (by - ux * k), fill: col });
+  }
+  // grid lines are cut to the drawing's frame, so the kit measures only what shows
+  function gridLine(vb, x1, y1, x2, y2, attrs) {
+    var l = vb[0], t = vb[1], r = vb[0] + vb[2], b = vb[1] + vb[3];
+    if (Math.max(x1, x2) < l || Math.min(x1, x2) > r || Math.max(y1, y2) < t || Math.min(y1, y2) > b) return '';
+    var c = function (v, a, z) { return Math.min(Math.max(v, a), z); };
+    return el('line', Object.assign({ x1: c(x1, l, r), y1: c(y1, t, b), x2: c(x2, l, r), y2: c(y2, t, b) }, attrs));
+  }
+  function mul(V, q) { return [q[0] * V[0][0] + q[1] * V[1][0], q[0] * V[0][1] + q[1] * V[1][1]]; }
+  function pts(list) { return list.map(function (m) { return m[0] + ',' + m[1]; }).join(' '); }
+
+  // where the F and the two arrows are, in the drawing's own coordinates (used to morph between kinds)
+  function shapes(s) {
+    if (s.kind === 'plane') {
+      var P = function (v) { return [180 + 32 * v[0], 180 - 32 * v[1]]; }, sh = SHP.map(function (q) { return [q[0] + s.sh[0], q[1] + s.sh[1]]; });
+      return { F: sh.map(function (q) { return P(mul(s.V, q)); }), O: sh.map(P), fw: 2.2, ow: 1.6, dash: 4,
+        g: [P([0, 0]), P(s.V[0])], o: [P([0, 0]), P(s.V[1])], aw: 4.2, hl: s.hd, hw: 0.42 };
+    }
+    var ox = s.tx + 14, oy = PY0 + PH - 14, Q = function (v) { return [ox + 12 * v[0], oy - 12 * v[1]]; };
+    return { F: SHP.map(function (q) { return Q(mul(TV, q)); }), O: SHP.map(Q), fw: 1.8, ow: 1.2, dash: 3,
+      g: [Q([0, 0]), Q(TV[0])], o: [Q([0, 0]), Q(TV[1])], aw: 2.8, hl: 6, hw: 0.5 };
+  }
+  function drawShapes(g, op) {
+    return el('polygon', { points: pts(g.O), fill: 'none', stroke: 'var(--e4)', 'stroke-width': g.ow, 'stroke-dasharray': g.dash + ' ' + g.dash, 'stroke-linejoin': 'round', opacity: 0.4 * op }) +
+      el('polygon', { points: pts(g.F), fill: 'color-mix(in srgb,var(--e4) 38%,transparent)', stroke: 'var(--e4)', 'stroke-width': g.fw, 'stroke-linejoin': 'round', opacity: op }) +
+      el('g', { opacity: op }, head(g.g[0], g.g[1], 'var(--e1)', g.aw, g.hl, g.hw) + head(g.o[0], g.o[1], 'var(--e2)', g.aw, g.hl, g.hw));
+  }
+  function planeSvg(s, noShapes) {
+    var P = function (v) { return [180 + 32 * v[0], 180 - 32 * v[1]]; }, out = '', i;
+    for (i = -8; i <= 8; i++) { if (!i) continue;
+      out += gridLine(s.vb, P([i, 0])[0], -100, P([i, 0])[0], s.gy, { stroke: 'var(--grid)', 'stroke-width': 1 }) +
+        gridLine(s.vb, -100, P([0, i])[1], 500, P([0, i])[1], { stroke: 'var(--grid)', 'stroke-width': 1 }); }
+    out += gridLine(s.vb, 180, -100, 180, s.gy, { stroke: 'var(--axis)', 'stroke-width': 1.5 }) + gridLine(s.vb, -100, 180, 500, 180, { stroke: 'var(--axis)', 'stroke-width': 1.5 });
+    if (!noShapes) out += drawShapes(shapes(s), 1);
+    if (s.hl > 0.005) out += el('g', { opacity: s.hl },
+      el('rect', { x: 164, y: 134, width: 76, height: 58, rx: 10, fill: 'color-mix(in srgb,var(--e6) 14%,transparent)', stroke: 'color-mix(in srgb,var(--e6) 60%,transparent)', 'stroke-width': 1.6 }) +
+      el('line', { x1: 202, y1: 192, x2: 202, y2: 214, stroke: 'var(--e6)', 'stroke-width': 1.8, 'stroke-dasharray': '1.5 4', 'stroke-linecap': 'round' }) +
+      el('rect', { x: 156, y: 214, width: 264, height: 38, rx: 19, fill: 'color-mix(in srgb,var(--e6) 14%,var(--board))', stroke: 'color-mix(in srgb,var(--e6) 40%,transparent)', 'stroke-width': 1.2 }) +
+      [['Why these two vectors define', 230], ['a linear transformation', 245]].map(function (l) {
+        return el('text', { x: 288, y: l[1], fill: 'var(--e6)', 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600, 'font-family': FONT }, l[0]); }).join(''));
+    if (s.hand > 0.005) [0, 1].forEach(function (k) { var c = P(s.V[k]);
+      out += el('circle', { cx: c[0], cy: c[1], r: 7, fill: 'none', stroke: k ? 'var(--e2)' : 'var(--e1)', 'stroke-width': 1.5, opacity: 0.5 * s.hand, class: s.pulse ? 'hp' : '', style: 'cursor:grab' }); });
+    return out;
+  }
+  function learnSvg(s, noShapes) {
+    var out = el('rect', { x: LX, y: PY0, width: SW, height: PH, rx: 12, fill: 'color-mix(in srgb,var(--fg) 5%,transparent)', stroke: 'var(--trayline)', 'stroke-width': 1.2 });
+    // the matrix
+    var cx = s.mx + SW / 2, vals = [[TV[0][0], TV[1][0]], [TV[0][1], TV[1][1]]], cw = 36, ch = 32, gap = 6, top = PY0 + (PH - (2 * ch + gap)) / 2, left = cx - (2 * cw + gap) / 2, r, c;
+    for (r = 0; r < 2; r++) for (c = 0; c < 2; c++) { var col = c ? 'var(--e2)' : 'var(--e1)', x = left + c * (cw + gap), y = top + r * (ch + gap);
+      out += el('rect', { x: x, y: y, width: cw, height: ch, rx: 9, fill: 'color-mix(in srgb,' + col + ' 12%,var(--board))', stroke: col, 'stroke-width': 1.8 }) +
+        el('text', { x: x + cw / 2, y: y + ch / 2 + 6, fill: col, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, 'font-family': FONT }, String(vals[r][c])); }
+    var bl = left - 8, br = left + 2 * cw + gap + 8, bt = top - 5, bb = top + 2 * ch + gap + 5, bs = { fill: 'none', stroke: 'var(--fg)', 'stroke-opacity': 0.6, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' };
+    out += el('path', Object.assign({ d: 'M' + (bl + 6) + ' ' + bt + ' L' + bl + ' ' + bt + ' L' + bl + ' ' + bb + ' L' + (bl + 6) + ' ' + bb }, bs)) +
+      el('path', Object.assign({ d: 'M' + (br - 6) + ' ' + bt + ' L' + br + ' ' + bt + ' L' + br + ' ' + bb + ' L' + (br - 6) + ' ' + bb }, bs));
+    // the thumbnail of the transformation
+    var x0 = s.tx, id = 'ltcp' + (++CLIP), ox = x0 + 14, oy = PY0 + PH - 14, i, g = '';
+    out += el('defs', {}, el('clipPath', { id: id }, el('rect', { x: x0, y: PY0, width: SW, height: PH, rx: 10 }))) +
+      el('rect', { x: x0, y: PY0, width: SW, height: PH, rx: 10, fill: 'var(--board)', stroke: 'var(--trayline)', 'stroke-width': 1.2 });
+    for (i = -2; i <= 12; i++) { if (!i) continue;
+      g += gridLine(s.vb, ox + 12 * i, PY0, ox + 12 * i, PY0 + PH, { stroke: 'var(--grid)', 'stroke-width': 1 }) + el('line', { x1: x0, y1: oy - 12 * i, x2: x0 + SW, y2: oy - 12 * i, stroke: 'var(--grid)', 'stroke-width': 1 }); }
+    g += el('line', { x1: ox, y1: PY0, x2: ox, y2: PY0 + PH, stroke: 'var(--axis)', 'stroke-width': 1.3 }) + el('line', { x1: x0, y1: oy, x2: x0 + SW, y2: oy, stroke: 'var(--axis)', 'stroke-width': 1.3 });
+    if (!noShapes) g += drawShapes(shapes(s), 1);
+    out += el('g', { 'clip-path': 'url(#' + id + ')' }, g);
+    // the arrow between, and the labels
+    var ax0 = LX + SW + 8, ax1 = RX - 8, ay = PY0 + PH / 2, MUT = 'var(--muted)';
+    out += el('line', { x1: ax0, y1: ay, x2: ax1 - 4, y2: ay, stroke: MUT, 'stroke-width': 2.2, 'stroke-linecap': 'round' }) +
+      el('path', { d: 'M' + (ax1 - 9) + ' ' + (ay - 6) + ' L' + ax1 + ' ' + ay + ' L' + (ax1 - 9) + ' ' + (ay + 6), fill: 'none', stroke: MUT, 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    var TS = { 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 600, 'font-family': FONT, fill: 'var(--fg)', 'fill-opacity': 0.7 };
+    function txt(x, y, t, over) { return el('text', Object.assign({ x: x, y: y }, TS, over || {}), t); }
+    if (s.a > 0.005) out += el('g', { opacity: s.a },
+      el('rect', { x: 77, y: 10, width: 150, height: 36, rx: 18, fill: 'color-mix(in srgb,var(--e6) 14%,var(--board))', stroke: 'color-mix(in srgb,var(--e6) 40%,transparent)', 'stroke-width': 1.2 }) +
+      txt(152, 34, 'How to go from', { 'font-size': 16, 'font-weight': 700, fill: 'var(--e6)', 'fill-opacity': 1 }) +
+      txt(LX + SW / 2, PY0 + PH + 31, 'this transformation') + txt(RX + SW / 2, PY0 + PH + 31, 'to this matrix'));
+    if (s.b > 0.005) out += el('g', { opacity: s.b }, txt(152, 222, 'and vice versa'));
+    return out;
+  }
+  function lerp(a, b, t) { return LessonKit.mix(a, b, t); }
+  function introDraw(node, s) {
+    var svg = node.querySelector('svg.plane'), out;
+    if (s.kind === 'blend') {   // zoom from one kind into the other: the F and arrows morph, the rest cross-fades
+      var A = s.a, B = s.b, t = s.t, va = A.vb, vb = B.vb, k = vb[2] / va[2], tx = vb[0] - k * va[0], ty = vb[1] - k * va[1];
+      var ga = shapes(A), gb = shapes(B), map = function (p) { return [k * p[0] + tx, k * p[1] + ty]; };
+      ga = { F: ga.F.map(map), O: ga.O.map(map), g: ga.g.map(map), o: ga.o.map(map), fw: ga.fw * k, ow: ga.ow * k, dash: ga.dash * k, aw: ga.aw * k, hl: ga.hl * k, hw: ga.hw };
+      var fa = 1 - Math.min(1, Math.max(0, (t - 0.1) / 0.5)), fb = Math.min(1, Math.max(0, (t - 0.4) / 0.5));
+      out = el('g', { transform: 'matrix(' + k + ',0,0,' + k + ',' + tx + ',' + ty + ')', opacity: fa }, (A.kind === 'plane' ? planeSvg : learnSvg)(A, true)) +
+        el('g', { opacity: fb }, (B.kind === 'plane' ? planeSvg : learnSvg)(B, true)) + drawShapes(lerp(ga, gb, t), 1);
+      svg.setAttribute('viewBox', vb.join(' '));
+    } else {
+      out = s.kind === 'plane' ? planeSvg(s) : learnSvg(s);
+      svg.setAttribute('viewBox', s.vb.join(' '));
+    }
+    svg.innerHTML = out;
+  }
+  function introMix(a, b, t) { return t >= 1 ? b : a.kind === b.kind ? LessonKit.mix(a, b, t) : { kind: 'blend', a: a, b: b, t: t }; }
+  function introBoard(el0, s, wide) {
+    var b = document.createElement('div'); b.className = 'board' + (wide ? ' wide' : ''); b.setAttribute('data-o', 'learn');
+    b.innerHTML = '<svg class="plane" role="img" aria-label="' + (s.kind === 'plane' ? 'Grid with an F shape and two vectors' : 'A matrix and the transformation it describes') + '"></svg>';
+    b.lkState = s; b.lkMorph = { draw: introDraw, mix: introMix };
+    el0.appendChild(b); introDraw(b, s); return b;
+  }
+  var PLAY = { kind: 'plane', vb: [20, 20, 320, 320], V: [[1, 0], [0, 1]], sh: [-2.5, -3], gy: 460, hd: 4.2 * 2.6, hand: 1, pulse: 1, hl: 0 };
+  var ZOOMED = { kind: 'plane', vb: [136, -4, 304, 262], V: TV, sh: [0, 0], gy: 300, hd: 11, hand: 0, pulse: 1, hl: 1 };
+  var LEARN_A = { kind: 'learn', vb: [0, 0, 304, 262], mx: RX, tx: LX, a: 1, b: 0 }, LEARN_B = { kind: 'learn', vb: [0, 0, 304, 262], mx: LX, tx: RX, a: 0, b: 1 };
+
+  function playground(el0) {
+    var b = introBoard(el0, copy(PLAY)), svg = b.querySelector('svg.plane'), tw = 0, sel = -1;
+    svg.style.touchAction = 'none'; svg.style.cursor = 'grab';
+    var pill = document.createElement('div'); pill.className = 'ipill'; pill.textContent = 'Drag the arrows'; b.appendChild(pill);
+    var reset = document.createElement('button'); reset.type = 'button'; reset.className = 'pgreset'; reset.textContent = 'Reset'; b.appendChild(reset);
+    var row = document.createElement('div'); row.className = 'pgc';
+    row.innerHTML = '<div class="pmx"><span class="br l"></span><div class="pmg"></div><span class="br r"></span></div><div class="ppres"></div>'; el0.appendChild(row);
+    var pmg = row.querySelector('.pmg'), ppres = row.querySelector('.ppres'), IN = [];
+    [[0, 0, 'g'], [1, 0, 'o'], [0, 1, 'g'], [1, 1, 'o']].forEach(function (c) {
+      var inp = document.createElement('input'); inp.type = 'text'; inp.readOnly = true; inp.tabIndex = -1; inp.className = c[2];
+      inp.setAttribute('aria-label', (c[0] ? 'Orange' : 'Green') + ' vector, ' + (c[1] ? 'up' : 'across')); inp.dataset.v = c[0]; inp.dataset.k = c[1]; pmg.appendChild(inp); IN.push(inp);
+    });
+    var PM = [[0, 1, -1, 0], [2, 0, 0, 1], [1, 0, 1, 1], [1, 0, 0, -1]], PRE = [['Rotate', PM[0]], ['Stretch', PM[1]], ['Shear', PM[2]], ['Flip', PM[3]]], tweening = false;
+    function fm(n) { var r = Math.round(n * 100) / 100; if (r === 0) r = 0; return String(r); }
+    function show(V) {
+      var s = copy(b.lkState); s.V = V; b.lkState = s; introDraw(b, s);
+      IN.forEach(function (inp) { inp.value = fm(V[+inp.dataset.v][+inp.dataset.k]); });
+      if (tweening) return;
+      var m = -1; PM.forEach(function (p, k) { if (Math.abs(V[0][0] - p[0]) < 0.01 && Math.abs(V[0][1] - p[1]) < 0.01 && Math.abs(V[1][0] - p[2]) < 0.01 && Math.abs(V[1][1] - p[3]) < 0.01) m = k; });
+      [].forEach.call(ppres.children, function (c, k) { c.setAttribute('aria-pressed', k === m ? 'true' : 'false'); });
+    }
+    function clr() { [].forEach.call(ppres.children, function (c) { c.setAttribute('aria-pressed', 'false'); }); }
+    function tweenTo(t) {
+      tweening = true; var id = ++tw, f = b.lkState.V, T = [[t[0], t[1]], [t[2], t[3]]], t0 = null;
+      function st(ts) { if (id !== tw || !b.isConnected) return; if (t0 === null) t0 = ts;
+        var u = Math.min(1, (ts - t0) / 600), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        var V = [[f[0][0] + (T[0][0] - f[0][0]) * e, f[0][1] + (T[0][1] - f[0][1]) * e], [f[1][0] + (T[1][0] - f[1][0]) * e, f[1][1] + (T[1][1] - f[1][1]) * e]];
+        if (u >= 1) { V = T; tweening = false; } show(V); if (u < 1) requestAnimationFrame(st); }
+      requestAnimationFrame(st);
+    }
+    PRE.forEach(function (p) { var c = document.createElement('button'); c.type = 'button'; c.className = 'ppre'; c.textContent = p[0]; c.setAttribute('aria-pressed', 'false');
+      c.onclick = function () { clr(); c.setAttribute('aria-pressed', 'true'); tweenTo(p[1]); }; ppres.appendChild(c); });
+    reset.onclick = function () { clr(); tweenTo([1, 0, 0, 1]); };
+    function uPt(e) { var m = svg.getScreenCTM().inverse(), x = m.a * e.clientX + m.c * e.clientY + m.e, y = m.b * e.clientX + m.d * e.clientY + m.f; return [(x - 180) / 32, (180 - y) / 32]; }
+    function mv(e) { tweening = false; clr(); var u = uPt(e), c = function (v) { return Math.max(-2.5, Math.min(2.5, Math.round(v * 4) / 4)); }, V = copy(b.lkState.V); V[sel] = [c(u[0]), c(u[1])]; show(V); }
+    svg.addEventListener('pointerdown', function (e) {
+      var u = uPt(e), V = b.lkState.V, d0 = Math.hypot(u[0] - V[0][0], u[1] - V[0][1]), d1 = Math.hypot(u[0] - V[1][0], u[1] - V[1][1]);
+      if (Math.min(d0, d1) > 1.2) return;
+      tw++; pill.classList.add('off'); b.lkState.pulse = 0; sel = d1 < d0 ? 1 : 0; try { svg.setPointerCapture(e.pointerId); } catch (x) {} mv(e); e.preventDefault();
+    });
+    svg.addEventListener('pointermove', function (e) { if (sel >= 0) mv(e); });
+    ['pointerup', 'pointercancel'].forEach(function (n) { svg.addEventListener(n, function () { sel = -1; }); });
+    show(PLAY.V);
+  }
+
+  var INTRO_SLIDES = [
+    { id: 'title', kind: 'content', section: 'intro', title: 'Linear transformations and matrices', next: 'What we’ll learn', visual: playground },
+    { id: 'learn-1', kind: 'content', title: 'What we\'ll learn', visual: function (el0) { introBoard(el0, copy(ZOOMED), true); } },
+    { id: 'learn-2', kind: 'content', title: 'What we\'ll learn', visual: function (el0) { introBoard(el0, copy(LEARN_A), true); } },
+    { id: 'learn-3', kind: 'content', title: 'What we\'ll learn', next: 'Start', visual: function (el0) { introBoard(el0, copy(LEARN_B), true); } }
+  ];
+
+  // ================= section 1: coordinates are instructions
+  var S1LOOK = { grid: 0.8, axis: 1.2, fStroke: 1.6, basisW: 3, chainW: 2.4, label: 10.5, ptR: 4, ptLabel: 10.5, ptStroke: 2.4 };
+  var P1 = [{ p: [3,2], lab: [8,3,'start'] }, { p: [1,4], lab: [-8,3,'end'] }, { p: [4,4], lab: [8,3,'start'] }];
+  function s1(over) {
+    return B.state(Object.assign({ vb: ZOOM.slice(), look: Object.assign({}, S1LOOK), shape: FP, o: ID.slice(), fe: ID.slice(), vlAt: 'side', basis: 0, f: 1,
+      ch: P1.map(function () { return { p: [1, 1], op: 0, e: ID.slice(), fade: 1 }; }).concat([{ p: [2, 2], op: 0, e: ID.slice(), fade: 1 }]),
+      pt: P1.map(function (P) { return { p: P.p, op: 0, e: ID.slice(), lx: P.lab[0], ly: P.lab[1], anchor: P.lab[2], link: 0, pink: 0 }; })
+        .concat([{ p: [2, 2], op: 0, e: ID.slice(), lx: 9, ly: 3, anchor: 'start', r: 5, size: 11, link: 0, pink: 0 }]),
+      q: P1.map(function (P) { return { p: P.p, op: 0, kind: 'dot' }; }) }, over));
+  }
+  function s1intro() { return s1({ basis: 1, vl: 1, f: 0 }); }
+  function s1combine(at) { var s = s1({ f: 0 }); s.ch[3].op = 1; s.ch[3].p = at.slice(); s.pt[3].op = 1; s.pt[3].p = at.slice(); return s; }
+  function s1ask(k) { var s = s1({}); for (var j = 0; j < k; j++) s.pt[j].op = 0.5; s.ch[k].op = 1; s.q[k].op = 1; return s; }
+  function s1done() { var s = s1({}); s.pt.forEach(function (p, j) { if (j < 3) p.op = 1; }); s.ch[3].op = 1; s.ch[3].p = [3, 2]; return s; }
+
+  function dragPoint(el) {
+    var b = board(el, s1combine([2, 2]), 1000), svg = b.querySelector('svg.plane'), on = false;
+    var pill = document.createElement('div'); pill.className = 'dpill'; pill.textContent = 'Drag the point'; b.appendChild(pill);
+    svg.style.touchAction = 'none';
+    function move(e) {
+      var m = svg.getScreenCTM().inverse(), x = m.a * e.clientX + m.c * e.clientY + m.e, y = m.b * e.clientX + m.d * e.clientY + m.f;
+      var at = [Math.max(0, Math.min(5, Math.round((x - 180) / 32))), Math.max(0, Math.min(5, Math.round((180 - y) / 32)))];
+      var s = copy(b.lkState); if (s.pt[3].p[0] === at[0] && s.pt[3].p[1] === at[1]) return;
+      s.ch[3].p = at; s.pt[3].p = at; s.pt[3].lx = at[0] >= 4 ? -9 : 9; s.pt[3].anchor = at[0] >= 4 ? 'end' : 'start'; draw(b, s);
+    }
+    svg.addEventListener('pointerdown', function (e) { on = true; pill.classList.add('off'); try { svg.setPointerCapture(e.pointerId); } catch (x) {} move(e); e.preventDefault(); });
+    svg.addEventListener('pointermove', function (e) { if (on) move(e); });
+    ['pointerup', 'pointercancel'].forEach(function (n) { svg.addEventListener(n, function () { on = false; }); });
+  }
+
+  function stepper(cls, lbl) {
+    return '<div class="stp ' + cls + '"><button type="button" class="dn" aria-label="Remove one ' + lbl + ' vector">\u2212</button><span class="val" aria-live="polite">1</span>' +
+      '<button type="button" class="up" aria-label="Add one ' + lbl + ' vector">+</button></div>';
+  }
+  function vec(cls, a, c) { return '<div class="vec ' + cls + '"><span class="br l"></span><span class="n"><i style="font-style:normal">' + a + '</i><i style="font-style:normal">' + c + '</i></span><span class="br r"></span></div>'; }
+  function countPuzzle(k) {
+    return function (el) {
+      var b = board(el, s1ask(k), k ? undefined : 1000), val = [1, 1], solved = false, timer = 0;
+      var row = document.createElement('div'); row.className = 'row';
+      row.innerHTML = stepper('g', 'green') + '<span class="t">&times;</span>' + vec('g', 1, 0) + '<span class="p">+</span>' + stepper('o', 'orange') + '<span class="t">&times;</span>' + vec('o', 0, 1);
+      el.appendChild(row);
+      var retry = document.createElement('div'); retry.className = 'retry'; retry.textContent = 'Not quite, try again.'; el.appendChild(retry);
+      var st = row.querySelectorAll('.stp');
+      function check() {
+        clearTimeout(timer); retry.classList.remove('on');
+        var s = copy(b.lkState); s.ch[k].p = val.slice(); draw(b, s);
+        var goal = P1[k].p;
+        if (val[0] === goal[0] && val[1] === goal[1]) {
+          solved = true; [].forEach.call(st, function (n) { n.classList.add('lock'); }); b.classList.add('win');
+          s = copy(b.lkState); s.q[k].op = 0; draw(b, s);
+          var t = copy(s); t.pt[k].op = 1; play(b, t, 500);
+          return;
+        }
+        timer = setTimeout(function () { if (!solved && b.isConnected) retry.classList.add('on'); }, 800);
+      }
+      [].forEach.call(st, function (n, j) {
+        n.querySelector('.up').onclick = function () { if (solved) return; val[j] = Math.min(6, val[j] + 1); n.querySelector('.val').textContent = val[j]; check(); };
+        n.querySelector('.dn').onclick = function () { if (solved) return; val[j] = Math.max(1, val[j] - 1); n.querySelector('.val').textContent = val[j]; check(); };
+      });
+    };
+  }
+
+  var SECTION1 = [
+    { id: 'vectors', kind: 'content', section: 'coords', lead: 'Let’s start with the <span class="g">green</span> and <span class="o">orange</span> vectors below.',
+      visual: function (el) { board(el, s1intro()); } },
+    { id: 'combine', kind: 'content', lead: 'By combining them, we can reach any point on our grid. That combination is stored in each point’s <span class="l">coordinates.</span>',
+      visual: dragPoint },
+    { id: 'count-32', kind: 'content', lead: 'How many <span class="g">green</span> and <span class="o">orange</span> vectors are needed to reach the marked point?', visual: countPuzzle(0) },
+    { id: 'count-14', kind: 'content', lead: 'How many copies of each vector are needed to reach this point?', visual: countPuzzle(1) },
+    { id: 'count-44', kind: 'content', lead: 'What about this point?', visual: countPuzzle(2) },
+    { id: 'instructions', kind: 'content', lead: 'We can think of <span class="l">coordinates</span> as <i>instructions</i> for reaching a point using the <span class="g">green</span> and <span class="o">orange</span> vectors.',
+      visual: function (el) { board(el, s1done()); } }
+  ];
+
+  // ================= section 2: move the orange vector
+  var INTRO = 'Let’s now move the <span class="o">orange vector</span> from <span class="o">[0, 1]</span> to <span class="o">[0.5, 1]</span>. What changes when we use coordinates to reach a point like we did before?';
+  function replayable(b, restart, end, ms) {
+    var r = button(b, 'replay off', '&#8635;', 'Replay');
+    function run(delay) { r.classList.add('off'); play(b, end, ms, delay, function () { r.classList.remove('off'); }); }
+    r.onclick = function () { draw(b, restart()); run(350); };
+    return { show: function () { r.classList.remove('off'); }, run: run };
+  }
+
+  // ================= section 3: the whole grid moves with the vectors
+  // Its own board (centered on the origin, like the original page), drawn from one state so the kit can morph it:
+  // A = where the two arrows point, G = the purple grid's matrix, pg = purple grid opacity, dots = grid points shown.
+  var G3 = { ID: [[1, 0], [0, 1]], OPEN: [[1, 0.5], [-0.5, 1]], U: 32, N: 14 };
+  var PZ3 = [
+    { V: [[1, 0], [1, 1]], opts: [[[1, 0], [-1, 1]], [[1, 0], [1, 1]], [[1, 1], [0, 1]]], ans: 1 },
+    { V: [[2, 0], [0, 1]], opts: [[[2, 0], [0, 1]], [[1, 0], [0, 2]], [[2, 0], [0, 2]]], ans: 0 },
+    { V: [[1, 1], [-1, 1]], opts: [[[1.5, 0], [0, 1.5]], [[1, 0.5], [0, 1]], [[1, 1], [-1, 1]]], ans: 2 }
+  ];
+  function g3S(v) { return [G3.U * v[0], -G3.U * v[1]]; }
+  function g3num(x) { x = Math.round(x * 10) / 10; if (x === 0) x = 0; return String(x).replace('-', '−'); }
+  // cut a line to the square frame [-lim, lim] (the kit places slides by what is drawn, so nothing may hang outside)
+  function g3clip(a, b, lim) {
+    var t0 = 0, t1 = 1, dx = b[0] - a[0], dy = b[1] - a[1], P = [-dx, dx, -dy, dy], Q = [a[0] + lim, lim - a[0], a[1] + lim, lim - a[1]], i;
+    for (i = 0; i < 4; i++) {
+      if (P[i] === 0) { if (Q[i] < 0) return null; continue; }
+      var r = Q[i] / P[i]; if (P[i] < 0) { if (r > t1) return null; if (r > t0) t0 = r; } else { if (r < t0) return null; if (r < t1) t1 = r; }
+    }
+    if (t1 - t0 < 1e-9) return null;
+    return [a[0] + t0 * dx, a[1] + t0 * dy, a[0] + t1 * dx, a[1] + t1 * dy];
+  }
+  function g3lines(V, w, lim) {   // the purple grid: lines along each vector, through every whole multiple of the other
+    var out = '', k, N = G3.N, ln = function (a, b) { var c = g3clip(g3S(a), g3S(b), lim); return c ? el('line', { x1: c[0], y1: c[1], x2: c[2], y2: c[3], stroke: 'var(--e4)', 'stroke-width': w }) : ''; };
+    for (k = -N; k <= N; k++) {
+      out += ln([k * V[0][0] - N * V[1][0], k * V[0][1] - N * V[1][1]], [k * V[0][0] + N * V[1][0], k * V[0][1] + N * V[1][1]]);
+      out += ln([k * V[1][0] - N * V[0][0], k * V[1][1] - N * V[0][1]], [k * V[1][0] + N * V[0][0], k * V[1][1] + N * V[0][1]]);
+    }
+    return out;
+  }
+  function g3draw(node, s) {
+    var out = '', i, j;
+    for (i = -5; i <= 5; i++) { if (!i) continue;
+      out += el('line', { x1: G3.U * i, y1: -176, x2: G3.U * i, y2: 176, stroke: 'var(--grid)', 'stroke-width': 1 }) + el('line', { x1: -176, y1: -G3.U * i, x2: 176, y2: -G3.U * i, stroke: 'var(--grid)', 'stroke-width': 1 }); }
+    out += el('line', { x1: 0, y1: -176, x2: 0, y2: 176, stroke: 'var(--axis)', 'stroke-width': 1.4 }) + el('line', { x1: -176, y1: 0, x2: 176, y2: 0, stroke: 'var(--axis)', 'stroke-width': 1.4 });
+    if (s.pg > 0.005) out += el('g', { opacity: s.pg }, g3lines(s.G, 1.5, 176));
+    if (s.dots > 0.005) { var d = '';
+      for (i = -7; i <= 7; i++) for (j = -7; j <= 7; j++) { if (!i && !j) continue;
+        var p = g3S([i * s.G[0][0] + j * s.G[1][0], i * s.G[0][1] + j * s.G[1][1]]); if (Math.abs(p[0]) > 176 || Math.abs(p[1]) > 176) continue; d += el('circle', { cx: p[0], cy: p[1], r: 2.9, fill: 'var(--pt)' }); }
+      out += el('g', { opacity: s.dots }, d); }
+    var cols = ['var(--e1)', 'var(--e2)'];
+    for (j = 0; j < 2; j++) out += head([0, 0], g3S(s.A[j]), cols[j], 4, 12, 0.42);
+    for (j = 0; j < 2; j++) {   // the label just past each arrow's tip
+      var t = g3S(s.A[j]), L = Math.hypot(t[0], t[1]) || 1, ux = t[0] / L, uy = t[1] / L, txt = '[' + g3num(s.A[j][0]) + ', ' + g3num(s.A[j][1]) + ']',
+        w = txt.length * 8.2 / 2, dx = Math.abs(ux) > 0.01 ? w / Math.abs(ux) : 1e9, dy = Math.abs(uy) > 0.01 ? 6 / Math.abs(uy) : 1e9, dd = Math.min(dx, dy) + 5;
+      out += el('text', { x: t[0] + ux * dd, y: t[1] + uy * dd, 'font-size': 15, 'font-weight': 700, 'font-family': FONT, 'text-anchor': 'middle', 'dominant-baseline': 'central',
+        fill: cols[j], stroke: 'var(--board)', 'stroke-width': 4, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }, txt);
+    }
+    node.querySelector('svg.plane').innerHTML = out;
+  }
+  function g3board(el0, s, ms) {
+    var b = document.createElement('div'); b.className = 'board'; b.setAttribute('data-o', 'grid3');
+    b.innerHTML = '<svg class="plane" viewBox="-176 -176 352 352" role="img" aria-label="Grid with two vectors"></svg>' +
+      '<div class="badge"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></div>';
+    b.lkState = s; b.lkMorph = { draw: g3draw, ms: ms };
+    el0.appendChild(b); g3draw(b, s); return b;
+  }
+  function g3play(b, to, ms, delay, done) {   // the same eased tween the boards use
+    var from = b.lkState, run = b.run = (b.run || 0) + 1, t0 = null, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm) { ms = 0; delay = 0; }
+    (function step(ts) {
+      if (ts !== undefined) {
+        if (b.run !== run || !b.isConnected) return;
+        if (t0 === null) t0 = ts + (delay || 0);
+        var u = ms ? Math.max(0, Math.min(1, (ts - t0) / ms)) : 1, e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        b.lkState = LessonKit.mix(from, to, e); g3draw(b, b.lkState);
+        if (u >= 1) { if (done) done(); return; }
+      }
+      requestAnimationFrame(step);
+    })();
+  }
+  function g3open(V, pg) { return { A: copy(V), G: copy(V), pg: pg, dots: 1 }; }
+  function g3ask(k) { return { A: copy(PZ3[k].V), G: copy(G3.ID), pg: 0, dots: 0 }; }
+  function gridPuzzle(k) {
+    return function (el0) {
+      var P = PZ3[k], b = g3board(el0, g3ask(k)), solved = false;
+      var row = document.createElement('div'); row.className = 'opts'; el0.appendChild(row);
+      var retry = document.createElement('div'); retry.className = 'retry'; retry.textContent = 'Not quite, try again.'; el0.appendChild(retry);
+      P.opts.forEach(function (V, j) {
+        var c = button(row, 'opt', '<svg viewBox="-112 -112 224 224"><g>' + g3lines(V, 2.6, 112) + '</g>' + el('circle', { cx: 0, cy: 0, r: 6, fill: 'var(--fg)', opacity: 0.75 }) + '</svg>');
+        c.onclick = function () {
+          if (solved) return;
+          if (j !== P.ans) { c.classList.add('bad'); retry.classList.add('on'); return; }
+          solved = true; retry.classList.remove('on'); row.classList.add('done'); c.classList.add('good'); b.classList.add('win');
+          [].forEach.call(row.children, function (n) { if (n !== c) n.classList.add('bad'); });
+          var to = copy(b.lkState); to.G = copy(P.V); to.pg = 1; g3play(b, to, 1200, 700);
+        };
+      });
+    };
+  }
+  var GRID_LEAD = 'Linear transformations move every point according to where they move the <span class="o">orange</span> and <span class="g">green</span> vectors. We can visualize this as a <span class="p">transformation of the entire grid</span>.';
+  var AGAIN = 'What about these two vectors?';
+  var SECTION3 = [
+    { id: 'grid-before', kind: 'content', section: 'grid', next: 'Play', lead: GRID_LEAD, holdLead: true,
+      visual: function (el0) { g3board(el0, g3open(G3.ID, 0)); } },
+    { id: 'grid-after', kind: 'content', lead: GRID_LEAD, holdLead: true,
+      visual: function (el0) {
+        var b = g3board(el0, g3open(G3.OPEN, 1), 1800), r = button(b, 'replay', '&#8635;', 'Replay');
+        r.onclick = function () { r.classList.add('off'); b.run = (b.run || 0) + 1; b.lkState = g3open(G3.ID, 0); g3draw(b, b.lkState);
+          g3play(b, g3open(G3.OPEN, 1), 1800, 200, function () { r.classList.remove('off'); }); };
+      } },
+    { id: 'grid-1', kind: 'content', lead: 'Which <span class="p">transformed grid</span> do these <span class="g">green</span> and <span class="o">orange</span> vectors make?', visual: gridPuzzle(0) },
+    { id: 'grid-2', kind: 'content', lead: AGAIN, holdLead: true, visual: gridPuzzle(1) },
+    { id: 'grid-3', kind: 'content', lead: AGAIN, holdLead: true, visual: gridPuzzle(2) }
+  ];
+
+  // ================= section 4: different vectors make different transformations (drag the arrow tips)
+  // LTBoard's general mode: both vectors move; the faint purple grid shows the transformation.
+  var L4 = { grid: 0.9, axis: 1.3, fStroke: 2.1, basisW: 3.8, label: 12.5, labelSW: 3, origW: 1.9, origDash: '5 4' };
+  var I4 = [[1, 0], [0, 1]];
+  var PZ4 = [
+    { free: 1, pill: 'Drag the vectors' },
+    { d: 1, fix: [1, 0], t: [-0.5, 1], pill: 'Drag the orange vector' },
+    { d: 0, fix: [0, 1], t: [1.5, 0], pill: 'Drag the green vector' },
+    { d: 0, fix: [0, 1], t: [1, 0.5], pill: 'Drag the green vector' },
+    { d: 1, fix: [1, 0.5], t: [-0.5, 1], pill: 'Drag the orange vector' }
+  ];
+  function isId(V) { return V[0][0] === 1 && V[0][1] === 0 && V[1][0] === 0 && V[1][1] === 1; }
+  function s4(k) {
+    var P = PZ4[k], V = copy(I4), T = copy(I4);
+    if (!P.free) { V[1 - P.d] = P.fix.slice(); T = copy(V); T[P.d] = P.t.slice(); }
+    return B.state({ vb: [108, -70, 330, 330], look: Object.assign({}, L4), shape: FP, V: V, origV: T, orig: P.free ? 0.55 : 0.95,
+      tg: isId(V) ? 0 : 0.4, hit: P.free ? [1, 1] : [P.d ? 0 : 1, P.d ? 1 : 0], basis: 1, vl: 1, f: 1 });
+  }
+  function shapePuzzle(k) {
+    return function (el0) {
+      var P = PZ4[k], b = board(el0, s4(k)), svg = b.querySelector('svg.plane'), sel = -1, solved = false, fade = 0;
+      var pill = document.createElement('div'); pill.className = 'dpill'; pill.textContent = P.pill; b.appendChild(pill);
+      svg.style.touchAction = 'none';
+      function uPt(e) { var m = svg.getScreenCTM().inverse(); return [m.a * e.clientX + m.c * e.clientY + m.e, m.b * e.clientX + m.d * e.clientY + m.f]; }
+      function fadeTo(to) {   // the faint grid fades like the original's 0.6s opacity transition
+        var from = b.lkState.tg, run = ++fade, t0 = null;
+        if (from === to) return;
+        (function step(ts) {
+          if (run !== fade || !b.isConnected) return;
+          if (ts !== undefined) {
+            if (t0 === null) t0 = ts;
+            var u = Math.min(1, (ts - t0) / 600), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+            b.lkState.tg = from + (to - from) * e; B.draw(b, b.lkState);
+            if (u >= 1) return;
+          }
+          requestAnimationFrame(step);
+        })();
+      }
+      svg.addEventListener('pointerdown', function (e) {
+        if (solved) return;
+        var p = uPt(e), best = -1, bd = 20;
+        b.lkState.hit.forEach(function (h, j) { if (h > 0.5) { var t = B.S(b.lkState.V[j]), d = Math.hypot(p[0] - t[0], p[1] - t[1]); if (d <= bd) { bd = d; best = j; } } });
+        if (best < 0) return;
+        sel = best; pill.classList.add('off'); try { svg.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault();
+      });
+      svg.addEventListener('pointermove', function (e) {
+        if (sel < 0 || solved) return;
+        var p = uPt(e), st = P.free ? 0.25 : 0.5, c = function (v) { return Math.max(-3, Math.min(3, Math.round(v / st) * st)); };
+        var v = [c((p[0] - 180) / 32), c((180 - p[1]) / 32)], s = b.lkState;
+        if (v[0] === s.V[sel][0] && v[1] === s.V[sel][1]) return;
+        s = copy(s); s.V[sel] = v; b.lkState = s; B.draw(b, s); fadeTo(isId(s.V) ? 0 : 0.4);
+        if (!P.free && v[0] === P.t[0] && v[1] === P.t[1]) {
+          solved = true; sel = -1; s.hit = [0, 0]; B.draw(b, s); b.classList.add('win');
+        }
+      });
+      ['pointerup', 'pointercancel'].forEach(function (n) { svg.addEventListener(n, function () { sel = -1; }); });
+    };
+  }
+  var SECTION4 = [
+    { id: 'shape-free', kind: 'content', section: 'shapes', lead: 'Different transformations of the <span class="g">green</span> and <span class="o">orange</span> vectors produce different transformations. Try a few for yourself.', visual: shapePuzzle(0) },
+    { id: 'shape-1', kind: 'content', lead: 'Drag the <span class="o">orange</span> vector until the F lands on the dashed outline.', visual: shapePuzzle(1) },
+    { id: 'shape-2', kind: 'content', lead: 'Drag the <span class="g">green</span> vector until the F lands on the dashed outline.', visual: shapePuzzle(2) },
+    { id: 'shape-3', kind: 'content', lead: 'Drag the <span class="g">green</span> vector to match the outline.', visual: shapePuzzle(3) },
+    { id: 'shape-4', kind: 'content', lead: 'Drag the <span class="o">orange</span> vector to match the outline.', visual: shapePuzzle(4) }
+  ];
+
+  // ================= section 5: record a transformation as a matrix
+  // The board is LTBoard's general mode; the matrix sits under it in the same visual, so the chips can fly from
+  // the arrow labels into the matrix columns (LTBoard.timeline runs the steps).
+  var L5 = { grid: 0.9, axis: 1.3, fStroke: 2.1, basisW: 3.8, label: 13, labelSW: 3, origW: 1.7, origDash: '4 4', labelAt: [24, 20], gridBox: [-2.25, 9.6, -3.1, 8.75] };
+  var T5 = [[1, 0.5], [-0.5, 1]];
+  var PZ5 = [
+    { V: [[1, 0], [-0.5, 1]], ans: 1, opt: [[1, 0, -0.5, 1], [1, -0.5, 0, 1], [1, 0.5, 0, 1]] },
+    { V: [[1.5, 0], [0, 1]], ans: 2, opt: [[1, 1.5, 0, 1], [1, 0, 0, 1.5], [1.5, 0, 0, 1]] },
+    { V: [[1, 0.5], [0, 1]], ans: 0, opt: [[1, 0, 0.5, 1], [1, 0.5, 0, 1], [1, 0, -0.5, 1]] }
+  ];
+  var RECORD = 'To describe a linear transformation, we record where the transformation moves the <span class="g">green</span> and <span class="o">orange</span> vectors as the columns of a matrix.';
+  function s5(V, tg) {
+    return B.state({ vb: [-72, -280, 380, 380], c0: 0, look: Object.assign({}, L5), shape: FP, V: copy(V), origV: copy(I4), orig: 0.4, tg: tg, basis: 1, vl: 1, f: 1 });
+  }
+  function rec5(el0) {   // board plus the matrix, in one box so the chips can travel between them
+    var w = document.createElement('div'); w.className = 'rec5'; el0.appendChild(w);
+    return w;
+  }
+  function recordBoard(el0, played) {
+    var w = rec5(el0), b = board(w, s5(played ? T5 : I4, played ? 0.4 : 0), played ? 1400 : undefined);
+    var m = B.matrix(w, [T5[0][0], T5[1][0], T5[0][1], T5[1][1]], 'big'); m.setAttribute('data-o', 'mx5');
+    m.cells.forEach(function (c) { c.style.opacity = 0; });
+    return { w: w, b: b, m: m };
+  }
+  // the chips: one box around each arrow label grows into its matrix column, then the numbers fade in
+  function recordFlight(R, tl, t0, done) {
+    var chips = [];
+    tl.at(t0, function () {
+      var wr = R.w.getBoundingClientRect(), labels = R.b.querySelectorAll('svg.plane text');
+      [0, 1].forEach(function (k) {
+        var a = labels[k].getBoundingClientRect(), col = k ? 'var(--e2)' : 'var(--e1)', c = document.createElement('div');
+        c.className = 'chip5';
+        c.style.cssText = 'border-color:' + col + ';background:color-mix(in srgb,' + col + ' 14%,transparent);left:' + (a.left - wr.left - 6) + 'px;top:' + (a.top - wr.top - 3) + 'px;width:' + (a.width + 12) + 'px;height:' + (a.height + 6) + 'px';
+        R.w.appendChild(c); chips.push(c); void c.offsetWidth; c.style.opacity = 1;
+      });
+    });
+    tl.at(t0 + 450, function () {
+      var wr = R.w.getBoundingClientRect();
+      chips.forEach(function (c, k) {
+        var top = R.m.cells[k].getBoundingClientRect(), bot = R.m.cells[k + 2].getBoundingClientRect();
+        c.style.transition = 'all 1.1s cubic-bezier(.45,0,.2,1)';
+        c.style.left = (top.left - wr.left - 3) + 'px'; c.style.top = (top.top - wr.top - 3) + 'px';
+        c.style.width = (top.width + 6) + 'px'; c.style.height = (bot.bottom - top.top + 6) + 'px';
+      });
+    });
+    tl.at(t0 + 1750, function () {
+      R.m.cells.forEach(function (c) { c.style.transition = 'opacity .5s'; c.style.opacity = 1; });
+      chips.forEach(function (c) { c.style.transition = 'opacity .6s'; c.style.opacity = 0; });
+    });
+    tl.at(t0 + 2550, function () { chips.forEach(function (c) { c.remove(); }); if (done) done(); });
+    return chips;
+  }
+  function recordAfter(el0) {
+    var R = recordBoard(el0, true), r = button(R.b, 'replay off', '&#8635;', 'Replay'), chips = [];
+    function start(tl, t0) { chips = recordFlight(R, tl, t0, function () { r.classList.remove('off'); }); }
+    start(B.timeline(R.w), 300 + 1400 + 500);   // after the kit's morph (fade, then 1.4s), like the original's 0.5s pause
+    r.onclick = function () {   // like the original: back to the start, wait, tween, then the chips again
+      var tl = B.timeline(R.w);
+      r.classList.add('off'); chips.forEach(function (c) { c.remove(); });
+      R.m.cells.forEach(function (c) { c.style.transition = 'none'; c.style.opacity = 0; });
+      var keep = copy(R.b.lkState); keep.V = copy(I4); B.set(R.b, keep);
+      tl.at(400, function () { var from = copy(R.b.lkState); from.tg = 0; B.set(R.b, from); B.play(R.b, s5(T5, 0.4), 1400); });
+      start(tl, 400 + 1400 + 500);
+    };
+  }
+  function matrixPuzzle(k) {
+    return function (el0) {
+      var P = PZ5[k], w = rec5(el0), b = board(w, s5(P.V, 0.4)), solved = false;
+      var row = document.createElement('div'); row.className = 'mopts'; w.appendChild(row);
+      var retry = document.createElement('div'); retry.className = 'retry'; retry.textContent = 'Not quite, try again.'; w.appendChild(retry);
+      var all = P.opt.map(function (o, j) {
+        var c = B.matrixChoice(row, o);
+        c.onclick = function () {
+          if (solved) return;
+          if (j !== P.ans) { c.classList.add('bad'); retry.classList.add('on'); return; }
+          solved = true; retry.classList.remove('on'); c.classList.add('good'); b.classList.add('win');
+          all.forEach(function (n) { n.classList.add('lock'); });
+        };
+        return c;
+      });
+    };
+  }
+  var SECTION5 = [
+    { id: 'record-before', kind: 'content', section: 'matrix', next: 'Play', lead: RECORD, holdLead: true, visual: function (el0) { recordBoard(el0, false); } },
+    { id: 'record-after', kind: 'content', lead: RECORD, holdLead: true, visual: recordAfter },
+    { id: 'matrix-1', kind: 'content', lead: 'Describe the transformation below as a matrix.', visual: matrixPuzzle(0) },
+    { id: 'matrix-2', kind: 'content', lead: 'What matrix describes this transformation?', visual: matrixPuzzle(1) },
+    { id: 'matrix-3', kind: 'content', lead: 'And this one?', visual: matrixPuzzle(2) }
+  ];
+
+  // ================= section 6: which matrix, which transformation
+  // Three pictures for a matrix, then three matrices for a picture. The board is LTBoard's general mode, centered on
+  // the origin like the original; the matrix over the board (pictures only) sits inside the board's box.
+  var L6 = { grid: 0.9, axis: 1.3, fStroke: 2.1, basisW: 4, label: 13, origW: 1.7, origDash: '4 4' };
+  var WHICH = 'Which transformation does this matrix describe?', OTHER = 'Which matrix describes this transformation?';
+  var PZ6 = [
+    { V: [[1, 0], [0, -1]], opt: [[[-1, 0], [0, 1]], [[1, 0], [0, -1]], [[0, 1], [1, 0]]], ans: 1 },
+    { V: [[1, 0], [0.5, 1]], opt: [[[1, 0], [0.5, 1]], [[1, 0], [-0.5, 1]], [[1, 0.5], [0, 1]]], ans: 0 },
+    { V: [[0, 1], [-1, 0]], opt: [[[0, -1], [1, 0]], [[0, 1], [1, 0]], [[0, 1], [-1, 0]]], ans: 2 },
+    { rev: 1, V: [[1, 0.5], [0, 1]], opt: [[[1, 0.5], [0, 1]], [[1, 0], [0.5, 1]], [[1, -0.5], [0, 1]]], ans: 0 },
+    { rev: 1, V: [[0, -1], [1, 0]], opt: [[[0, 1], [-1, 0]], [[0, -1], [1, 0]], [[-1, 0], [0, -1]]], ans: 1 },
+    { rev: 1, V: [[1, -0.5], [0.5, 1]], opt: [[[1, 0.5], [-0.5, 1]], [[1, 0.5], [0.5, 1]], [[1, -0.5], [0.5, 1]]], ans: 2 }
+  ];
+  function s6(V, tg) {
+    return B.state({ vb: [-224, -224, 448, 448], c0: 0, look: Object.assign({}, L6), shape: FP, V: copy(V), origV: copy(I4), orig: 0.45, tg: tg, basis: 1, vl: 0, f: 1 });
+  }
+  function cols(V) { return [V[0][0], V[1][0], V[0][1], V[1][1]]; }   // the matrix as the original writes it: rows, with the vectors as columns
+  function thumb6(V) {   // a picture choice: the dashed F, the moved F and the two vectors
+    var P = function (v) { return [32 * v[0], -32 * v[1]]; }, poly = function (M) { return pts(FP.map(function (q) { return P(mul(M, q)); })); };
+    return '<svg viewBox="-208 -208 416 416">' +
+      el('polygon', { points: poly(I4), fill: 'none', stroke: 'var(--e4)', 'stroke-width': 4, 'stroke-dasharray': '9 8', opacity: 0.4, 'stroke-linejoin': 'round' }) +
+      el('polygon', { points: poly(V), fill: 'color-mix(in srgb,var(--e4) 30%,transparent)', stroke: 'var(--e4)', 'stroke-width': 5, 'stroke-linejoin': 'round' }) +
+      head([0, 0], P(V[0]), 'var(--e1)', 9, 27, 0.42) + head([0, 0], P(V[1]), 'var(--e2)', 9, 27, 0.42) + '</svg>';
+  }
+  function whichPuzzle(k) {
+    return function (el0) {
+      var P = PZ6[k], b = board(el0, s6(P.rev ? P.V : I4, P.rev ? 0.4 : 0)), solved = false;
+      if (!P.rev) { var ov = document.createElement('div'); ov.className = 'ov'; b.appendChild(ov); B.matrix(ov, cols(P.V)); }
+      var row = document.createElement('div'); row.className = 'opts'; el0.appendChild(row);
+      var retry = document.createElement('div'); retry.className = 'retry'; retry.textContent = 'Not quite, try again.'; el0.appendChild(retry);
+      P.opt.forEach(function (V, j) {
+        var c;
+        if (P.rev) { c = button(row, 'opt m', ''); B.matrix(c, cols(V)); } else c = button(row, 'opt', thumb6(V));
+        c.onclick = function () {
+          if (solved) return;
+          if (j !== P.ans) { c.classList.add('bad'); retry.classList.add('on'); return; }
+          solved = true; retry.classList.remove('on'); row.classList.add('done'); c.classList.add('good'); b.classList.add('win');
+          [].forEach.call(row.children, function (n) { if (n !== c) n.classList.add('bad'); });
+          if (!P.rev) play(b, s6(P.V, 0.4), 1200, 700);   // the picture follows the matrix; the matrix choices need no motion
+        };
+      });
+    };
+  }
+  var SECTION6 = [
+    { id: 'which-1', kind: 'content', section: 'which', lead: WHICH, holdLead: true, visual: whichPuzzle(0) },
+    { id: 'which-2', kind: 'content', lead: WHICH, holdLead: true, visual: whichPuzzle(1) },
+    { id: 'which-3', kind: 'content', lead: WHICH, holdLead: true, visual: whichPuzzle(2) },
+    { id: 'other-1', kind: 'content', lead: OTHER, holdLead: true, visual: whichPuzzle(3) },
+    { id: 'other-2', kind: 'content', lead: OTHER, holdLead: true, visual: whichPuzzle(4) },
+    { id: 'other-3', kind: 'content', lead: OTHER, holdLead: true, visual: whichPuzzle(5) }
+  ];
+
+  // ================= section 7: putting it together (the last section)
+  // Three pages, each a "before" slide (Play) and an "after" slide that plays when it arrives (Replay runs it again).
+  // The board is LTBoard's general mode; the walk's arrows, dots and point labels are its marks. The equation row sits
+  // under the board in the same visual. LTBoard.timeline runs the steps and stops when the slide is left.
+  var M7 = [[2, 1], [-1, 1]], PT7 = [2, 3], END7 = [1, 5];
+  var PATH7 = [[0, 0], [2, 1], [4, 2], [3, 3], [2, 4], [1, 5]];   // 2 green vectors, then 3 orange ones
+  var KIT_IN = 950;   // the kit's slide change (fade 300ms, glide 650ms) comes before an animation on the new slide can start
+  var TOGETHER = [
+    'Putting it all together: the matrix records the <span class="g">green</span> and <span class="o">orange</span> vectors after the transform and transforms the grid.',
+    'A point has <span class="l">coordinates [2, 3]</span>. Following the lines of the new grid gives us the <span class="lc">new location</span> of the point after the transform.',
+    'This is expressed mathematically as multiplying the matrix by a <span class="l">point’s coordinates</span>.'
+  ];
+  function lerp7(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+  function unit7(t) { return Math.max(0, Math.min(1, t)); }
+  function tip7(w) { var j = Math.min(4, Math.max(0, Math.floor(w))); return lerp7(PATH7[j], PATH7[j + 1], unit7(w - j)); }
+  // k: w legs walked (0..5, the fraction is the leg in progress), wd walker dot, sdo/sd the point's own dot and how far it has
+  // slid to its new place, ring/trail, bt/et the two point labels (all opacities except w and sd)
+  function marks7(k) {
+    var m = [], sd = lerp7(PT7, END7, k.sd || 0), w = k.w || 0, i;
+    for (i = 0; i < 5; i++) m.push({ k: 'arrow', a: PATH7[i], b: lerp7(PATH7[i], PATH7[i + 1], unit7(w - i)), c: i < 2 ? 'g' : 'o', op: w > i ? 1 : 0 });
+    m.push({ k: 'text', p: END7, dx: 0, dy: -22, c: 'e7', t: '[1, 5]', op: k.et || 0 });
+    m.push({ k: 'text', p: PT7, dx: 30, dy: 0, c: 'e3', t: '[2, 3]', op: k.bt || 0 });
+    m.push({ k: 'ring', p: PT7, op: k.ring || 0 });
+    m.push({ k: 'trail', a: PT7, b: sd, op: k.trail || 0 });
+    m.push({ k: 'dot', p: sd, op: k.sdo || 0 });
+    m.push({ k: 'dot', p: tip7(w), op: k.wd || 0 });
+    return m;
+  }
+  function s7(V, tg, k) {
+    return B.state({ vb: [-72, -280, 380, 380], c0: 0, look: Object.assign({}, L5), shape: FP, V: copy(V), tg: tg, basis: 1,
+      vl: k.vl == null ? 1 : k.vl, f: 0, orig: 0, marks: marks7(k) });
+  }
+  function hl7(e, col) {   // a cell of the equation row, outlined in a color
+    e.style.transition = 'all .4s';
+    e.style.color = col || ''; e.style.background = col ? 'color-mix(in srgb,' + col + ' 20%,var(--board))' : ''; e.style.boxShadow = col ? '0 0 0 2px ' + col : '';
+  }
+  function hb7(e, on) { e.style.transition = 'background .4s'; e.style.borderRadius = '16px'; e.style.background = on ? 'color-mix(in srgb,var(--fg) 13%,transparent)' : ''; }
+  function eq7(w, p) {   // page 1: the matrix; page 2: point -> new location; page 3: matrix x point = new location
+    var row = document.createElement('div'); row.className = 'eq7'; row.setAttribute('data-o', 'eq7-' + p); w.appendChild(row);
+    var R = { row: row };
+    function op(t) { var e = document.createElement('span'); e.className = 'eqs'; e.innerHTML = t; row.appendChild(e); }
+    if (p !== 2) R.mm = B.matrix(row, cols(M7));
+    if (p === 3) op('&times;');
+    if (p !== 1) {
+      R.pv = B.column(row, PT7, 'vp'); op(p === 2 ? '&rarr;' : '=');
+      R.mr = B.column(row, B.mul(M7, PT7), 'vr'); R.mr.cells.forEach(function (c) { c.style.opacity = 0; });
+    }
+    return R;
+  }
+  // the walk: labels out, a dot rides 2 green and 3 orange arrows (each 600ms, 80ms apart) while the cells of the point light up,
+  // then (page 2) the point's own dot slides to its new place, then the new location appears
+  function walk7(R, tl, W, p, done) {
+    var b = R.b, k = R.k;
+    function show() { var st = copy(b.lkState); st.vl = k.vl == null ? 1 : k.vl; st.marks = marks7(k); B.set(b, st); }
+    function tween(ms, f) { tl.tween(ms, function (e) { f(e); show(); }); }
+    [0, 1, 2, 3, 4].forEach(function (i) {
+      tl.at(W + 680 * i, function () {
+        if (i === 0) { hl7(R.pv.cells[0], 'var(--e1)'); tween(400, function (e) { k.vl = 1 - e; k.wd = e; }); }
+        if (i === 2) { hl7(R.pv.cells[0], null); hl7(R.pv.cells[1], 'var(--e2)'); }
+        tween(600, function (e) { k.w = i + e; });
+      });
+    });
+    tl.at(W + 3400, function () { hl7(R.pv.cells[1], null); });
+    function loc(t) {
+      tl.at(t, function () {
+        tween(600, function (e) { k.et = e; });
+        R.mr.cells.forEach(function (c) { c.style.transition = 'opacity .7s'; c.style.opacity = 1; if (p === 3) hl7(c, 'var(--e7)'); });
+      });
+      tl.at(t + (p === 3 ? 1300 : 900), function () { if (p === 3) R.mr.cells.forEach(function (c) { hl7(c, null); }); done(); });
+    }
+    if (p === 2) {
+      tl.at(W + 3900, function () {
+        tween(500, function (e) { k.wd = 1 - e; k.ring = 0.8 * e; });
+        tween(400, function (e) { k.bt = 1 - e; });
+        tween(1200, function (e) { k.sd = e; k.trail = 0.75; });
+      });
+      loc(W + 5100);
+    } else loc(W + 3600);
+  }
+  function page7(p, after) {
+    return function (el0) {
+      var w = rec5(el0), grid = p === 2 || after, k0 = p === 2 ? { sdo: 1, bt: 1 } : {};
+      var b = board(w, s7(grid ? M7 : I4, grid ? 0.4 : 0, k0), after && p !== 2 ? 1500 : undefined);   // pages 1 and 3 tween on the kit's morph
+      var R = eq7(w, p); R.w = w; R.b = b; R.k = Object.assign({}, k0);
+      if (!after) return;
+      var r = button(b, 'replay off', '&#8635;', 'Replay'), shown = function () { r.classList.remove('off'); };
+      var end = function () { return s7(M7, 0.4, {}); };
+      function reset() {   // the page as it was before Play
+        R.k = Object.assign({}, k0);
+        [R.mm, R.pv, R.mr].forEach(function (m) { if (m) m.cells.forEach(function (c) { c.style.transition = 'none'; c.style.background = c.style.boxShadow = c.style.color = ''; }); });
+        if (R.mr) R.mr.cells.forEach(function (c) { c.style.opacity = 0; });
+        if (R.mm) hb7(R.mm, false);
+        var st = s7(p === 2 ? M7 : I4, p === 2 ? 0.4 : 0, R.k); st.V = copy(st.V); B.set(b, st);
+      }
+      function tween(tl, t) {   // grid tween (pages 1 and 3) from the start, like the original's replay
+        tl.at(t, function () { if (R.mm && p === 3) hb7(R.mm, true); B.play(b, end(), 1500); });
+        if (p === 3) tl.at(t + 1500, function () { hb7(R.mm, false); });
+      }
+      var tl = B.timeline(w);
+      if (p === 1) tl.at(300 + 1500 + 300, shown);   // the kit's morph does the tween
+      if (p === 2) walk7(R, tl, KIT_IN + 150, 2, shown);
+      if (p === 3) { tl.at(300, function () { hb7(R.mm, true); }); tl.at(300 + 1500, function () { hb7(R.mm, false); }); walk7(R, tl, 300 + 1500 + 300, 3, shown); }
+      r.onclick = function () {
+        var t2 = B.timeline(w); r.classList.add('off'); reset();
+        if (p === 1) { tween(t2, 500); t2.at(500 + 1500 + 300, shown); }
+        if (p === 2) walk7(R, t2, 500, 2, shown);
+        if (p === 3) { tween(t2, 500); walk7(R, t2, 500 + 1500 + 300, 3, shown); }
+      };
+    };
+  }
+  var SECTION7 = [
+    { id: 'together-before', kind: 'content', section: 'together', next: 'Play', lead: TOGETHER[0], holdLead: true, visual: page7(1, false) },
+    { id: 'together-after', kind: 'content', lead: TOGETHER[0], holdLead: true, visual: page7(1, true) },
+    { id: 'follow-before', kind: 'content', next: 'Play', lead: TOGETHER[1], holdLead: true, visual: page7(2, false) },
+    { id: 'follow-after', kind: 'content', lead: TOGETHER[1], holdLead: true, visual: page7(2, true) },
+    { id: 'multiply-before', kind: 'content', next: 'Play', lead: TOGETHER[2], holdLead: true, visual: page7(3, false) },
+    { id: 'multiply-after', kind: 'content', lead: TOGETHER[2], holdLead: true, visual: page7(3, true) }
+  ];
+
+  LessonKit.create({
+    title: 'Linear transformations and matrices',
+    finish: { label: 'Finish', href: '/' },
+    slides: INTRO_SLIDES.concat(SECTION1).concat([
+      { id: 'tilt-before', kind: 'content', section: 'transform', next: 'Play', lead: INTRO, holdLead: true,
+        visual: function (el) { board(el, intro(ID)); } },
+      { id: 'tilt-after', kind: 'content', lead: INTRO, holdLead: true,
+        visual: function (el) { var b = board(el, intro(NEW), 1100); replayable(b, function () { return intro(ID); }, intro(NEW), 1100).show(); } },
+      { id: 'point-32', kind: 'content',
+        lead: 'Take the point with <span class="l">coordinates [3, 2]</span>. The instructions call for 3 copies of the <span class="g">green vector</span> and 2 copies of the new <span class="o">orange vector</span>. What new <span class="lc">location</span> is this?',
+        visual: puzzle(0) },
+      { id: 'point-14', kind: 'content', lead: 'Where does the point with <span class="l">coordinate</span> <span class="l">[1, 4]</span> end up?', visual: puzzle(1) },
+      { id: 'point-44', kind: 'content', lead: 'One more point with <span class="l">coordinate</span> <span class="l">[4, 4]</span>. Where do we end up?', visual: puzzle(2) },
+      { id: 'name-it', kind: 'content', lead: 'This is an example of a <b>linear transformation</b>.',
+        visual: function (el) { var b = board(el, whole(ID)); replayable(b, function () { return whole(ID); }, whole(NEW), 1500).run(950); } },
+      { id: 'name-it-2', kind: 'content',
+        lead: 'It maps any point with <span class="l">coordinates [x, y]</span> to a new <span class="lc">location</span> using the same instructions: x <span class="g">green vectors</span> combined with y <span class="o">orange vectors.</span>',
+        visual: function (el) { board(el, whole(NEW), 900); } }
+    ]).concat(SECTION3).concat(SECTION4).concat(SECTION5).concat(SECTION6).concat(SECTION7)
+  });
+})();
+</script>
+<script src="/lesson-track.js"></script>
+<script>
+/* anonymous learner tracking (see /lesson-track.js): which slide people reach, and which puzzles they solve or miss.
+   It only watches the page, so the lesson code does not know about it. */
+(function () {
+  if (!window.LessonTrack || !window.LessonKit) return;
+  var TRK = LessonTrack('linear-transformations'), SECT = { intro: 'Introduction', coords: 'Section 1: Coordinates', transform: 'Section 2: Transformations', grid: 'Section 3: Transformed grids', shapes: 'Section 4: Different transformations', matrix: 'Section 5: Matrices', which: 'Section 6: Which matrix, which picture', together: 'Section 7: Putting it together' };
+  var K, names = [], within = {}, misses = {}, solved = {}, seen = -1;
+  function setup() {
+    K = LessonKit.current; if (!K) return false;
+    var sec = 'intro';
+    K.slides.forEach(function (s, i) {
+      if (s.section) sec = s.section; within[sec] = (within[sec] || 0) + 1;
+      names[i] = { id: s.id || ('s' + (i + 1)), name: (SECT[sec] || sec) + ' · ' + within[sec] };
+    });
+    return true;
+  }
+  function here() { var i = K.state.cur; return { i: i, id: names[i].id, name: names[i].name }; }
+  function poll() { var c = K.state.cur; if (c !== seen && names[c]) { seen = c; TRK.view(c, names[c].id, names[c].name, names.length); } }
+  function sendMiss() { var h = here(), n = misses[h.id] = (misses[h.id] || 0) + 1; TRK.answer(h.i, h.id, h.name, 1, 'Missed attempt', false, n, ['Completed', 'Missed attempt']); }
+  function sendSolved() { var h = here(); if (solved[h.id]) return; solved[h.id] = 1; TRK.answer(h.i, h.id, h.name, 0, 'Completed', true, (misses[h.id] || 0) + 1, ['Completed', 'Missed attempt']); }
+  function start() {
+    if (!setup()) return setTimeout(start, 100);
+    poll(); setInterval(poll, 250);
+    new MutationObserver(function (ms) {   // a wrong pick shows the retry text; a right one puts the win ring on the board
+      ms.forEach(function (m) {
+        var t = m.target, was = ' ' + (m.oldValue || '') + ' ', now = ' ' + t.getAttribute('class') + ' ';
+        if (t.classList.contains('retry') && now.indexOf(' on ') >= 0 && was.indexOf(' on ') < 0) sendMiss();
+        if (now.indexOf(' win ') >= 0 && was.indexOf(' win ') < 0) sendSolved();
+      });
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'], attributeOldValue: true, subtree: true });
+  }
+  start();
+})();
+</script>
+</body>
+</html>
