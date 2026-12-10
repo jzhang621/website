@@ -33,7 +33,11 @@
   .row{margin-top:16px}.dpill.off{opacity:0}
   /* intro: the playground controls and the board for the "What we'll learn" screens, copied from the original */
   .board.wide{height:auto;aspect-ratio:304/262}
-  .pgc{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:22px}
+  /* hero and intro pictures: use the room the card has (the matrix row below the hero board takes 14px of gap) */
+  .board.ib{--bs:clamp(220px,calc(100vh - 362px),322px);--bs:clamp(220px,calc(100dvh - 362px),322px)}
+  .board.ib.wide{--bs:100%;max-width:340px}
+  @media (min-width:500px){.board.ib{--bs:246px}.board.ib.wide{--bs:100%}}
+  .pgc{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
   .pmx{display:flex;align-items:stretch;gap:5px}
   .pmx .br{width:8px;height:auto;border:2.5px solid var(--fg);opacity:.7}.pmx .br.l{border-right:none;border-radius:6px 0 0 6px}.pmx .br.r{border-left:none;border-radius:0 6px 6px 0}
   .pmg{display:grid;grid-template-columns:auto auto;gap:6px 8px;padding:3px 0}
@@ -250,7 +254,7 @@
   }
   function introMix(a, b, t) { return t >= 1 ? b : a.kind === b.kind ? LessonKit.mix(a, b, t) : { kind: 'blend', a: a, b: b, t: t }; }
   function introBoard(el0, s, wide) {
-    var b = document.createElement('div'); b.className = 'board' + (wide ? ' wide' : ''); b.setAttribute('data-o', 'learn');
+    var b = document.createElement('div'); b.className = 'board ib' + (wide ? ' wide' : ''); b.setAttribute('data-o', 'learn');
     b.innerHTML = '<svg class="plane" role="img" aria-label="' + (s.kind === 'plane' ? 'Grid with an F shape and two vectors' : 'A matrix and the transformation it describes') + '"></svg>';
     b.lkState = s; b.lkMorph = { draw: introDraw, mix: introMix };
     el0.appendChild(b); introDraw(b, s); return b;
