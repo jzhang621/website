@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SVD part 3: the math behind SVD</title>
+<!--
+  SVD part 3. Built from lesson-template.html with lesson-kit.js.
+  Running example: Alice and Carol's part 2 ratings for Mad Max and Titanic, A = [[4, 1], [2, 5]].
+  Colors: teal = v (a layer's row, one value per movie), purple = u (a layer's column, one value per person).
+  The matrix's own columns are drawn in gray.
+-->
+<style>
+  /* lesson-specific visuals; colors come from the kit's --lk-* variables plus the two SVD colors */
+  :root { --teal: #0E9F8E; --purp: #8B5CF6; --tealbg: rgba(14,159,142,.14); --purpbg: rgba(139,92,246,.14); --graybg: rgba(120,120,110,.16); }
+  .planes { display: block; width: 100%; max-width: 322px; height: auto; touch-action: none; }
+  .planes text { font-family: Figtree, system-ui, sans-serif; }
+  .num { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+  .g { border-collapse: separate; border-spacing: 3px; }
+  .g td { min-width: 44px; height: 34px; padding: 0 6px; text-align: center; border-radius: 6px; background: var(--lk-card); border: 1px solid var(--lk-line); font: 500 14px ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+  .g th { font: 600 12px Figtree, system-ui, sans-serif; color: var(--lk-muted); padding: 0 4px; white-space: nowrap; }
+  .g th.r { text-align: right; }
+  .g td.hp { background: var(--purpbg); border-color: var(--purp); }
+  .g td.ht { background: var(--tealbg); border-color: var(--teal); }
+  .g td.hg { background: var(--graybg); border-color: var(--lk-muted); }
+  .g td.dim { opacity: .35; }
+  .g.sm { border-spacing: 2px; }
+  .g.sm td { min-width: 38px; height: 28px; padding: 0 3px; font-size: 12px; }
+  .row { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap; }
+  .op { font: 500 18px Figtree, system-ui, sans-serif; color: var(--lk-muted); }
+  .cap { margin-top: 12px; font-size: 13px; line-height: 1.4; color: var(--lk-muted); text-align: center; max-width: 300px; }
+  .line { font: 500 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; text-align: center; margin-top: 10px; }
+  .eq { font: 24px/1.2 "Times New Roman", Times, serif; display: flex; align-items: flex-start; justify-content: center; gap: 8px; margin-top: 6px; }
+  .eq .term { display: inline-flex; flex-direction: column; align-items: center; padding: 2px 8px; border-radius: 10px; }
+  .eq .term small { font: 600 11px Figtree, system-ui, sans-serif; color: var(--lk-muted); margin-top: 2px; }
+  .eq .ring { border: 1.5px solid var(--lk-ink); }
+  .eq .s { font-weight: 700; } .eq .u { color: var(--purp); font-style: italic; } .eq .v { color: var(--teal); font-style: italic; }
+  .eq .dim { opacity: .45; }
+  .toc { width: 100%; max-width: 300px; background: var(--lk-card); border: 1px solid var(--lk-line); border-radius: 14px; padding: 6px 14px; }
+  .toc div { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--lk-line); font-weight: 600; font-size: 15px; }
+  .toc div:last-child { border-bottom: 0; }
+  .toc b { width: 24px; height: 24px; flex: none; border-radius: 50%; border: 1.5px solid var(--lk-ink); font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .vbox { display: inline-flex; gap: 3px; padding: 3px; border-radius: 8px; }
+  .vbox.col { flex-direction: column; }
+  .vbox span { min-width: 48px; height: 32px; padding: 0 6px; display: flex; align-items: center; justify-content: center; border-radius: 6px; font: 500 14px ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+  .vbox.t span { background: var(--tealbg); border: 1px solid var(--teal); }
+  .vbox.p span { background: var(--purpbg); border: 1px solid var(--purp); }
+  .lab { font: 600 12px Figtree, system-ui, sans-serif; color: var(--lk-muted); }
+  .lab.t { color: var(--teal); } .lab.p { color: var(--purp); }
+  .stack { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .prod { display: grid; grid-template-columns: auto auto; gap: 6px 8px; align-items: end; justify-items: center; }
+  .readout { margin-top: 8px; font: 500 14px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; text-align: center; }
+  .play { position: absolute; left: 14px; right: 14px; bottom: 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .steps { display: grid; grid-template-columns: auto auto auto; gap: 6px 8px; align-items: center; }
+  .stp { display: flex; align-items: center; gap: 4px; }
+  .stp button { width: 30px; height: 30px; border-radius: 8px; border: 1.5px solid var(--lk-line); background: var(--lk-card); color: var(--lk-ink); font-size: 16px; font-weight: 700; cursor: pointer; padding: 0; }
+  .stp span { width: 24px; text-align: center; font: 600 16px ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+</head>
+<body>
+<script src="/lesson-kit.js"></script>
+<script>
+(function () {
+  var TEAL = '#0E9F8E', PURP = '#8B5CF6', NS = 'http://www.w3.org/2000/svg';
+
+  // ---------------------------------------------------------------- the math
+  var A = [[4, 1], [2, 5]];
+  function mul(M, p) { return [M[0][0] * p[0] + M[0][1] * p[1], M[1][0] * p[0] + M[1][1] * p[1]]; }
+  // SVD of a 2x2: v1 points into the first quadrant, v2 = v1 turned a quarter turn clockwise
+  function svd(M) {
+    var a = M[0][0], b = M[0][1], c = M[1][0], d = M[1][1], p = a * a + c * c, q = a * b + c * d, r = b * b + d * d;
+    var T = p + r, D = p * r - q * q, disc = Math.sqrt(Math.max(0, T * T / 4 - D)), l1 = T / 2 + disc, l2 = Math.max(0, T / 2 - disc);
+    var v1 = Math.abs(q) > 1e-9 ? [l1 - r, q] : (p >= r ? [1, 0] : [0, 1]), n = Math.hypot(v1[0], v1[1]);
+    v1 = [v1[0] / n, v1[1] / n]; if (v1[0] + v1[1] < 0) v1 = [-v1[0], -v1[1]];
+    var v2 = [v1[1], -v1[0]], s1 = Math.sqrt(l1), s2 = Math.sqrt(l2), w1 = mul(M, v1), w2 = mul(M, v2);
+    var u1 = s1 > 1e-9 ? [w1[0] / s1, w1[1] / s1] : [1, 0], u2 = s2 > 1e-6 ? [w2[0] / s2, w2[1] / s2] : [u1[1], -u1[0]];
+    return { s1: s1, s2: s2, v1: v1, v2: v2, u1: u1, u2: u2 };
+  }
+  var S = svd(A);
+  var L1 = [[S.s1 * S.u1[0] * S.v1[0], S.s1 * S.u1[0] * S.v1[1]], [S.s1 * S.u1[1] * S.v1[0], S.s1 * S.u1[1] * S.v1[1]]];
+  var R = [[A[0][0] - L1[0][0], A[0][1] - L1[0][1]], [A[1][0] - L1[1][0], A[1][1] - L1[1][1]]];
+  var R2 = Math.SQRT2;
+  // part-2-style layers: the row is scaled to length sqrt(2) (values near 1), the column holds the rest
+  var P2 = { c1: [S.s1 * S.u1[0] / R2, S.s1 * S.u1[1] / R2], r1: [S.v1[0] * R2, S.v1[1] * R2],
+             c2: [S.s2 * S.u2[0] / R2, S.s2 * S.u2[1] / R2], r2: [S.v2[0] * R2, S.v2[1] * R2] };
+  function f2(x) { var t = (Math.round(x * 100) / 100).toFixed(2); if (t === '-0.00') t = '0.00'; return t.replace('-', '−'); }
+  function pt(p) { return '(' + f2(p[0]) + ', ' + f2(p[1]) + ')'; }
+  function len(p) { return Math.hypot(p[0], p[1]); }
+
+  // ---------------------------------------------------------------- html helpers
+  function h(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  // a small table: rows and cols are header labels (or null), vals a 2x2 array, mark(r, c) returns a highlight class
+  function grid(vals, o) {
+    o = o || {};
+    var t = h('table', 'g' + (o.sm ? ' sm' : '')), s = '';
+    if (o.cols) s += '<tr>' + (o.rows ? '<th></th>' : '') + o.cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>';
+    vals.forEach(function (row, r) {
+      s += '<tr>' + (o.rows ? '<th class="r">' + o.rows[r] + '</th>' : '') + row.map(function (v, c) {
+        var cls = o.mark ? o.mark(r, c) : ''; return '<td class="' + (cls || '') + '">' + (typeof v === 'number' ? (o.int ? v : f2(v)) : v) + '</td>';
+      }).join('') + '</tr>';
+    });
+    t.innerHTML = s; if (o.o) t.setAttribute('data-o', o.o); return t;
+  }
+  var PEOPLE = ['Alice', 'Carol'], MOVIES = ['Mad Max', 'Titanic'];
+  function vbox(vals, kind, orient) { var b = h('div', 'vbox ' + kind + (orient === 'col' ? ' col' : '')); vals.forEach(function (v) { b.appendChild(h('span', null, f2(v))); }); return b; }
+  // column x row = product, laid out like part 1 (row on top, column on the left)
+  function product(col, row, prodVals, lead) {
+    var g = h('div', 'prod');
+    var tl = h('div', 'stack'); if (lead) tl.appendChild(h('div', 'eq', lead)); g.appendChild(tl);
+    var top = h('div', 'stack'); top.appendChild(h('div', 'lab t', 'row: Mad Max, Titanic')); top.appendChild(vbox(row, 't')); g.appendChild(top);
+    var left = h('div', 'stack'); left.appendChild(h('div', 'lab p', 'column')); left.appendChild(vbox(col, 'p', 'col')); g.appendChild(left);
+    g.appendChild(grid(prodVals, {}));
+    return g;
+  }
+  function formula(o) {
+    o = o || {};
+    var d = h('div', 'eq');
+    d.innerHTML = '<span><i>A</i></span><span class="op">=</span>' +
+      '<span class="term' + (o.ring ? ' ring' : '') + '"><span><span class="s">σ<sub>1</sub></span><span class="u">u<sub>1</sub></span><span class="v">v<sub>1</sub><sup>T</sup></span></span><small>Layer 1</small></span>' +
+      '<span class="op">+</span>' +
+      '<span class="term' + (o.dim2 ? ' dim' : '') + '"><span><span class="s">σ<sub>2</sub></span><span class="u">u<sub>2</sub></span><span class="v">v<sub>2</sub><sup>T</sup></span></span><small>Layer 2</small></span>';
+    d.setAttribute('data-o', 'formula'); return d;
+  }
+
+  // ---------------------------------------------------------------- svg: the two planes
+  // Left: the input plane with the circle of points at distance 1. Right: where the matrix M moves them.
+  // Each plane has its own scale, shown by a tick: 1 on the left, 5 on the right.
+  function svgEl(tag, attrs) { var n = document.createElementNS(NS, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); return n; }
+  function arrowStr(x1, y1, x2, y2, col, w, op) {
+    var a = Math.atan2(y2 - y1, x2 - x1), hl = 9, sp = 0.45, L = Math.hypot(x2 - x1, y2 - y1);
+    if (L < 2) return '<circle cx="' + x2 + '" cy="' + y2 + '" r="4" fill="' + col + '"/>';
+    var bx = x2 - Math.cos(a) * hl * 0.6, by = y2 - Math.sin(a) * hl * 0.6;
+    return '<g opacity="' + (op == null ? 1 : op) + '"><line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + bx.toFixed(1) + '" y2="' + by.toFixed(1) + '" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"/>' +
+      '<polygon points="' + x2.toFixed(1) + ',' + y2.toFixed(1) + ' ' + (x2 - Math.cos(a - sp) * hl).toFixed(1) + ',' + (y2 - Math.sin(a - sp) * hl).toFixed(1) + ' ' + (x2 - Math.cos(a + sp) * hl).toFixed(1) + ',' + (y2 - Math.sin(a + sp) * hl).toFixed(1) + '" fill="' + col + '"/></g>';
+  }
+  function txt(x, y, s, col, size, anchor, weight) {
+    return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" fill="' + col + '" font-size="' + (size || 12) + '" text-anchor="' + (anchor || 'middle') + '" font-weight="' + (weight || 600) + '">' + s + '</text>';
+  }
+  function planes(o) {
+    var W = 322, H = 176, cy = 88, cxL = 70, cxR = 252, uL = 52, M = o.M || A, ss = svd(M);
+    var uR = o.uR || Math.min(12.5, 74 / Math.max(ss.s1, 1));
+    var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'planes' }), s = '';
+    function cross(cx, rx, ry) { return '<path d="M' + (cx - rx) + ' ' + cy + 'H' + (cx + rx) + 'M' + cx + ' ' + (cy - ry) + 'V' + (cy + ry) + '" stroke="var(--lk-line)" stroke-width="1.2"/>'; }
+    s += cross(cxL, 66, 74) + cross(cxR, 66, 84);
+    s += txt(cxL + 66, cy + 14, 'x', 'var(--lk-muted)', 11, 'end', 500) + txt(cxL + 8, cy - 64, 'y', 'var(--lk-muted)', 11, 'start', 500);
+    s += txt(cxR + 66, cy + 14, 'x', 'var(--lk-muted)', 11, 'end', 500) + txt(cxR + 8, cy - 74, 'y', 'var(--lk-muted)', 11, 'start', 500);
+    s += '<path d="M' + (cxL + uL) + ' ' + (cy - 3) + 'V' + (cy + 3) + '" stroke="var(--lk-muted)"/>' + txt(cxL + uL - 4, cy + 14, '1', 'var(--lk-muted)', 10, 'middle', 500);
+    if (5 * uR < 64) s += '<path d="M' + (cxR + 5 * uR) + ' ' + (cy - 3) + 'V' + (cy + 3) + '" stroke="var(--lk-muted)"/>' + txt(cxR + 5 * uR, cy + 14, '5', 'var(--lk-muted)', 10, 'middle', 500);
+    // the circle and where it lands
+    var N = 36, dl = '', dr = '';
+    for (var i = 0; i < N; i++) {
+      var th = 2 * Math.PI * i / N, p = [Math.cos(th), Math.sin(th)], q = mul(M, p);
+      dl += '<circle cx="' + (cxL + p[0] * uL).toFixed(1) + '" cy="' + (cy - p[1] * uL).toFixed(1) + '" r="2.1" fill="var(--lk-muted)" opacity=".7"/>';
+      if (o.dotsR !== false) dr += '<circle cx="' + (cxR + q[0] * uR).toFixed(1) + '" cy="' + (cy - q[1] * uR).toFixed(1) + '" r="2.1" fill="var(--lk-muted)" opacity=".7"/>';
+    }
+    s += dl + dr;
+    // the matrix between the planes
+    s += arrowStr(cxL + 74, cy - 2, cxR - 74, cy - 2, 'var(--lk-muted)', 1.5) + txt((cxL + cxR) / 2, cy - 10, o.label || 'A', 'var(--lk-muted)', 13, 'middle', 700);
+    var g = svgEl('g', {}); svg.innerHTML = s; svg.appendChild(g);
+    function draw(L, Rr) {
+      var a = '';
+      (L || []).forEach(function (d) {
+        var x = cxL + d.p[0] * uL, y = cy - d.p[1] * uL; a += arrowStr(cxL, cy, x, y, d.col, d.w || 3, d.op);
+        if (d.label) a += txt(x + (d.dx || 0) + (d.p[0] >= 0 ? 8 : -8), y + (d.dy || 0) + (d.p[1] >= 0 ? -6 : 14), d.label, d.col, 12, d.p[0] >= 0 ? 'start' : 'end', 700);
+      });
+      (Rr || []).forEach(function (d) {
+        var x = cxR + d.p[0] * uR, y = cy - d.p[1] * uR;
+        if (d.both) a += '<line x1="' + (cxR - d.p[0] * uR).toFixed(1) + '" y1="' + (cy + d.p[1] * uR).toFixed(1) + '" x2="' + x.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="' + d.col + '" stroke-width="' + (d.w || 3) + '" stroke-linecap="round" opacity="' + (d.op == null ? 1 : d.op) + '"/>';
+        a += arrowStr(cxR, cy, x, y, d.col, d.w || 3, d.op);
+        if (d.label) a += txt(x + (d.dx || 0) + (d.p[0] >= 0 ? 6 : -6), y + (d.dy || 0) + (d.p[1] >= 0 ? -6 : 14), d.label, d.col, 12, d.p[0] >= 0 ? 'start' : 'end', 700);
+      });
+      g.innerHTML = a;
+    }
+    draw(o.L, o.R);
+    if (o.o) svg.setAttribute('data-o', o.o);
+    svg.draw = draw; svg.geo = { cxL: cxL, cy: cy, uL: uL };
+    return svg;
+  }
+  // one plane at a single scale, for the recap of how a matrix moves points
+  function plane1(o) {
+    var W = 230, H = 196, ox = 46, oy = 170, u = 21, svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'planes' }), s = '';
+    svg.style.maxWidth = '230px';
+    for (var x = 0; x <= 8; x++) s += '<line x1="' + (ox + x * u) + '" y1="' + (oy - 7.6 * u) + '" x2="' + (ox + x * u) + '" y2="' + oy + '" stroke="var(--lk-line)" stroke-width="' + (x ? .8 : 1.4) + '"/>';
+    for (var y = 0; y <= 7; y++) s += '<line x1="' + ox + '" y1="' + (oy - y * u) + '" x2="' + (ox + 8.4 * u) + '" y2="' + (oy - y * u) + '" stroke="var(--lk-line)" stroke-width="' + (y ? .8 : 1.4) + '"/>';
+    s += txt(ox + 8.4 * u, oy + 14, 'x', 'var(--lk-muted)', 11, 'end', 500) + txt(ox - 8, oy - 7.4 * u, 'y', 'var(--lk-muted)', 11, 'end', 500);
+    s += txt(ox - 6, oy + 14, '0', 'var(--lk-muted)', 10, 'end', 500) + txt(ox + 5 * u, oy + 14, '5', 'var(--lk-muted)', 10, 'middle', 500) + txt(ox - 6, oy - 5 * u + 4, '5', 'var(--lk-muted)', 10, 'end', 500);
+    (o.arrows || []).forEach(function (d) {
+      var f = d.from || [0, 0];
+      s += arrowStr(ox + f[0] * u, oy - f[1] * u, ox + d.to[0] * u, oy - d.to[1] * u, d.col, d.w || 2.6, d.op);
+      if (d.label) s += txt(ox + d.to[0] * u + (d.dx || 6), oy - d.to[1] * u + (d.dy || -6), d.label, d.lc || d.col, 12, d.anchor || 'start', 700);
+    });
+    (o.dots || []).forEach(function (d) { s += '<circle cx="' + (ox + d.p[0] * u) + '" cy="' + (oy - d.p[1] * u) + '" r="4.5" fill="' + d.col + '"/>' + (d.label ? txt(ox + d.p[0] * u + 8, oy - d.p[1] * u + 4, d.label, d.col, 12, 'start', 700) : ''); });
+    svg.innerHTML = s; if (o.o) svg.setAttribute('data-o', o.o); return svg;
+  }
+
+  var tV1 = { p: S.v1, col: TEAL, label: 'v₁' }, tV2 = { p: S.v2, col: TEAL, label: 'v₂' };
+  var pU1 = { p: [S.s1 * S.u1[0], S.s1 * S.u1[1]], col: PURP, label: 'σ₁u₁' };
+  var pU2 = { p: [S.s2 * S.u2[0], S.s2 * S.u2[1]], col: PURP, label: 'σ₂u₂' };
+  var GRAY = 'var(--lk-muted)';
+
+  // ---------------------------------------------------------------- slides
+  LessonKit.create({
+    title: 'SVD part 3: the math behind SVD',
+    finish: { label: 'Back to home', href: '/' },
+    slides: [
+      // ---------------- intro
+      { id: 'intro', kind: 'content', section: 'intro', next: 'Start learning',
+        title: 'The math behind SVD',
+        lead: 'This lesson shows what SVD does to points on a graph. We start from the movie ratings in part 2.',
+        visual: function (el) {
+          el.appendChild(planes({ o: 'planes', L: [{ p: S.v1, col: TEAL }], R: [{ p: pU1.p, col: PURP, both: true }, { p: pU2.p, col: GRAY, both: true, op: .5, w: 2.4 }] }));
+          el.appendChild(formula({ ring: true, dim2: true }));
+        } },
+      { id: 'contents', kind: 'content',
+        title: 'Table of contents',
+        visual: function (el) {
+          el.appendChild(h('div', 'toc', ['Back to the ratings', 'A matrix moves points', 'Layer 1 is the longest stretch', 'The residual and Layer 2', 'The full formula']
+            .map(function (t, i) { return '<div><b>' + (i + 1) + '</b>' + t + '</div>'; }).join('')));
+        } },
+
+      // ---------------- 1. back to the ratings
+      { id: 'ratings', kind: 'content', section: 'ratings',
+        title: 'Back to the ratings',
+        lead: 'Here are Alice and Carol’s ratings for Mad Max and Titanic. Each row is a person. Each column is a movie.',
+        visual: function (el) {
+          el.appendChild(grid(A, { rows: PEOPLE, cols: MOVIES, int: true, o: 'matrixA' }));
+          el.appendChild(h('div', 'cap', 'We run SVD on these 4 ratings only, so the layer values differ from part 2.'));
+        } },
+      { id: 'layer1', kind: 'content',
+        title: 'Layer 1',
+        lead: 'SVD finds Layer 1 for these ratings. As in part 2, Layer 1 is a column times a row.',
+        visual: function (el) {
+          el.appendChild(product(P2.c1, P2.r1, L1));
+          el.appendChild(h('div', 'cap', 'The column has one value per person: Alice, then Carol.'));
+        } },
+      { id: 'check-layer1', kind: 'check',
+        title: 'Check your understanding',
+        lead: 'What does Layer 1’s column say about Alice and Carol?',
+        visual: function (el) { el.appendChild(grid([[P2.c1[0]], [P2.c1[1]]], { sm: true, rows: PEOPLE, cols: ['Layer 1 column'], mark: function () { return 'hp'; } })); },
+        choices: [
+          { label: 'Carol rates movies higher than Alice overall', correct: true, feedback: 'Right. Carol’s value, ' + f2(P2.c1[1]) + ', is higher than Alice’s, ' + f2(P2.c1[0]) + '.' },
+          { label: 'Alice prefers action and Carol prefers romance', feedback: 'Layer 2 shows that. Layer 1 shows how high each person rates.' },
+          { label: 'Alice and Carol rated the same number of movies', feedback: 'Layer 1 shows how high each person rates.' }
+        ] },
+      { id: 'residual', kind: 'tabs',
+        title: 'The residual and Layer 2',
+        lead: 'The residual is the ratings minus Layer 1. Layer 2 is the best column times row for the residual.',
+        tabs: [
+          { label: 'Residual', visual: function (el) {
+            var r = h('div', 'row'); r.appendChild(grid(A, { sm: true, int: true })); r.appendChild(h('span', 'op', '−')); r.appendChild(grid(L1, { sm: true })); r.appendChild(h('span', 'op', '=')); r.appendChild(grid(R, { sm: true }));
+            el.appendChild(r); el.appendChild(h('div', 'cap', 'Ratings − Layer 1 = residual'));
+          } },
+          { label: 'Layer 2', visual: function (el) {
+            el.appendChild(product(P2.c2, P2.r2, R));
+            el.appendChild(h('div', 'cap', 'Layer 2 equals the residual exactly. A 2 × 2 matrix has only 2 layers.'));
+          } }
+        ] },
+      { id: 'check-layer2', kind: 'check',
+        title: 'Check your understanding',
+        lead: 'Layer 2’s row is ' + f2(P2.r2[0]) + ' for Mad Max and ' + f2(P2.r2[1]) + ' for Titanic. What does this row measure?',
+        choices: [
+          { label: 'How much each movie is action or romance', correct: true, feedback: 'Right. Mad Max, an action movie, is positive. Titanic, a romance, is negative.' },
+          { label: 'How high each movie is rated overall', feedback: 'Layer 1 shows that. Layer 2’s row has one positive and one negative value.' },
+          { label: 'How long each movie is', feedback: 'SVD only uses the ratings. It has no data on movie length.' }
+        ] },
+
+      // ---------------- 2. a matrix moves points
+      { id: 'moves', kind: 'content', section: 'moves',
+        title: 'A matrix moves points',
+        lead: 'From the <a href="/basis-vectors">linear transformations lesson</a>: a matrix moves every point. Its columns show where (1, 0) and (0, 1) land.',
+        visual: function (el) {
+          var r = h('div', 'row');
+          r.appendChild(grid(A, { cols: ['col 1', 'col 2'], int: true, mark: function () { return 'hg'; } }));
+          r.appendChild(plane1({ arrows: [
+            { to: [1, 0], col: GRAY, op: .45, w: 2 }, { to: [0, 1], col: GRAY, op: .45, w: 2 },
+            { to: [4, 2], col: 'var(--lk-ink)', label: '(4, 2)' }, { to: [1, 5], col: 'var(--lk-ink)', label: '(1, 5)' }] }));
+          el.appendChild(r);
+          el.appendChild(h('div', 'cap', '(1, 0) lands on column 1. (0, 1) lands on column 2.'));
+        } },
+      { id: 'one-one', kind: 'tabs',
+        title: 'Where (1, 1) lands',
+        lead: 'The point (1, 1) lands at (5, 7). The tabs show two ways to read this from the table.',
+        tabs: [
+          { label: 'Using columns', visual: function (el) {
+            el.appendChild(plane1({ arrows: [{ to: [4, 2], col: 'var(--lk-ink)', label: 'col 1', dy: 14 }, { from: [4, 2], to: [5, 7], col: 'var(--lk-ink)', label: 'col 2', dx: -8, anchor: 'end', dy: 26 }], dots: [{ p: [5, 7], col: 'var(--lk-ink)', label: '(5, 7)' }] }));
+            el.appendChild(h('div', 'line', '1 × (4, 2) + 1 × (1, 5) = (5, 7)'));
+          } },
+          { label: 'Using rows', visual: function (el) {
+            el.appendChild(grid(A, { rows: PEOPLE, cols: MOVIES, int: true, mark: function (r) { return r ? 'ht' : 'hp'; } }));
+            el.appendChild(h('div', 'line', 'x: Alice’s row, 4 × 1 + 1 × 1 = 5<br>y: Carol’s row, 2 × 1 + 5 × 1 = 7'));
+            el.appendChild(h('div', 'cap', 'Row 1 of the table gives the x of every point that lands. Row 2 gives the y.'));
+          } }
+        ] },
+      { id: 'circle', kind: 'content',
+        title: 'From a circle to an ellipse',
+        lead: 'Take every point at distance 1 from (0, 0). These points form a circle. The matrix moves them onto an ellipse.',
+        visual: function (el) {
+          el.appendChild(planes({ o: 'planes' }));
+          el.appendChild(h('div', 'cap', 'The two plots use different scales. The ticks mark 1 on the left and 5 on the right.'));
+        } },
+      { id: 'check-lands', kind: 'check',
+        title: 'Check your understanding',
+        lead: 'Where does the point (0, 1) land?',
+        visual: function (el) { el.appendChild(grid(A, { rows: PEOPLE, cols: MOVIES, int: true })); },
+        choices: [
+          { label: '(1, 5)', correct: true, feedback: 'Right. Column 2 of the table is (1, 5).' },
+          { label: '(2, 5)', feedback: 'Carol’s row is (2, 5). The point (0, 1) lands on column 2, which is (1, 5).' },
+          { label: '(4, 1)', feedback: 'Alice’s row is (4, 1). The point (0, 1) lands on column 2, which is (1, 5).' }
+        ] },
+
+      // ---------------- 3. layer 1 is the longest stretch
+      { id: 'drag', kind: 'content', section: 'layer1',
+        title: 'Some arrows stretch more',
+        lead: 'Drag the teal arrow around the circle. The purple arrow shows where it lands. Find the direction that lands farthest out.',
+        visual: function (el) {
+          var sv = planes({ o: 'planes' }), out = h('div', 'readout');
+          function set(th) {
+            var v = [Math.cos(th), Math.sin(th)], w = mul(A, v);
+            sv.draw([{ p: v, col: TEAL }], [{ p: w, col: PURP }]);
+            out.innerHTML = 'Arrow ' + pt(v) + ' lands at ' + pt(w) + '<br>Length after the matrix: <b>' + f2(len(w)) + '</b>';
+          }
+          function onPt(e) {
+            var r = sv.getBoundingClientRect(), k = 322 / r.width, x = (e.clientX - r.left) * k - sv.geo.cxL, y = sv.geo.cy - (e.clientY - r.top) * k;
+            if (Math.hypot(x, y) > 4) set(Math.atan2(y, x));
+          }
+          var down = false;
+          sv.addEventListener('pointerdown', function (e) { down = true; try { sv.setPointerCapture(e.pointerId); } catch (err) {} onPt(e); });
+          sv.addEventListener('pointermove', function (e) { if (down) onPt(e); });
+          sv.addEventListener('pointerup', function () { down = false; });
+          sv.addEventListener('pointercancel', function () { down = false; });
+          set(0);
+          el.appendChild(sv); el.appendChild(out);
+        } },
+      { id: 'longest', kind: 'content',
+        title: 'The longest stretch',
+        lead: 'The arrow ' + pt(S.v1) + ' lands farthest out, at ' + pt(pU1.p) + '. Its length goes from 1 to ' + f2(S.s1) + '.',
+        visual: function (el) { el.appendChild(planes({ o: 'planes', L: [tV1], R: [pU1] })); } },
+      { id: 'names', kind: 'content',
+        title: 'Naming the parts',
+        lead: 'v₁ is the arrow on the circle. σ₁ = ' + f2(S.s1) + ' is how much it stretches. u₁ is the direction it lands in, with length 1.',
+        visual: function (el) {
+          el.appendChild(planes({ o: 'planes', L: [tV1], R: [pU1] }));
+          el.appendChild(h('div', 'line', '<span style="color:var(--teal)">v₁ = ' + pt(S.v1) + '</span><br>A v₁ = <b>' + f2(S.s1) + '</b> × <span style="color:var(--purp)">' + pt(S.u1) + '</span> = σ₁ u₁'));
+        } },
+      { id: 'where-from', kind: 'tabs',
+        title: 'Where v₁, u₁ and σ₁ come from',
+        lead: 'All three come from Layer 1’s row and column. Tap each tab.',
+        tabs: [
+          { label: 'v₁', visual: function (el) {
+            el.appendChild(h('div', 'lab t', 'Layer 1’s row, length ' + f2(len(P2.r1)))); el.appendChild(vbox(P2.r1, 't'));
+            el.appendChild(h('div', 'line', '÷ ' + f2(len(P2.r1)) + ' ↓'));
+            el.appendChild(vbox(S.v1, 't')); el.appendChild(h('div', 'lab t', 'v₁, length 1, one value per movie'));
+          } },
+          { label: 'u₁', visual: function (el) {
+            el.appendChild(h('div', 'lab p', 'Layer 1’s column, length ' + f2(len(P2.c1)))); el.appendChild(vbox(P2.c1, 'p'));
+            el.appendChild(h('div', 'line', '÷ ' + f2(len(P2.c1)) + ' ↓'));
+            el.appendChild(vbox(S.u1, 'p')); el.appendChild(h('div', 'lab p', 'u₁, length 1, one value per person'));
+          } },
+          { label: 'σ₁', visual: function (el) {
+            el.appendChild(h('div', 'line', 'Row length ' + f2(len(P2.r1)) + '<br>Column length ' + f2(len(P2.c1))));
+            el.appendChild(h('div', 'line', f2(len(P2.r1)) + ' × ' + f2(len(P2.c1)) + ' = <b>' + f2(S.s1) + '</b> = σ₁'));
+            el.appendChild(h('div', 'cap', 'σ₁ holds the two lengths that were divided out of the row and the column.'));
+          } }
+        ] },
+      { id: 'layer1-formula', kind: 'content',
+        title: 'Layer 1 as σ₁u₁v₁<sup>T</sup>',
+        lead: 'Layer 1 equals σ₁ times column u₁ times row v₁. The T in v₁<sup>T</sup> means v₁ is written as a row.',
+        visual: function (el) { el.appendChild(product(S.u1, S.v1, L1, '<span class="s">' + f2(S.s1) + '</span>&nbsp;×')); } },
+      { id: 'check-v1', kind: 'check',
+        title: 'Check your understanding',
+        lead: 'Which numbers make up v₁?',
+        choices: [
+          { label: 'Layer 1’s row, rescaled to length 1', correct: true, feedback: 'Right. v₁ has one value per movie, like Layer 1’s row.' },
+          { label: 'Layer 1’s column, rescaled to length 1', feedback: 'That is u₁. It has one value per person.' },
+          { label: 'Column 1 of the ratings table', feedback: 'Column 1 is (4, 2). It is where (1, 0) lands.' }
+        ] },
+
+      // ---------------- 4. the residual and layer 2
+      { id: 'res-moves', kind: 'content', section: 'layer2',
+        title: 'The residual moves points too',
+        lead: 'The residual is also a 2 × 2 matrix, so it also moves the circle. It flattens the circle onto a line.',
+        visual: function (el) { el.appendChild(planes({ o: 'planes', M: R, label: 'Residual', uR: 12.5 })); } },
+      { id: 'res-v1', kind: 'content',
+        title: 'The residual sends v₁ to zero',
+        lead: 'The residual moves v₁ to (0, 0). Layer 1 has already accounted for direction v₁.',
+        visual: function (el) { el.appendChild(planes({ o: 'planes', M: R, label: 'Residual', uR: 12.5, L: [tV1], R: [{ p: [0, 0], col: TEAL, label: '(0, 0)', dy: -4 }] })); } },
+      { id: 'res-v2', kind: 'content',
+        title: 'Layer 2 is the next stretch',
+        lead: 'The residual stretches v₂ = ' + pt(S.v2) + ' the most. It lands at σ₂u₂, with σ₂ = ' + f2(S.s2) + '. v₂ is at a right angle to v₁.',
+        visual: function (el) { el.appendChild(planes({ o: 'planes', M: R, label: 'Residual', uR: 12.5, L: [{ p: S.v1, col: TEAL, op: .3 }, tV2], R: [pU2] })); } },
+      { id: 'axes', kind: 'content',
+        title: 'Both axes of the ellipse',
+        lead: 'Back in the ratings matrix, v₁ lands on the long axis of the ellipse. v₂ lands on the short axis.',
+        visual: function (el) { el.appendChild(planes({ o: 'planes', L: [tV1, tV2], R: [pU1, pU2] })); } },
+      { id: 'check-res', kind: 'check',
+        title: 'Check your understanding',
+        lead: 'What does the residual do to v₁?',
+        choices: [
+          { label: 'It moves v₁ to (0, 0)', correct: true, feedback: 'Right. Layer 1 already accounts for direction v₁.' },
+          { label: 'It stretches v₁ by σ₁', feedback: 'The ratings matrix does that. The residual moves v₁ to (0, 0).' },
+          { label: 'It leaves v₁ where it is', feedback: 'The residual moves v₁ to (0, 0).' }
+        ] },
+
+      // ---------------- 5. the full formula
+      { id: 'formula', kind: 'content', section: 'formula',
+        title: 'The full formula',
+        lead: 'Each term of the formula is one layer. Adding the two layers gives back the ratings.',
+        visual: function (el) {
+          el.appendChild(formula({}));
+          var r = h('div', 'row'); r.style.marginTop = '16px';
+          r.appendChild(grid(A, { sm: true, int: true })); r.appendChild(h('span', 'op', '=')); r.appendChild(grid(L1, { sm: true })); r.appendChild(h('span', 'op', '+')); r.appendChild(grid(R, { sm: true }));
+          el.appendChild(r);
+          el.appendChild(h('div', 'cap', 'Ratings = Layer 1 + Layer 2'));
+        } },
+      { id: 'check-s2', kind: 'check',
+        title: 'Check your understanding',
+        lead: 'What does σ₂ = ' + f2(S.s2) + ' tell us?',
+        choices: [
+          { label: 'How much the residual stretches v₂', correct: true, feedback: 'Right. σ₂ is the size of Layer 2.' },
+          { label: 'Carol’s rating for Titanic', feedback: 'Carol rated Titanic 5. σ₂ is the size of Layer 2.' },
+          { label: 'The number of layers', feedback: 'There are 2 layers. σ₂ is the size of Layer 2.' }
+        ] },
+      { id: 'playground', kind: 'free',
+        title: 'Playground',
+        lead: 'Change the four ratings. The ellipse, σ₁ and σ₂ update as you go.',
+        reason: 'Playground: four rating steppers, the plot and the σ values must fit together above the footer, so they are placed by hand.',
+        build: function (el) {
+          var M = [[4, 1], [2, 5]], box = h('div', 'play'), st = h('div', 'steps'), sv = h('div'), out = h('div', 'readout');
+          el.appendChild(box); box.appendChild(st); box.appendChild(sv); box.appendChild(out);
+          st.innerHTML = '<span></span><span class="lab">Mad Max</span><span class="lab">Titanic</span>';
+          var spans = [];
+          PEOPLE.forEach(function (p, r) {
+            st.appendChild(h('span', 'lab', p));
+            [0, 1].forEach(function (c) {
+              var s = h('div', 'stp'), minus = h('button', null, '−'), val = h('span'), plus = h('button', null, '+');
+              minus.type = plus.type = 'button'; minus.setAttribute('aria-label', 'Lower ' + p + '’s rating for ' + MOVIES[c]); plus.setAttribute('aria-label', 'Raise ' + p + '’s rating for ' + MOVIES[c]);
+              minus.addEventListener('click', function () { M[r][c] = Math.max(1, M[r][c] - 1); draw(); });
+              plus.addEventListener('click', function () { M[r][c] = Math.min(5, M[r][c] + 1); draw(); });
+              s.appendChild(minus); s.appendChild(val); s.appendChild(plus); st.appendChild(s); spans.push([r, c, val]);
+            });
+          });
+          function draw() {
+            spans.forEach(function (x) { x[2].textContent = M[x[0]][x[1]]; });
+            var ss = svd(M), uR = Math.min(12.5, 74 / Math.max(ss.s1, 1));
+            sv.innerHTML = '';
+            sv.appendChild(planes({ M: M, uR: uR, L: [{ p: ss.v1, col: TEAL }, { p: ss.v2, col: TEAL, op: .5 }], R: [{ p: [ss.s1 * ss.u1[0], ss.s1 * ss.u1[1]], col: PURP }, { p: [ss.s2 * ss.u2[0], ss.s2 * ss.u2[1]], col: PURP, op: .5 }] }));
+            out.innerHTML = 'σ₁ = <b>' + f2(ss.s1) + '</b> &nbsp; σ₂ = <b>' + f2(ss.s2) + '</b>';
+          }
+          draw();
+        } },
+      { id: 'next', kind: 'content', section: 'end',
+        title: 'Next up',
+        lead: 'In part 4, we look at SVD as a rotation, a stretch and a second rotation. We also look at why v₁ is the best direction.',
+        visual: function (el) {
+          el.appendChild(planes({ o: 'planes', L: [tV1, tV2], R: [pU1, pU2] }));
+          el.appendChild(formula({}));
+        } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>
