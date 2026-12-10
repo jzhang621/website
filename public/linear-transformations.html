@@ -37,6 +37,8 @@
   .board.ib{--bs:clamp(220px,calc(100vh - 362px),322px);--bs:clamp(220px,calc(100dvh - 362px),322px)}
   .board.ib.wide{--bs:100%;max-width:340px}
   @media (min-width:500px){.board.ib{--bs:246px}.board.ib.wide{--bs:100%}}
+  /* the other boards: on phones, slides with spare room (see ROOM below) grow toward the card width; --rn is the height the page keeps free besides the board */
+  @media (max-width:499px){.board.rm,.rec5 .board.rm{--bs:clamp(220px,calc(100vh - var(--rn)),322px);--bs:clamp(220px,calc(100dvh - var(--rn)),322px)}}
   .pgc{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
   .pmx{display:flex;align-items:stretch;gap:5px}
   .pmx .br{width:8px;height:auto;border:2.5px solid var(--fg);opacity:.7}.pmx .br.l{border-right:none;border-radius:6px 0 0 6px}.pmx .br.r{border-left:none;border-radius:0 6px 6px 0}
@@ -830,10 +832,33 @@
     { id: 'multiply-after', kind: 'content', lead: TOGETHER[2], holdLead: true, visual: page7(3, true) }
   ];
 
+  /* slides whose picture has room to grow on phones. The number is the height (px) the page keeps free besides the board.
+     The default board uses 390 (416 with a matrix row below). Measured at 390x667. */
+  var ROOM = {
+    vectors: 345, combine: 345, 'count-32': 345, 'count-14': 345,
+    'count-44': 345, instructions: 345, 'tilt-before': 345, 'tilt-after': 345,
+    'point-14': 345, 'point-44': 345, 'name-it': 345, 'name-it-2': 345,
+    'grid-before': 345, 'grid-after': 345, 'grid-2': 364, 'grid-3': 364,
+    'shape-free': 345, 'shape-1': 345, 'shape-2': 345, 'shape-3': 345,
+    'shape-4': 345, 'matrix-1': 381, 'matrix-2': 381, 'matrix-3': 358,
+    'together-before': 393, 'together-after': 393, 'multiply-before': 393, 'multiply-after': 393
+  };
+  function roomy(list) {
+    list.forEach(function (s) {
+      var n = ROOM[s.id], v = s.visual; if (!n || !v) return;
+      s.visual = function () {
+        var r = v.apply(this, arguments), b = arguments[0].querySelector('.board');
+        if (b) { b.classList.add('rm'); b.style.setProperty('--rn', n + 'px'); }
+        return r;
+      };
+    });
+    return list;
+  }
+
   LessonKit.create({
     title: 'Linear transformations and matrices',
     finish: { label: 'Finish', href: '/' },
-    slides: INTRO_SLIDES.concat(SECTION1).concat([
+    slides: roomy(INTRO_SLIDES.concat(SECTION1).concat([
       { id: 'tilt-before', kind: 'content', section: 'transform', next: 'Play', lead: INTRO, holdLead: true,
         visual: function (el) { board(el, intro(ID)); } },
       { id: 'tilt-after', kind: 'content', lead: INTRO, holdLead: true,
@@ -848,7 +873,7 @@
       { id: 'name-it-2', kind: 'content',
         lead: 'It maps any point with <span class="l">coordinates [x, y]</span> to a new <span class="lc">location</span> using the same instructions: x <span class="g">green vectors</span> combined with y <span class="o">orange vectors.</span>',
         visual: function (el) { board(el, whole(NEW), 900); } }
-    ]).concat(SECTION3).concat(SECTION4).concat(SECTION5).concat(SECTION6).concat(SECTION7)
+    ]).concat(SECTION3).concat(SECTION4).concat(SECTION5).concat(SECTION6).concat(SECTION7))
   });
 })();
 </script>
