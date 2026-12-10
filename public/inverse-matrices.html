@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mixing and unmixing information</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+  /* identity colors, the same as linear-transformations.html: green, orange, blue = quantities; purple = weights / listener */
+  :root{--e1:#4F8A62;--e2:#BE6A38;--e3:#3E6FB0;--e4:#7A5C9E;--grid:#E9E8E1;--axis:#BDBCB1;--board:#FFFFFF}
+  @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--e1:#8DB596;--e2:#DB8D5E;--e3:#8FB4E8;--e4:#B79BD6;--grid:#22241F;--axis:#4B4D46;--board:#0E100E}}
+  :root[data-theme=dark]{--e1:#8DB596;--e2:#DB8D5E;--e3:#8FB4E8;--e4:#B79BD6;--grid:#22241F;--axis:#4B4D46;--board:#0E100E}
+  .scene{display:block;width:100%;max-width:322px;height:auto;user-select:none;-webkit-user-select:none}
+  .scene text{font-family:Figtree,system-ui,sans-serif;font-weight:700;font-variant-numeric:tabular-nums;text-anchor:middle;dominant-baseline:central}
+  .scene .hit{fill:transparent;cursor:pointer;outline:none}
+  .scene .hit:focus-visible{stroke:var(--lk-ink);stroke-width:2}
+  .scene .pad{fill:transparent;cursor:grab;touch-action:none}
+  .scene .full{fill:transparent}
+  /* controls under a picture */
+  .ctl{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:14px}
+  .ctl label,.ctl .st{display:flex;align-items:center;gap:8px;color:var(--c);font:700 18px Figtree,system-ui,sans-serif}
+  .ctl .sq{width:20px;height:20px;border-radius:6px;background:var(--c);flex:none}
+  .ctl input{width:56px;height:44px;border-radius:12px;border:2px solid var(--lk-line);background:var(--board);color:var(--c);font:700 20px Figtree,system-ui,sans-serif;text-align:center;outline:none}
+  .ctl input:focus{border-color:var(--c)}.ctl input.ok{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--board))}
+  .ctl .st b{min-width:20px;text-align:center;font-variant-numeric:tabular-nums}
+  .ctl .st button{width:36px;height:40px;border:0;border-radius:11px;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);font:700 20px Figtree,system-ui,sans-serif;cursor:pointer}
+  .ctl .st button:disabled{opacity:.3;cursor:default}
+  .again{width:36px;height:36px;margin-top:10px;border-radius:50%;border:1.5px solid var(--lk-line);background:var(--lk-card);color:var(--lk-muted);font:600 18px/1 Figtree,system-ui,sans-serif;cursor:pointer;padding:0}
+  .late{display:block;opacity:0;transition:opacity .5s}.late.on{opacity:1}
+  /* the scene itself morphs between tabs, so the kit's panel cross-fade is turned off here */
+  .lk-panel.inst.inst{transition:none}
+</style>
+</head>
+<body>
+<script src="/lesson-kit.js"></script>
+<script>
+(function () {
+  var W = 322, G = 'var(--e1)', R = 'var(--e2)', E = 'var(--e3)', PU = 'var(--e4)', INK = 'var(--lk-ink)', MUT = 'var(--lk-muted)';
+  var CLR = [G, R, E];
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------------- drawing helpers
+  function copy(s) { return JSON.parse(JSON.stringify(s)); }
+  function n(v) { return String(Math.round(v * 100) / 100 || 0).replace('-', '−'); }
+  function g(op, inner) { return op > 0.005 ? '<g opacity="' + op + '">' + inner + '</g>' : ''; }
+  function text(x, y, size, col, t) { return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" fill="' + col + '">' + t + '</text>'; }
+  function rect(x, y, w, h, r, attrs) { return '<rect x="' + (x - w / 2) + '" y="' + (y - h / 2) + '" width="' + w + '" height="' + h + '" rx="' + r + '" ' + attrs + '/>'; }
+  function line(a, b, attrs) { return '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" ' + attrs + '/>'; }
+  function arrow(a, b, col, w) {
+    var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 1) return '';
+    var ux = dx / L, uy = dy / L, h = Math.min(w * 2.8, L * 0.7), bx = b[0] - ux * h, by = b[1] - uy * h, k = h * 0.45;
+    return line(a, [bx, by], 'stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"') +
+      '<polygon fill="' + col + '" points="' + b + ' ' + [bx - uy * k, by + ux * k] + ' ' + [bx + uy * k, by - ux * k] + '"/>';
+  }
+  function brackets(x, y, w, h, col, sw, t) {
+    return [-1, 1].map(function (d) { var e = x + d * w;
+      return '<path fill="none" stroke="' + col + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round" d="M' + (e - d * t) + ' ' + (y - h) + 'H' + e + 'V' + (y + h) + 'H' + (e - d * t) + '"/>'; }).join('');
+  }
+  function part(t, a, b) { return Math.max(0, Math.min(1, (t - a) / (b - a))); }
+  function dim(f) { return 0.2 + 0.8 * f; }
+  function soft(col, pct, base) { return 'color-mix(in srgb,' + col + ' ' + pct + '%,' + (base || 'var(--board)') + ')'; }
+  function span(col, t) { return '<tspan fill="' + col + '">' + t + '</tspan>'; }
+  function chip(x, y, w, col, val, sq, lit) {
+    return rect(x, y, w, 42, 13, 'fill="' + soft(col, sq ? 14 : 8, 'var(--lk-bg)') + '" stroke="' + col + '" stroke-width="2" stroke-opacity="' + lit + '"') +
+      (sq ? text(x - 12, y, 21, col, val) + rect(x + w / 2 - 20, y, 17, 17, 4.5, 'fill="' + col + '"') : text(x, y, 21, col, val));
+  }
+  function board(h) { return h ? rect(W / 2, h / 2, W - 2, h - 2, 18, 'fill="var(--board)" stroke="var(--lk-line)" stroke-width="1.5"') : ''; }
+
+  /* ================= scene kind "two": the two-color puzzle as blocks, as a matrix and as geometry
+     Everything is drawn from one state of plain numbers, so any view blends into any other.
+       cv   the four columns (weights, green, orange, total): [x, y, text scale, half row distance, bracket half width, half height]
+       mg   0 separate blocks, 1 merged into one entry      tw tile width   fill tile fill (1 block, .13 entry, 0 none)
+       num  entries show their count    pr entries show weight x count      br brackets
+       neg  the first row is negative   cx matching pairs are cancelled     f focus on [green, orange, total]
+       geo  the grid   ar arrows grown  U, O camera (px per unit, origin)   L listener   q copies of green and orange in the output
+       opacities: w weights, tot total, lis listener, read readings on it, proj projections, walk output path, sum result row,
+                  two response chips (res values, hit outlines), alg the same operation on measurements, hand drag ring, cand choices */
+  var X = [31, 100, 186, 282], COL = [PU, G, R, INK], CT = [null, [1, 1], [1, 2]];
+  function rowsAt() { return [[X[0], 119, 1, 46, 20, 72], [X[1], 119, 1, 46, 33, 72], [X[2], 119, 1, 46, 33, 72], [X[3], 119, 1, 46, 32, 72]]; }
+  var FAR = { U: 28.5, O: [106, 212] }, NEAR = { U: 50, O: [125, 160] };
+  function at(cam, x, y) { return [cam.O[0] + cam.U * x, cam.O[1] - cam.U * y]; }
+  function small(cam, x, y, hw) { var p = at(cam, x, y); return [p[0], p[1], 0.65, 8.5, hw || 10, 17]; }
+  var BASE = { kind: 'two', vh: 294, bh: 238, sy: 271, cv: rowsAt(), mg: 0, tw: 38, fill: 1, num: 0, pr: 0, br: 0, neg: 0, cx: 0, geo: 0, ar: 0, f: [1, 1, 1],
+    U: FAR.U, O: FAR.O, L: [-1, 1], wt: [-1, 1], q: [3, 2], w: 1, tot: 1, lis: 1, read: 1, proj: 0, walk: 1, sum: 1, two: 0, res: [0, 0], hit: [0, 0], alg: 0, hand: 0, cand: 0 };
+  function st(over) { return Object.assign(copy(BASE), copy(over)); }
+  var MX = { mg: 1, tw: 58, fill: 0.13, num: 1, br: 1 }, GX = { mg: 1, tw: 22, fill: 0, num: 1, br: 1, geo: 1, ar: 1 };
+  var BLOCKS = st({ neg: 1, cx: 1 }), MATRIX = st(Object.assign({ pr: 1 }, MX));
+  var GEOM = st(Object.assign({ cv: [small(FAR, -1.95, 1.75), small(FAR, 2.15, 0.75), small(FAR, 1.68, 2.62), small(FAR, 5.85, 6.35)] }, GX));
+  // the close-up grid the learner works on
+  function near(over) {
+    return st(Object.assign({}, GX, NEAR, { cv: [small(NEAR, -1.5, 1.5, 14), small(NEAR, 1.55, 0.72), small(NEAR, 1.42, 2.2), small(FAR, 5.85, 6.35)],
+      w: 0, tot: 0, lis: 0, read: 0, walk: 0, sum: 0 }, over));
+  }
+
+  function column(s, k) {
+    var c = s.cv[k], col = COL[k], out = '', r, sc = c[2], tot = [s.q[0] + s.q[1], s.q[0] + 2 * s.q[1]].map(Math.round);
+    out += g(s.br, brackets(c[0], c[1], c[4], c[5], col, 1.2 + sc, 5 * Math.max(sc, 0.8)));
+    var pair = k === 1 ? 0 : k === 2 ? -21 * (1 - s.mg) : null;   // a pair that cancels is joined by a line of its color
+    if (pair !== null) out += g(s.cx * s.fill * 0.8, line([c[0] + pair, c[1] - c[3] + 23], [c[0] + pair, c[1] + c[3] - 23], 'stroke="' + col + '" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"'));
+    for (r = 0; r < 2; r++) {
+      var y = c[1] + (r ? 1 : -1) * c[3];
+      if (k === 0) { out += text(c[0], y, 20 * sc, col, n(s.wt[r])); continue; }
+      var val = k === 3 ? tot[r] : CT[k][r];
+      if (k < 3) for (var j = 0; j < val; j++) {
+        var x = c[0] + (k === 2 ? (j ? 21 : -21) * (1 - s.mg) : 0), th = 40 * Math.min(1, sc), gone = j === 0 ? 1 - 0.72 * s.cx : 1, neg = r ? 0 : s.neg;
+        if (j && s.mg >= 1) continue;                          // merged into one entry
+        out += g(gone * (j ? 1 - part(s.mg, 0.5, 1) : 1),
+          rect(x, y, s.tw, th, 9, 'fill="' + col + '" fill-opacity="' + s.fill * (1 - neg) + '"') +
+          g(neg, rect(x, y, s.tw - 2, th - 2, 8, 'fill="none" stroke="' + col + '" stroke-width="2" stroke-dasharray="4 3.4"') + line([x - 6, y], [x + 6, y], 'stroke="' + col + '" stroke-width="2.4" stroke-linecap="round"')));
+      }
+      if (k === 3) out += g(s.pr * 0.08, rect(c[0], y, s.tw, 40 * sc, 9, 'fill="' + col + '"'));
+      var plain = k === 3 ? 1 : part(s.num, 0.4, 0.8);          // totals are numbers in every view
+      out += g(plain * (1 - part(s.pr, 0.35, 0.65)), text(c[0], y, 20 * sc, col, k === 3 && !r && s.neg > 0.5 ? n(-val) : n(val)));
+      out += g(part(s.pr, 0.65, 1), text(c[0], y, 17 * sc, col, span(PU, n(s.wt[r])) + '<tspan fill="' + MUT + '" font-weight="500"> × </tspan>' + val));
+    }
+    return out;
+  }
+
+  function geometry(s) {
+    var out = '', i, q = part(s.ar, 0.25, 1), late = part(s.ar, 0.6, 1), P = function (x, y) { return at(s, x, y); }, p0 = P(0, 0), f = s.f, L = s.L, H = s.bh;
+    for (i = Math.ceil((1 - s.O[0]) / s.U); P(i, 0)[0] < W - 1; i++) out += line([P(i, 0)[0], 1], [P(i, 0)[0], H - 1], 'stroke="var(--' + (i ? 'grid' : 'axis') + ')" stroke-width="' + (i ? 1 : 1.5) + '"');
+    for (i = Math.ceil((s.O[1] - H + 1) / s.U); P(0, i)[1] > 1; i++) out += line([1, P(0, i)[1]], [W - 1, P(0, i)[1]], 'stroke="var(--' + (i ? 'grid' : 'axis') + ')" stroke-width="' + (i ? 1 : 1.5) + '"');
+    if (!s.cand) out += '<text x="' + (W - 8) + '" y="' + (s.O[1] + 13) + '" font-size="11" style="text-anchor:end;font-weight:500" fill="' + MUT + '">Measurement 1</text>' +
+      '<text x="' + (s.O[0] - 7) + '" y="13" font-size="11" style="text-anchor:end;font-weight:500" fill="' + MUT + '">Measurement 2</text>';
+    out = g(s.geo, out);
+    var len = Math.hypot(L[0], L[1]) || 1, h = [L[0] / len, L[1] / len], reach = 1.98 * (1 - s.proj) + 2.1 * s.proj;
+    out += g(s.geo * s.lis * 0.45, line(P(-h[0] * (0.5 + 1 * s.proj), -h[1] * (0.5 + 0.7 * s.proj)), P(h[0] * reach, h[1] * reach), 'stroke="' + PU + '" stroke-width="1.5"'));
+    function dotted(a, b, col) { return line(P(a[0], a[1]), P(b[0], b[1]), 'stroke="' + col + '" stroke-width="1.8" stroke-dasharray="1 5" stroke-linecap="round"'); }
+    // how far each contribution reaches along the listener
+    [[1, 1, G], [1, 2, R]].forEach(function (v) {
+      var d = v[0] * h[0] + v[1] * h[1], foot = [h[0] * d, h[1] * d];
+      out += g(s.proj * late, dotted(v, foot, v[2]) + g(0.45, line(p0, P(foot[0], foot[1]), 'stroke="' + v[2] + '" stroke-width="' + (v[1] === 1 ? 11 : 7) + '" stroke-linecap="butt"')));
+    });
+    out += g(s.read * late * dim(f[1]), dotted([1, 2], [-0.5, 0.5], R)) + g(s.read * late * dim(f[2]) * 0.75, dotted([5, 7], [-1, 1], INK));
+    // the output: the green copies, then the orange copies
+    var walk = '', cx = 0, cy = 0;
+    [[s.q[0], 1, G], [s.q[1], 2, R]].forEach(function (w) { for (i = 0; i < w[0] - 0.001; i++) { var t = Math.min(1, w[0] - i); walk += arrow(P(cx, cy), P(cx + t, cy + t * w[1]), w[2], 3); cx += t; cy += t * w[1]; } });
+    out += g(s.walk * late * (s.lis < 0.5 ? 1 : f[2] < 1 ? 0.1 : f[0] < 1 || f[1] < 1 ? 1 : 0.42), walk);
+    var e = P(cx, cy);
+    out += g(s.walk * late * dim(f[2]), '<circle cx="' + e[0] + '" cy="' + e[1] + '" r="5" fill="' + INK + '"/>');
+    // right angle between the listener and an arrow it ignores
+    function square(v, op) { var a = 0.24 * 28.5 / s.U * 1.2, l = Math.hypot(v[0], v[1]), u = [v[0] / l * a * 1.41, v[1] / l * a * 1.41], w = [h[0] * a * 1.41, h[1] * a * 1.41];
+      out += g(op, '<path d="M' + P(u[0], u[1]) + 'L' + P(u[0] + w[0], u[1] + w[1]) + 'L' + P(w[0], w[1]) + '" fill="none" stroke="' + MUT + '" stroke-width="1.5"/>'); }
+    if (Math.abs(h[0] + h[1]) < 0.01) square([1, 1], s.lis * q * dim(f[0]));
+    if (Math.abs(h[0] + 2 * h[1]) < 0.01) square([1, 2], s.lis * q);
+    out += g(dim(f[1]), arrow(p0, P(q, 2 * q), R, 4)) + g(dim(Math.max(f[0], f[2] < 1 ? 0 : 0.9)), arrow(p0, P(q, q), G, 4));
+    if (s.cand) [[[-1, 1], 'A', -1.35, 1.35], [[2, -1], 'B', 2.4, -1.2], [[-1, -1], 'C', -1.35, -1.3]].forEach(function (c) {
+      out += g(s.cand, arrow(p0, P(c[0][0], c[0][1]), PU, 4) + text(P(c[2], 0)[0], P(0, c[3])[1], 16, PU, c[1])); });
+    out += g(s.lis, arrow(p0, P(L[0] * q, L[1] * q), PU, 4.5));
+    var tip = P(L[0], L[1]);
+    out += g(s.hand * 0.6, '<circle cx="' + tip[0] + '" cy="' + tip[1] + '" r="12" fill="none" stroke="' + PU + '" stroke-width="2"/>');
+    [0, 1, 2].forEach(function (v) {   // readings on the listener: the same three results as the row below
+      var p = P(-v / 2, v / 2), x = p[0] - 12, y = p[1] + 11;
+      out += g(s.read * part(s.ar, 0.7, 1) * dim(f[v]), '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.6" fill="var(--board)" stroke="' + COL[v + 1] + '" stroke-width="1.6"/><circle cx="' + x + '" cy="' + y + '" r="8.5" fill="var(--board)"/><circle cx="' + x + '" cy="' + y + '" r="8.5" fill="' + soft(COL[v + 1], 18) + '"/>' + text(x, y + 0.5, 12, COL[v + 1], v));
+    });
+    return out;
+  }
+
+  function drawTwo(s) {
+    var out = board(s.bh), SY = s.sy, flat = 1 - s.geo;
+    if (s.geo > 0.005) out += geometry(s);
+    [-1, 1].forEach(function (d) { var y = 119 + d * 46;
+      out += g(s.w * flat * (1 - s.mg) * (1 - s.neg), text(63, y, 16, MUT, '×')) + g(s.tot * flat * part(1 - s.mg, 0.4, 1), text(239, y, 18, MUT, '=')); });
+    [1, 2, 3, 0].forEach(function (k) {
+      if (s.cand && k) return;
+      var c = s.cv[k], bg = g(s.geo * 0.9, rect(c[0], c[1], 2 * c[4] + 2, 36, 6, 'fill="var(--board)"'));
+      out += g((k === 0 ? s.w : k === 3 ? s.tot : 1) * (k ? dim(s.f[k - 1]) : 1), bg + column(s, k));
+    });
+    // the result: the same row in every view
+    if (s.sum > 0.005) {
+      var lit = Math.min(1, (3 - s.f[0] - s.f[1] - s.f[2]) / 2), row = '';
+      [0, 1, 2].forEach(function (v) { row += g(0.35 + 0.65 * s.f[v], chip(X[v + 1], SY, 64, COL[v + 1], v, v < 2, s.f[v] > 0.5 ? lit : 0)); });
+      out += g(s.sum, row + text(143, SY, 18, MUT, '+') + text(236, SY, 18, MUT, '='));
+    }
+    if (s.two > 0.005) out += g(s.two, chip(102, SY, 100, G, n(s.res[0]), 1, s.hit[0]) + chip(220, SY, 100, R, n(s.res[1]), 1, s.hit[1]));
+    if (s.alg > 0.005) {   // the listener as an operation on the two measurements
+      var y0 = 257, t = function (x, c) { return rect(x, y0, 17, 17, 4.5, 'fill="' + c + '"'); }, m = s.L[1];
+      out += g(s.alg, text(52, y0, 18, PU, n(s.L[0])) + text(78, y0, 15, MUT, '×') + t(96, G) + t(116, R) +
+        text(148, y0, 18, PU, m < 0 ? '−' : '+') + text(180, y0, 18, PU, n(Math.abs(m))) + text(206, y0, 15, MUT, '×') + t(224, G) + t(244, R) + t(264, R));
+    }
+    return out;
+  }
+
+  /* ================= scene kind "items": a set of named marks; a mark with the same name on two states moves between them
+       t text {x,y,z,c,s}   r tile {x,y,w,h,r,c,f fill,d dashed outline}   b brackets {x,y,w,h,c}   l line {x,y,x2,y2,c}   p chip {x,y,w,c,s,q,h} */
+  function drawItems(s) {
+    return board(s.bh) + Object.keys(s.it).map(function (key) {
+      var m = s.it[key], o = '';
+      if (m.k === 't') o = text(m.x, m.y, m.z, m.c, m.s);
+      if (m.k === 'r') o = rect(m.x, m.y, m.w, m.h, Math.min(8, m.h / 3.6), 'fill="' + m.c + '" fill-opacity="' + m.f + '"') +
+        g(m.d, rect(m.x, m.y, m.w - 2, m.h - 2, 7, 'fill="none" stroke="' + m.c + '" stroke-width="2" stroke-dasharray="4 3"') + line([m.x - 5, m.y], [m.x + 5, m.y], 'stroke="' + m.c + '" stroke-width="2.4" stroke-linecap="round"'));
+      if (m.k === 'b') o = brackets(m.x, m.y, m.w, m.h, m.c, 2.2, 5);
+      if (m.k === 'l') o = line([m.x, m.y], [m.x2, m.y2], 'stroke="' + m.c + '" stroke-width="2" stroke-linecap="round"' + (m.dash ? ' stroke-dasharray="2 5"' : ''));
+      if (m.k === 'a') o = arrow([m.x, m.y], [m.x2, m.y2], m.c, 2.4);
+      if (m.k === 'p') o = chip(m.x, m.y, m.w, m.c, m.s, m.q, m.h);
+      return g(m.o, o);
+    }).join('');
+  }
+  function items(bh, vh) {
+    var I = { kind: 'items', bh: bh, vh: vh || bh, it: {} };
+    function put(key, m, o) { m.o = o == null ? 1 : o; I.it[key] = m; return I; }
+    return {
+      s: I,
+      t: function (key, x, y, z, c, s, o) { put(key, { k: 't', x: x, y: y, z: z, c: c, s: String(s) }, o); },
+      r: function (key, x, y, w, h, c, f, d, o) { put(key, { k: 'r', x: x, y: y, w: w, h: h, c: c, f: f, d: d || 0 }, o); },
+      b: function (key, x, y, w, h, c, o) { put(key, { k: 'b', x: x, y: y, w: w, h: h, c: c }, o); },
+      l: function (key, x, y, x2, y2, c, dash, o) { put(key, { k: 'l', x: x, y: y, x2: x2, y2: y2, c: c, dash: dash || 0 }, o); },
+      a: function (key, x, y, x2, y2, o) { put(key, { k: 'a', x: x, y: y, x2: x2, y2: y2, c: MUT }, o); },
+      p: function (key, x, y, w, c, s, q, h, o) { put(key, { k: 'p', x: x, y: y, w: w, c: c, s: String(s), q: q ? 1 : 0, h: h || 0 }, o); }
+    };
+  }
+  function mixItems(a, b, t) {
+    var out = { kind: 'items', bh: a.bh + (b.bh - a.bh) * t, vh: a.vh + (b.vh - a.vh) * t, it: {} };
+    Object.keys(b.it).forEach(function (k) {
+      var p = a.it[k], m = b.it[k];
+      if (!p || p.k !== m.k) { out.it[k] = Object.assign({}, m, { o: m.o * part(t, 0.3, 1) }); return; }
+      var x = LessonKit.mix(p, m, Math.min(t, 0.9999)); if (t > 0.5) { x.s = m.s; x.c = m.c; } if (x.s === undefined) delete x.s; out.it[k] = x;
+    });
+    Object.keys(a.it).forEach(function (k) { if (!b.it[k]) out.it[k] = Object.assign({}, a.it[k], { o: a.it[k].o * (1 - part(t, 0, 0.7)) }); });
+    return out;
+  }
+  function render(s) {
+    if (s.kind === 'blend') return board(s.bh) + g(1 - part(s.t, 0, 0.6), render(s.a)) + g(part(s.t, 0.4, 1), render(s.b));
+    return s.kind === 'two' ? drawTwo(s) : drawItems(s);
+  }
+  function mix(a, b, t) {
+    if (t >= 1) return b;
+    if (a.kind === b.kind) return a.kind === 'two' ? LessonKit.mix(a, b, t) : mixItems(a, b, t);
+    return { kind: 'blend', a: a, b: b, t: t, vh: a.vh + (b.vh - a.vh) * t, bh: a.bh + (b.bh - a.bh) * t };
+  }
+  function draw(node, s) {
+    node.setAttribute('viewBox', '0 0 ' + W + ' ' + s.vh);
+    node.querySelector('.ink').innerHTML = '<rect class="full" width="' + W + '" height="' + s.vh + '"/>' + render(s);
+  }
+
+  // ---------------- a picture on a slide
+  function scene(el, s, label) {
+    var node = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), run = 0;
+    node.setAttribute('class', 'scene'); node.setAttribute('data-o', 'scene'); node.setAttribute('aria-label', label || 'Diagram');
+    node.innerHTML = '<g class="ink"></g><g class="over"></g>';
+    node.lkState = s; node.lkMorph = { draw: draw, mix: mix };
+    node.stop = function () { run++; };
+    node.set = function (v) { run++; node.lkState = v; draw(node, v); };
+    node.wait = function (ms, fn) { var id = run; setTimeout(function () { if (id === run && node.isConnected) fn(); }, calm ? 0 : ms); };
+    node.to = function (v, ms, done) {
+      var id = ++run, from = node.lkState, t0 = null;
+      (function tick(ts) {
+        if (id !== run) return;
+        if (ts !== undefined) {
+          if (!node.isConnected) return;
+          if (t0 === null) t0 = ts;
+          var u = calm || !ms ? 1 : Math.min(1, (ts - t0) / ms), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+          node.lkState = mix(from, v, e); if (u >= 1) node.lkState = v; draw(node, node.lkState);
+          if (u >= 1) { if (done) done(); return; }
+        }
+        requestAnimationFrame(tick);
+      })();
+    };
+    // play a list of states; each is [state, pause after it]
+    node.play = function (list, ms, done) {
+      var k = 0;
+      (function step() { if (k >= list.length) { if (done) done(); return; } var it = list[k++]; node.to(it[0], ms || 650, function () { node.wait(it[1] == null ? 450 : it[1], step); }); })();
+    };
+    node.tap = function (x, y, w, h, name, fn) {
+      var r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      [['class', 'hit'], ['role', 'button'], ['tabindex', 0], ['aria-label', name], ['x', x - w / 2], ['y', y - h / 2], ['width', w], ['height', h], ['rx', 12]].forEach(function (a) { r.setAttribute(a[0], a[1]); });
+      r.addEventListener('click', fn); r.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
+      node.querySelector('.over').appendChild(r); return r;
+    };
+    // drag anywhere on the board; fn gets grid coordinates
+    node.drag = function (fn) {
+      var r = document.createElementNS('http://www.w3.org/2000/svg', 'rect'), on = false;
+      [['class', 'pad'], ['x', 0], ['y', 0], ['width', W], ['height', s.bh], ['tabindex', 0], ['role', 'slider'], ['aria-label', 'Listening vector'], ['aria-valuenow', 0]].forEach(function (a) { r.setAttribute(a[0], a[1]); });
+      function move(e) { var m = node.getScreenCTM().inverse(), x = m.a * e.clientX + m.e, y = m.d * e.clientY + m.f, c = node.lkState; fn((x - c.O[0]) / c.U, (c.O[1] - y) / c.U); }
+      r.addEventListener('pointerdown', function (e) { on = true; try { r.setPointerCapture(e.pointerId); } catch (x) {} move(e); e.preventDefault(); });
+      r.addEventListener('pointermove', function (e) { if (on) move(e); });
+      ['pointerup', 'pointercancel'].forEach(function (t) { r.addEventListener(t, function () { on = false; }); });
+      r.addEventListener('keydown', function (e) { var d = { ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, 0.1], ArrowDown: [0, -0.1] }[e.key]; if (!d) return; e.preventDefault(); var L = node.lkState.L; fn(L[0] + d[0], L[1] + d[1]); });
+      node.querySelector('.over').appendChild(r);
+    };
+    el.appendChild(node); draw(node, s);
+    return node;
+  }
+  // a picture that plays by itself, with a replay button
+  function movie(el, states, label, done) {
+    var node = scene(el, states[0][0], label);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'again'; b.setAttribute('aria-label', 'Replay'); b.textContent = '↻'; el.appendChild(b);
+    function go() { node.play(states.slice(1), 650, done); }
+    b.onclick = function () { node.to(states[0][0], 350, function () { node.wait(350, go); }); };
+    node.wait(1500, go);
+    return node;
+  }
+  function stepper(box, col, name, val, set) {   // set(new) returns the accepted value
+    var d = document.createElement('div'); d.className = 'st'; d.style.setProperty('--c', col);
+    d.innerHTML = '<span class="sq"></span><button type="button" aria-label="Fewer ' + name + '">−</button><b></b><button type="button" aria-label="More ' + name + '">+</button>';
+    var b = d.querySelectorAll('button'), v = d.querySelector('b'); box.appendChild(d);
+    d.show = function (x, lo, hi) { v.textContent = x; b[0].disabled = lo; b[1].disabled = hi; };
+    b[0].onclick = function () { set(-1); }; b[1].onclick = function () { set(1); };
+    return d;
+  }
+  function controls(el) { var c = document.createElement('div'); c.className = 'ctl'; el.appendChild(c); return c; }
+
+  // ================= section 1: isolating quantities
+  var P1 = { M: [[1, 1, 0], [1, 1, 1], [0, 2, 1]], tot: [9, 17, 14] }, P2 = { M: [[1, 1, 0], [2, 1, 1], [1, 2, 1]], tot: [9, 23, 20] };
+  var WIDE = { c: [64, 140, 216], eq: 258, t: 286 }, LEFT = { w: 27, c: [84, 158, 232], eq: 277, t: 302 }, TIGHT = { w: 43, c: [127, 182, 237], eq: 278, t: 302 };
+  // three measurements as blocks. o: ys, size, rowOp, neg (rows), gone [r,c] keys, dim (colors), merged (colors), wts, wbr, prod
+  function measure(I, pz, X, o) {
+    var bs = o.size || 30;
+    var most = [0, 1, 2].map(function (c) { return Math.max(pz.M[0][c], pz.M[1][c], pz.M[2][c]); });
+    var mg = o.merged || [0, 0, 0], dm = o.dim || [1, 1, 1], prod = o.prod;
+    [0, 1, 2].forEach(function (r) {
+      var y = o.ys[r], op = o.rowOp ? o.rowOp[r] : 1;
+      [0, 1, 2].forEach(function (c) {
+        var cnt = pz.M[r][c], j;
+        for (j = 0; j < cnt; j++) {
+          var gone = o.gone && o.gone[r] && o.gone[r][c];
+          if (mg[c]) I.r('b' + r + c + j, X.c[c], y, 58, 36, CLR[c], j ? 0 : 0.13, 0, dm[c]);
+          else I.r('b' + r + c + j, X.c[c] + (most[c] > 1 ? (j - 0.5) * (bs + 3) : 0), y, bs, bs, CLR[c], o.neg && o.neg[r] ? 0 : 1, o.neg && o.neg[r] ? 1 : 0, op * dm[c] * (gone ? 0.2 : 1));
+        }
+        if (mg[c]) I.t('n' + r + c, X.c[c], y, prod ? 16 : 20, CLR[c], prod ? span(PU, n(o.wts[r])) + span(MUT, ' × ') + cnt : cnt, dm[c]);
+      });
+      if (!o.noTot) { if (!o.noEq) I.t('eq' + r, X.eq, y, 18, MUT, '=', op); I.t('tot' + r, X.t, y, 20, INK, n(o.neg && o.neg[r] ? -pz.tot[r] : pz.tot[r]), op); }
+      if (o.wts) I.t('w' + r, X.w, y, 20, PU, n(o.wts[r]), o.wop == null ? 1 : o.wop);
+    });
+    var mid = o.ys[1], h = (o.ys[2] - o.ys[0]) / 2 + 21;
+    [0, 1, 2].forEach(function (c) { if (mg[c]) I.b('br' + c, X.c[c], mid, 33, h, CLR[c], dm[c]); });
+    if (o.wbr) I.b('wb', X.w, mid, o.wbw || 19, h, PU);
+  }
+  var YS = [28, 74, 120];
+  function rows1() { var I = items(148); measure(I, P1, WIDE, { ys: YS }); return I.s; }
+
+  function slide1(el) {
+    scene(el, rows1(), 'Three measurements made of colored blocks');
+    var box = controls(el), want = [6, 3, 8];
+    want.forEach(function (v, c) {
+      var l = document.createElement('label'); l.style.setProperty('--c', CLR[c]);
+      l.innerHTML = '<span class="sq"></span><input inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Value of ' + ['green', 'orange', 'blue'][c] + '">';
+      var inp = l.querySelector('input'); inp.addEventListener('input', function () { inp.classList.toggle('ok', inp.value.trim() === String(v)); });
+      box.appendChild(l);
+    });
+    box.style.gap = '14px';
+  }
+
+  function slide3(el) {
+    function s(k) {   // 0 start, 1 two rows, 2 subtract, 3 cancelled, 4 result
+      var I = items(206);
+      if (!k) measure(I, P1, WIDE, { ys: [57, 103, 149] });
+      else {
+        measure(I, P1, WIDE, { ys: [90, 36, 149], rowOp: [1, 1, 0], neg: k > 1 ? [1, 0, 0] : 0, gone: k > 2 ? [[1, 1, 0], [1, 1, 0], []] : 0 });
+        delete I.s.it.eq2; delete I.s.it.tot2; delete I.s.it.b210; delete I.s.it.b211; delete I.s.it.b220;
+      }
+      var gx = WIDE.c[0], ox = WIDE.c[1] - 16.5;
+      if (k === 3 || k === 4) { I.l('pg', gx, 54, gx, 72, G, 1, 0.8); I.l('po', ox, 54, ox, 72, R, 1, 0.8); }
+      if (k === 4) { I.l('sum', 40, 124, 306, 124, 'var(--lk-line)'); I.r('res', WIDE.c[2], 163, 30, 30, E, 1); I.t('req', WIDE.eq, 163, 18, MUT, '='); I.t('rt', WIDE.t, 163, 22, E, 8); }
+      return I.s;
+    }
+    movie(el, [[s(0)], [s(1), 400], [s(2), 500], [s(3), 700], [s(4)]], 'The second measurement minus the first measurement leaves one blue block with value 8');
+  }
+
+  function slide4(el) {
+    function s(k) {
+      var I = items(212); measure(I, P1, LEFT, { ys: [32, 78, 124], wts: k ? [-1, 1, 0] : null, wbr: k > 2 });
+      if (k > 1) { I.l('sum', 46, 154, 310, 154, 'var(--lk-line)'); I.r('res', LEFT.c[2], 184, 30, 30, E, 1); I.t('req', LEFT.eq, 184, 18, MUT, '='); I.t('rt', LEFT.t, 184, 22, E, 8); }
+      return I.s;
+    }
+    movie(el, [[s(0)], [s(1), 700], [s(2), 700], [s(3)]], 'Each measurement has a weight: minus 1, 1 and 0');
+  }
+
+  // a count of one color in the combined measurement: blocks when there are few, otherwise a block and a number
+  function net(I, c, x, y, v) {
+    var a = Math.abs(v), neg = v < 0 ? 1 : 0, j, half = a % 1 ? 1 : 0;
+    if (!a) { I.t('z' + c, x, y, 18, CLR[c], '0', 0.55); return; }
+    if (a > 4 || half) { I.r('c' + c + '0', x - 12, y, 24, 24, CLR[c], neg ? 0 : 1, neg); I.t('cn' + c, x + 14, y, 17, CLR[c], '×' + n(a)); return; }
+    var cols = Math.min(a, 2), two = a > 2, sz = two ? 20 : 25;
+    for (j = 0; j < a; j++) I.r('c' + c + j, x + ((j % 2) - (two || a > 1 ? 0.5 : 0)) * (sz + 3), y + (two ? (j < 2 ? -0.5 : 0.5) * (sz + 3) : 0), sz, sz, CLR[c], neg ? 0 : 1, neg);
+  }
+  function combine(w) { return [0, 1, 2].map(function (c) { return w[0] * P2.M[0][c] + w[1] * P2.M[1][c] + w[2] * P2.M[2][c]; }); }
+  function slide5(el) {
+    var w = [0, 0, 0], ys = [32, 80, 128];
+    function s() {
+      var I = items(226), k = combine(w), tot = w[0] * 9 + w[1] * 23 + w[2] * 20, win = !k[0] && !k[1] && k[2];
+      measure(I, P2, TIGHT, { ys: ys, size: 25, wts: w });
+      ys.forEach(function (y, r) { [-1, 1].forEach(function (d) { I.r('sb' + r + d, TIGHT.w + d * 27, y, 27, 36, PU, 0.13); I.t('st' + r + d, TIGHT.w + d * 27, y, 20, PU, d < 0 ? '−' : '+', w[r] === 3 * d ? 0.25 : 1); }); });
+      I.l('sum', 100, 160, 314, 160, 'var(--lk-line)');
+      if (win) I.r('win', 206, 193, 224, 50, E, 0.12);
+      if (w[0] || w[1] || w[2]) [0, 1, 2].forEach(function (c) { net(I, c, TIGHT.c[c], 193, k[c]); });
+      I.t('req', TIGHT.eq, 193, 18, MUT, '='); I.t('rt', TIGHT.t, 193, 20, win ? E : INK, n(tot));
+      return I.s;
+    }
+    var node = scene(el, s(), 'Three measurements with weights and their combined measurement');
+    function change(r, d) {
+      var before = combine(w), v = Math.max(-3, Math.min(3, w[r] + d)); if (v === w[r]) return; w[r] = v;
+      var target = s(), mid = copy(target);
+      // show what was added next to what was there, then let opposite blocks cancel
+      [0, 1, 2].forEach(function (c) {
+        var add = d * P2.M[r][c]; if (!add || before[c] * add >= 0) return;
+        var m = Math.min(Math.abs(add), Math.abs(before[c]));
+        for (var j = 0; j < m; j++) { mid.it['k' + c + j] = { k: 'r', x: TIGHT.c[c] + (m > 1 ? (j - 0.5) * 28 : 0), y: 186, w: 25, h: 25, c: CLR[c], f: 1, d: 0, o: 0.45 }; mid.it['m' + c + j] = { k: 'r', x: TIGHT.c[c] + (m > 1 ? (j - 0.5) * 28 : 0), y: 200, w: 25, h: 25, c: CLR[c], f: 0, d: 1, o: 0.7 }; }
+        Object.keys(mid.it).forEach(function (k) { if (new RegExp('^(c|cn|z)' + c).test(k)) mid.it[k].o = 0; });
+      });
+      node.to(mid, 180, function () { node.to(target, 420); });
+    }
+    ys.forEach(function (y, r) { [-1, 1].forEach(function (d) { node.tap(TIGHT.w + d * 29, y, 38, 46, (d < 0 ? 'Decrease' : 'Increase') + ' the weight of measurement ' + (r + 1), function () { change(r, d); }); }); });
+  }
+
+  function six(done) {
+    var I = items(140), ys = [28, 70, 112], w = done ? [-1.5, 0.5, 0.5] : [-3, 1, 1];
+    ys.forEach(function (y, r) { I.t('w' + r, 62, y, 20, PU, n(w[r])); });
+    I.b('wb', 62, 70, 32, 60, PU);
+    I.t('z0', 132, 70, 20, G, '0'); I.t('pl', 154, 70, 16, MUT, '+'); I.t('z1', 176, 70, 20, R, '0'); I.t('pl2', 197, 70, 16, MUT, '+');
+    if (done) I.r('c20', 231, 70, 26, 26, E, 1); else { I.r('c20', 222, 70, 26, 26, E, 1); I.r('c21', 251, 70, 26, 26, E, 1); }
+    I.t('req', 276, 70, 18, MUT, '='); I.t('rt', 300, 70, 20, E, done ? 8 : 16);
+    return I.s;
+  }
+  var sixNode = null;
+
+  // ================= section 2: listening directions
+  var YC = [38, 88, 138];
+  function slide7(el) {
+    function s(m, d) { var I = items(176); measure(I, P1, LEFT, { ys: YC, merged: [m > 0, m > 1, m > 2], dim: d == null ? null : [0, 1, 2].map(function (c) { return c === d ? 1 : 0.22; }) }); return I.s; }
+    movie(el, [[s(0)], [s(0, 0), 350], [s(1, 0), 600], [s(1, 1), 350], [s(2, 1), 600], [s(2, 2), 350], [s(3, 2), 600], [s(3)]], 'The green, orange and blue counts form three columns');
+  }
+  function slide8(el) {
+    var w = [-1, 1, 0];
+    function s(k, d) {   // k results shown, d focused color
+      var I = items(176, 228), f = [0, 1, 2].map(function (c) { return d == null || c === d ? 1 : 0.22; });
+      measure(I, P1, LEFT, { ys: YC, merged: [1, 1, 1], dim: f, wts: w, wbr: 1, prod: k > 0, noEq: 1 });
+      ['tot0', 'tot1', 'tot2'].forEach(function (key) { I.s.it[key].o = 0.0; });
+      [0, 1, 2].forEach(function (c) { if (c < k) I.p('p' + c, LEFT.c[c], 205, 58, CLR[c], [0, 0, 1][c], 1, d === c ? 1 : 0, f[c]); });
+      if (k > 2) { I.t('a1', 121, 205, 16, MUT, '+'); I.t('a2', 195, 205, 16, MUT, '+'); I.t('a3', 272, 205, 18, MUT, '='); I.t('a4', 297, 205, 21, E, 8); }
+      return I.s;
+    }
+    var late = el.closest('.lk-card').querySelector('.late');
+    movie(el, [[s(0)], [s(1, 0), 900], [s(2, 1), 900], [s(3, 2), 900], [s(3)]], 'The weights multiplied with each column give 0 green, 0 orange and 1 blue', function () { if (late) late.classList.add('on'); });
+    if (calm && late) late.classList.add('on');
+  }
+  var NO = { w: 0, lis: 0, read: 0, walk: 0, sum: 0, vh: 238 };
+  function slide9(el) {
+    var a = st(NO), b = st(Object.assign({}, NO, MX)), c = near({ vh: 238 });
+    movie(el, [[a], [b, 900], [c]], 'The contribution of each color becomes an arrow on a grid');
+  }
+  function output(q) {
+    return st(Object.assign({}, GX, NO, { walk: 1, q: q, cv: [small(FAR, -1.95, 1.75), small(FAR, 2.15, 0.62), small(FAR, 0.3, 3.05), small(FAR, q[0] + q[1] + 0.85, Math.max(0.75, q[0] + 2 * q[1] - 0.55))] }));
+  }
+  function slide10(el) {
+    var q = [3, 2], node = scene(el, output(q), 'The output as a sum of green and orange vectors'), box = controls(el), ss = [];
+    function show() {
+      [0, 1].forEach(function (k) { var t = q.slice(); t[k]++; ss[k].show(q[k], q[k] === 0, t[0] + 2 * t[1] > 7 || t[0] + t[1] > 6); });
+    }
+    [0, 1].forEach(function (k) { ss[k] = stepper(box, CLR[k], ['green', 'orange'][k], q[k], function (d) { q[k] += d; show(); puz(); node.to(output(q), 450); }); });
+    // the block puzzle, small, with the two quantities written on the blocks
+    var pz = document.createElement('div'); pz.className = 'ctl'; pz.style.marginTop = '10px'; el.appendChild(pz);
+    function puz() {
+      var t = function (c, v) { return '<span style="display:inline-flex;width:24px;height:24px;border-radius:7px;background:' + c + ';color:var(--board);align-items:center;justify-content:center;font:700 14px Figtree,system-ui,sans-serif;margin-right:3px">' + v + '</span>'; };
+      var eq = function (v) { return '<span style="font:700 17px Figtree,system-ui,sans-serif;color:var(--lk-ink);margin-left:4px;font-variant-numeric:tabular-nums">= ' + v + '</span>'; };
+      pz.innerHTML = '<div style="display:flex;align-items:center">' + t(G, q[0]) + t(R, q[1]) + eq(q[0] + q[1]) + '</div><div style="display:flex;align-items:center">' + t(G, q[0]) + t(R, q[1]) + t(R, q[1]) + eq(q[0] + 2 * q[1]) + '</div>';
+    }
+    show(); puz();
+  }
+
+  function listen(L, over, label) {   // the close-up grid with a listener and the two responses
+    var res = [L[0] + L[1], L[0] + 2 * L[1]].map(function (v) { return Math.round(v * 100) / 100; }), len = Math.hypot(L[0], L[1]) || 1, d = len + 0.78;
+    var s = near(Object.assign({ L: L, wt: L, lis: 1, proj: 1, two: 1, res: res, hand: 1 }, over));
+    s.cv[0] = small(NEAR, L[0] / len * d, L[1] / len * d, 15); s.w = label ? 1 : 0;
+    s.cv[0][0] = Math.max(22, Math.min(300, s.cv[0][0])); s.cv[0][1] = Math.max(22, Math.min(s.bh - 22, s.cv[0][1]));
+    return s;
+  }
+  function slide11(el) {
+    function s(L) { var v = listen(L); v.hit = [Math.abs(v.res[0]) < 0.005 ? 1 : 0, 0]; return v; }
+    var a0 = Math.PI * 0.08, node = scene(el, s([Math.cos(a0), Math.sin(a0)]), 'Drag the purple listening vector');
+    node.drag(function (x, y) {
+      var a = Math.atan2(y, x), t;
+      [Math.PI * 0.75, -Math.PI * 0.25].forEach(function (k) { if (Math.abs(a - k) < 0.07) t = k; });
+      if (t != null) a = t;
+      node.set(s([Math.cos(a), Math.sin(a)]));
+    });
+  }
+  function slide12(el) {
+    function s(len) { var v = listen([-len, len], {}, 1); v.hit = [0, Math.abs(len - 1) < 0.005 ? 1 : 0]; return v; }
+    var node = scene(el, s(0.5), 'Drag the purple listening vector to change its length');
+    node.drag(function (x, y) { var t = Math.round(Math.max(0.2, Math.min(1.5, (y - x) / 2)) * 20) / 20; if (Math.abs(t - 1) < 0.06) t = 1; node.set(s(t)); });
+  }
+
+  // slide 13: one picture shared by the three tabs
+  function threeViews() {
+    var VIEWS = [BLOCKS, MATRIX, GEOM], node = null, view = 0, picked = -1;
+    function rest(k) { var s = copy(VIEWS[view]); s.f = k < 0 ? [1, 1, 1] : [0, 1, 2].map(function (j) { return j === k ? 1 : 0; }); return s; }
+    function beats(k) {   // the same three steps in every view: green, orange, total
+      if (calm) return;
+      if (k > 2) { node.to(rest(-1), 400); return; }
+      node.to(rest(k), 300, function () { node.wait(850, function () { beats(k + 1); }); });
+    }
+    function show(v) { view = v; node.to(rest(picked), 900, function () { if (picked < 0) node.wait(250, function () { beats(0); }); }); }
+    function build(el) {
+      view = 0; picked = -1;
+      node = scene(el, st({}), 'The same operation as blocks, as a matrix and as geometry');
+      ['Green', 'Orange', 'Total'].forEach(function (t, k) { node.tap(X[k + 1], 269, 72, 50, t, function () { picked = picked === k ? -1 : k; node.to(rest(picked), 250); }); });
+      node.wait(1500, function () { node.to(st({ neg: 1 }), 600, function () { node.wait(300, function () { node.to(copy(BLOCKS), 700, function () { node.wait(300, function () { beats(0); }); }); }); }); });
+    }
+    return ['Blocks', 'Matrix', 'Geometry'].map(function (label, v) {
+      return { label: label, visual: function (el) {
+        el.classList.add('inst');
+        if (v) return;
+        build(el);
+        var row = el.closest('.lk-unit').querySelector('.lk-tabrow');
+        row.addEventListener('click', function (e) {          // runs after the kit has switched panels: carry the picture across
+          var b = e.target.closest('.lk-tab'); if (!b) return;
+          var k = [].indexOf.call(row.children, b); if (k === view) return;
+          el.parentNode.children[k].appendChild(node); show(k);
+        });
+      } };
+    });
+  }
+  function slide14(el) {
+    var cam = { U: 33, O: [148, 92] };
+    scene(el, st(Object.assign({}, GX, NO, cam, { cand: 1, bh: 148, vh: 148, tot: 0 })), 'Green and orange vectors with three purple directions A, B and C');
+  }
+
+  // ================= section 3: constructing an inverse
+  function slide15(el) {
+    function s(L) { var v = listen(L, { alg: 1, sy: 297, vh: 320 }, 1); v.hit = [Math.abs(v.res[0] - 1) < 0.005 ? 1 : 0, Math.abs(v.res[1]) < 0.005 ? 1 : 0]; return v; }
+    var node = scene(el, s([-1, 1]), 'Drag the purple listening vector');
+    node.drag(function (x, y) {
+      var r = function (v, lo, hi) { return Math.max(lo, Math.min(hi, Math.round(v * 4) / 4)); }, L = [r(x, -2, 3), r(y, -1.25, 2.75)];
+      if (Math.abs(x - 2) < 0.25 && Math.abs(y + 1) < 0.25) L = [2, -1];
+      if (!L[0] && !L[1]) return; node.set(s(L));
+    });
+  }
+  var BM = [[2, -1], [-1, 1]], AM = [[1, 1], [1, 2]];
+  function rowVec(I, r, x, y, o) {   // an inverse row: purple numbers on the color it recovers
+    I.r('lr' + r, x, y, 70, 38, CLR[r], 0.16, 0, o);
+    [0, 1].forEach(function (c) { I.t('l' + r + c, x + (c ? 17 : -17), y, 20, PU, n(BM[r][c]), o); });
+  }
+  function colVec(I, c, x, y, o) {   // an original column
+    I.r('ac' + c, x, y, 34, 78, CLR[c], 0.16, 0, o);
+    [0, 1].forEach(function (r) { I.t('a' + r + c, x, y + (r ? 20 : -20), 20, CLR[c], AM[r][c], o); });
+  }
+  function slide16(el) {
+    function s(k) {
+      var I = items(212);
+      [0, 1].forEach(function (r) {
+        var y = r ? 157 : 57; rowVec(I, r, 52, y); I.b('lb' + r, 52, y, 37, 21, PU);
+        I.t('o0' + r, 116, y - 16, 19, INK, 5); I.t('o1' + r, 116, y + 16, 19, INK, 7); I.b('ob' + r, 116, y, 14, 34, INK);
+        if (k > 2 * r) I.t('pr' + r, 194, y, 14.5, INK, r ? span(PU, '−1') + '×5 + ' + span(PU, '1') + '×7' : span(PU, '2') + '×5 − ' + span(PU, '1') + '×7');
+        I.t('e' + r, 142, y, 18, MUT, '=', k > 2 * r ? 1 : 0.4);
+        if (k > 2 * r + 1) { I.t('f' + r, 247, y, 18, MUT, '='); I.p('v' + r, 284, y, 60, CLR[r], r ? 2 : 3, 1); }
+      });
+      return I.s;
+    }
+    movie(el, [[s(0)], [s(1), 600], [s(2), 600], [s(3), 600], [s(4)]], 'The green listener recovers 3 and the orange listener recovers 2');
+  }
+  function matB(I, x, y, rows) { [0, 1].forEach(function (r) { rowVec(I, r, x, y + (r ? 21 : -21), rows ? rows[r] : 1); }); I.b('bb', x, y, 41, 46, INK); }
+  function matA(I, x, y, cols) { [0, 1].forEach(function (c) { colVec(I, c, x + (c ? 19 : -19), y, cols ? cols[c] : 1); }); I.b('ab', x, y, 42, 46, INK); }
+  function slide17(el) {
+    function s(k) {
+      var I = items(212);
+      if (k < 1) [0, 1].forEach(function (r) { rowVec(I, r, 52, r ? 157 : 57); I.b('lb' + r, 52, r ? 157 : 57, 37, 21, PU); });
+      else { matB(I, 85, 112); I.t('bn', 85, 34, 18, INK, 'B'); I.t('bw', 85, 186, 14, MUT, 'inverse of A'); }
+      if (k > 1) { matA(I, 237, 112); I.t('an', 237, 34, 18, INK, 'A'); }
+      return I.s;
+    }
+    movie(el, [[s(0)], [s(1), 800], [s(2)]], 'The listening vectors are the rows of the inverse matrix B');
+  }
+  function pipe(q) {
+    var I = items(206), o = [q[0] + q[1], q[0] + 2 * q[1]], y = 62, two = function (k, x, v, cs) { [0, 1].forEach(function (r) { I.t(k + r, x, y + (r ? 18 : -18), 19, cs[r], v[r]); }); I.b(k + 'b', x, y, 16, 38, INK); };
+    two('q', 24, q, CLR); two('o', 161, o, [INK, INK]); two('v', 298, q, CLR);
+    I.a('f1', 44, y, 56, y); I.a('f2', 129, y, 141, y); I.a('f3', 181, y, 193, y); I.a('f4', 266, y, 278, y);
+    [0, 1].forEach(function (c) { var x = 92 + (c ? 16 : -16); I.r('ac' + c, x, y, 29, 74, CLR[c], 0.16); [0, 1].forEach(function (r) { I.t('a' + r + c, x, y + (r ? 18 : -18), 18, CLR[c], AM[r][c]); }); });
+    I.b('ab', 92, y, 35, 42, INK);
+    [0, 1].forEach(function (r) { var yy = y + (r ? 18 : -18); I.r('lr' + r, 230, yy, 62, 33, CLR[r], 0.16); [0, 1].forEach(function (c) { I.t('l' + r + c, 230 + (c ? 15 : -15), yy, 18, PU, n(BM[r][c])); }); });
+    I.b('bb', 230, y, 35, 42, INK);
+    I.t('an', 92, 120, 13, MUT, 'A'); I.t('bn', 230, 120, 13, MUT, 'B');
+    // columns of A build the output; rows of B take it apart
+    var z = 164;
+    I.l('div', 161, 136, 161, 192, 'var(--lk-line)');
+    I.t('m1', 20, z, 17, G, q[0]); [0, 1].forEach(function (r) { I.t('mg' + r, 43, z + (r ? 11 : -11), 14, G, 1); I.t('mo' + r, 99, z + (r ? 11 : -11), 14, R, AM[r][1]); I.t('mt' + r, 141, z + (r ? 11 : -11), 14, INK, o[r]); });
+    I.b('mgb', 43, z, 9, 22, G); I.t('m2', 60, z, 15, MUT, '+'); I.t('m3', 77, z, 17, R, q[1]); I.b('mob', 99, z, 9, 22, R); I.t('m4', 117, z, 15, MUT, '='); I.b('mtb', 141, z, 12, 22, INK);
+    I.t('r0', 241, z - 15, 15, INK, span(PU, '2') + '×' + o[0] + ' − ' + span(PU, '1') + '×' + o[1] + ' = ' + span(G, q[0]));
+    I.t('r1', 241, z + 15, 15, INK, span(PU, '−1') + '×' + o[0] + ' + ' + span(PU, '1') + '×' + o[1] + ' = ' + span(R, q[1]));
+    return I.s;
+  }
+  function slide18(el) {
+    var q = [3, 2], node = scene(el, pipe(q), 'Original quantities, output and recovered quantities'), box = controls(el), ss = [];
+    function show() { [0, 1].forEach(function (k) { ss[k].show(q[k], q[k] === 0, q[k] === 9); }); }
+    [0, 1].forEach(function (k) { ss[k] = stepper(box, CLR[k], ['green', 'orange'][k], q[k], function (d) { q[k] += d; show(); node.set(pipe(q)); }); });
+    show();
+  }
+  function slide19(el) {
+    function s(k, done) {   // entry k (0..3) being worked out; done = entries shown
+      var I = items(206), r = k == null ? -1 : k >> 1, c = k == null ? -1 : k % 2, y = 74;
+      matB(I, 62, y, k == null ? null : [r === 0 ? 1 : 0.2, r === 1 ? 1 : 0.2]); matA(I, 160, y, k == null ? null : [c === 0 ? 1 : 0.2, c === 1 ? 1 : 0.2]);
+      I.t('eq', 216, y, 20, MUT, '='); I.b('ib', 270, y, 36, 46, INK);
+      for (var j = 0; j < 4; j++) if (j < done) { var a = j >> 1, b = j % 2; I.t('i' + j, 270 + (b ? 18 : -18), y + (a ? 21 : -21), 22, a === b ? CLR[a] : MUT, a === b ? 1 : 0); }
+      if (k != null) { var A = AM[0][c], B2 = AM[1][c], l = BM[r], sum = l[0] * A + l[1] * B2;
+        I.t('work', 161, 166, 20, INK, span(PU, n(l[0])) + '×' + span(CLR[c], A) + (l[1] < 0 ? ' − ' : ' + ') + span(PU, Math.abs(l[1])) + '×' + span(CLR[c], B2) + ' = ' + sum); }
+      else if (done === 4) I.t('name', 270, 142, 14, MUT, 'identity');
+      return I.s;
+    }
+    movie(el, [[s(null, 0)], [s(0, 1), 1100], [s(1, 2), 1100], [s(2, 3), 1100], [s(3, 4), 1100], [s(null, 4)]], 'The inverse matrix times the original matrix is the identity matrix');
+  }
+  function slide20(el) {
+    var I = items(116); matB(I, 110, 58); matA(I, 214, 58); scene(el, I.s, 'The inverse matrix and the original matrix');
+  }
+
+  LessonKit.create({
+    title: 'Mixing and unmixing information',
+    finish: { label: 'Back to home', href: '/' },
+    slides: [
+      // section 1: isolating quantities
+      { id: 'hidden', kind: 'content', section: 'isolate', next: 'Start', lead: 'Each color has a hidden value. Can you determine the value of each color from these three measurements?', visual: slide1 },
+      { id: 'which-two', kind: 'check', lead: 'Which two measurements can you subtract to find the blue value?',
+        visual: function (el) { scene(el, rows1(), 'Three measurements made of colored blocks'); },
+        choices: [
+          { label: 'First and second', correct: true, feedback: 'The first two measurements contain the same green and orange contributions.' },
+          { label: 'Second and third', feedback: 'Green and orange remain after this subtraction.' },
+          { label: 'First and third', feedback: 'Green and orange remain after this subtraction.' }
+        ] },
+      { id: 'cancel', kind: 'content', lead: 'Subtracting the first measurement from the second cancels the green and orange blocks.', visual: slide3 },
+      { id: 'record', kind: 'content', lead: 'We can describe this operation using one weight for each measurement.', visual: slide4 },
+      { id: 'harder', kind: 'content', lead: 'Combine these measurements to isolate the blue value.', visual: slide5 },
+      { id: 'one-blue', kind: 'check', lead: 'Your combined measurement contains two blue blocks with a total value of 16. How can you obtain one blue block?',
+        visual: function (el) { sixNode = scene(el, six(false), 'Weights minus 3, 1 and 1 leave two blue blocks with value 16'); },
+        choices: [
+          { label: 'Subtract two from each weight', feedback: 'This brings back green and orange blocks.' },
+          { label: 'Divide all the weights by two', correct: true, feedback: 'Half of each weight leaves one blue block, value 8.' },
+          { label: 'Divide the first weight by two', feedback: 'This brings back green and orange blocks.' }
+        ],
+        onAnswer: function () { sixNode.to(six(true), 800); } },
+      // section 2: listening directions
+      { id: 'columns', kind: 'content', section: 'listen', lead: 'Each color contributes to several measurements. We can describe these contributions using a vector.', visual: slide7 },
+      { id: 'dot', kind: 'content', lead: 'Your weights determine how much of each color remains in the combined measurement. <span class="late">This is a <b>dot product</b>.</span>', visual: slide8 },
+      { id: 'two-colors', kind: 'content', lead: 'With two measurements, we can draw each color’s contribution as a vector on a grid.', visual: slide9 },
+      { id: 'output', kind: 'content', lead: 'Each original quantity determines how many copies of its contribution vector appear in the output.', visual: slide10 },
+      { id: 'listen-orange', kind: 'content', lead: 'Can you choose a direction that detects orange and ignores green?', visual: slide11 },
+      { id: 'length', kind: 'content', lead: 'Adjust the length of the listening vector until one orange copy produces a measurement of 1.', visual: slide12 },
+      { id: 'three-views', kind: 'tabs', lead: 'Subtracting the first measurement from the second isolates the orange quantity.', tabs: threeViews() },
+      { id: 'ignore-orange', kind: 'check', lead: 'Which listening direction would allow us to ignore orange?', visual: slide14,
+        choices: [
+          { label: 'A', feedback: 'A is perpendicular to green, so it ignores green.' },
+          { label: 'B', correct: true, feedback: 'B is perpendicular to orange, so it ignores orange.' },
+          { label: 'C', feedback: 'C is at an angle to orange, so it detects orange.' }
+        ] },
+      // section 3: constructing an inverse
+      { id: 'green-listener', kind: 'content', section: 'inverse', lead: 'Design a listening vector that registers 1 for green and 0 for orange.', visual: slide15 },
+      { id: 'two-listeners', kind: 'content', lead: 'We now have a listening vector for each original quantity.', visual: slide16 },
+      { id: 'inverse', kind: 'content', lead: 'Place the listening vectors into the rows of a matrix. This matrix recovers the original quantities from the output.', visual: slide17 },
+      { id: 'mix-unmix', kind: 'content', lead: 'The original matrix combines the quantities. The inverse matrix extracts them from the output.', visual: slide18 },
+      { id: 'identity', kind: 'content', lead: 'Each inverse row detects one original column and ignores the other.', visual: slide19 },
+      { id: 'rows', kind: 'check', lead: 'What must the rows of an inverse matrix do?', visual: slide20,
+        choices: [
+          { label: 'Detect every original contribution equally', feedback: 'Each row must recover a single quantity.' },
+          { label: 'Detect one original contribution and ignore the others', correct: true, feedback: 'The response to the desired column is exactly 1.' },
+          { label: 'Point in the same directions as the original columns', feedback: 'Each row is perpendicular to the columns it ignores.' }
+        ] }
+    ]
+  });
+})();
+</script>
+</body>
+</html>
