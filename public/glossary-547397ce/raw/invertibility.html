@@ -76,7 +76,7 @@ h1{font-size:30px;font-weight:600;margin:0}
 <p class="desc wrap" data-ek="undo-1"><i>A</i> sends <b style="color:var(--v)">v</b> to <i>A</i><b style="color:var(--v)">v</b>. <i>A</i><sup>−1</sup> sends <i>A</i><b style="color:var(--v)">v</b> back to <b style="color:var(--v)">v</b>. Drag <b style="color:var(--v)">v</b> or choose a matrix.</p>
 <div class="presetrow" data-for="undo"><button data-a="2,1,1,1" class="on">our A</button><button data-a="2,0,0,0.5">stretch</button><button data-a="1,1,0,1">shear</button><button data-a="0,-1,1,0">rotate</button></div>
 <div class="card fixed" id="kU"><div class="nums"></div></div>
-<div class="board" id="bU"><div class="stage"><svg id="sU" viewBox="0 0 720 420"></svg><div class="pad" id="pU" style="left:0;width:33.4%"></div></div>
+<div class="board" id="bU"><div class="stage"><svg id="sU" viewBox="0 0 720 340"></svg><div class="pad" id="pU" style="left:0;width:33.4%"></div></div>
 <div class="card v" id="cU1"><div class="formula"></div><div class="nums"></div></div><div class="card o" id="cU2"><div class="formula"></div><div class="nums"></div></div><div class="card v" id="cU3"><div class="formula"></div><div class="nums"></div></div></div>
 </section>
 <section id="det" hidden>
@@ -131,6 +131,14 @@ const below=(ext,w,h,k)=>{const xs=ext.map(p=>p[0]),ys=ext.map(p=>p[1]);return [
 const beyond=(tip,u,w,h,k)=>{const d=Math.hypot(w,h)/2+24;return [tip[0]*k+u[0]*d-w/2,tip[1]*k+u[1]*d-h/2];};
 
 /* ---------- invertibility ---------- */
+/* card next to an arrow tip: try just past the tip, then the sides; skip spots outside [lo,hi] or touching the given segments */
+const beside=(O,X,w,h,k,lo=0,hi=720,avoid=[])=>{const g=12,tx=X[0]*k,ty=X[1]*k,dx=X[0]-O[0],dy=X[1]-O[1],l=Math.hypot(dx,dy),u=l>4?[dx/l,dy/l]:[0,1];
+const ext=Math.abs(u[0])*w/2+Math.abs(u[1])*h/2+g,c=[tx+u[0]*ext,ty+u[1]*ext];
+const cand=[[c[0]-w/2,c[1]-h/2],[tx+g,ty-h/2],[tx-g-w,ty-h/2],[tx-w/2,ty-g-h],[tx-w/2,ty+g],[tx+g,ty-h-g],[tx-g-w,ty-h-g],[tx+g,ty+g],[tx-g-w,ty+g]];
+const segs=[[O,X],...avoid].map(([a,b])=>[[a[0]*k,a[1]*k],[b[0]*k,b[1]*k]]);
+const hits=(x,y)=>segs.some(([a,b])=>{for(let t=0;t<=1;t+=.04){const px=a[0]+(b[0]-a[0])*t,py=a[1]+(b[1]-a[1])*t;if(px>x-4&&px<x+w+4&&py>y-4&&py<y+h+4)return true;}return false;});
+for(const [x,y] of cand)if(x>=lo*k&&x+w<=hi*k&&y>=26&&!hits(x,y))return [x,y];
+return [Math.max(lo*k,Math.min(cand[0][0],hi*k-w)),cand[0][1]];};
 const num=(p,t,c,size=18)=>text(p,t,c,size,'font-weight="600"');
 const det=A=>A[0][0]*A[1][1]-A[0][1]*A[1][0];
 const INV=A=>{const d=det(A);if(Math.abs(d)<1e-9)return null;return [[A[1][1]/d,-A[0][1]/d],[-A[1][0]/d,A[0][0]/d]];};
@@ -166,7 +174,7 @@ document.getElementById('exinv').innerHTML=`<span><i>A</i> =</span>${mt([['<i>a<
 (function(){const s=document.getElementById('sU'),b=document.getElementById('bU');let A=[[2,1],[1,1]],v=[1,1];
 const CX=[120,360,600],CY=200,SC=40,PX=(k,p)=>[CX[k]+SC*p[0],CY-SC*p[1]];
 const clr=presets('undo',bt=>{A=fromData(bt);draw();});
-const place=cards(b,s,['cU1','cU2','cU3'],(id,w,h,k)=>[CX[+id.slice(-1)-1]*k-w/2,338*k]);
+let tips=[];const place=cards(b,s,['cU1','cU2','cU3'],(id,w,h,k)=>{const i=+id.slice(-1)-1,t=tips[i];return beside(t[0],t[1],w,h,k,CX[i]-118,CX[i]+118);});
 function lattice(k,M){const map=p=>PX(k,M?mul(M,p):p);let g='';const R=6;
 for(let i=-R;i<=R;i++){g+=L(map([i,-R]),map([i,R]),i?'var(--faint)':'var(--axis)',1);g+=L(map([-R,i]),map([R,i]),i?'var(--faint)':'var(--axis)',1);}
 return `<g clip-path="url(#clip${k})">${g}</g>`;}
@@ -181,7 +189,7 @@ g+=`<g clip-path="url(#clip2)">`+arrow(PX(2,[0,0]),PX(2,back),'var(--v)',2.6)+`<
 g+=L([240,64],[240,312],'var(--faint)',1)+L([480,64],[480,312],'var(--faint)',1);
 const step=(x,t)=>arrow([x-34,30],[x+34,30],'var(--ink)',1.4)+lab([x,14],t,'var(--ink)',17);
 g+=step(240,'A')+step(480,'A'+SUP);
-s.innerHTML=g;
+s.innerHTML=g;tips=[[PX(0,[0,0]),PX(0,v)],[PX(1,[0,0]),PX(1,Av)],[PX(2,[0,0]),PX(2,back)]];
 document.querySelector('#cU1 .formula').innerHTML=V;document.querySelector('#cU1 .nums').innerHTML=mt([[f2(v[0])],[f2(v[1])]],'v');
 document.querySelector('#cU2 .formula').innerHTML='<i>A</i>'+V;document.querySelector('#cU2 .nums').innerHTML=mt([[f2(Av[0])],[f2(Av[1])]]);
 document.querySelector('#cU3 .formula').innerHTML=Ainv+'<i>A</i>'+V;document.querySelector('#cU3 .nums').innerHTML=mt([[f2(back[0])],[f2(back[1])]],'v');
@@ -192,7 +200,7 @@ window.szU=()=>{place();};draw();})();
 /* det: area of the parallelogram */
 (function(){const P2=p=>[180+56*p[0],250-56*p[1]],Q2=p=>[540+56*p[0],250-56*p[1]];const s=document.getElementById('sD'),b=document.getElementById('bD');let A=[[2,1],[1,1]],an={};
 const clr=presets('det',bt=>{A=fromData(bt);draw();});
-const place=cards(b,s,['cD'],(id,w,h,k)=>below(an.ext,w,h,k));
+const place=cards(b,s,['cD'],(id,w,h,k)=>beside(an.O,an.X,w,h,k,360,720,an.av));
 function draw(){const a1=[A[0][0],A[1][0]],a2=[A[0][1],A[1][1]],d=det(A),O=P2([0,0]),Z=Q2([0,0]);
 let g=grd(P2,3,3.4)+grd(Q2,3,3.4);
 g+=`<path d="M${O}L${P2([1,0])}L${P2([1,1])}L${P2([0,1])}Z" style="fill:var(--out)" fill-opacity="0.08" stroke="var(--dim)" stroke-width="1"/>`;
@@ -202,7 +210,7 @@ const s12=[a1[0]+a2[0],a1[1]+a2[1]];
 if(Math.abs(d)>1e-9){g+=`<path d="M${Z}L${Q2(a1)}L${Q2(s12)}L${Q2(a2)}Z" style="fill:var(--out)" fill-opacity="0.1" stroke="var(--dim)" stroke-width="1"/>`;g+=num(Q2([s12[0]/2,s12[1]/2]),f2(Math.abs(d)),'var(--ink)',16);}
 else{const u=Math.hypot(...a1)>1e-9?a1:a2,l=Math.hypot(...u);if(l>1e-9){const t=3.2/l;g+=L(Q2([-u[0]*t,-u[1]*t]),Q2([u[0]*t,u[1]*t]),'var(--out)',2,'opacity="0.35"');}}
 g+=arrow(Z,Q2(a1),C1,2.4)+arrow(Z,Q2(a2),C2,2.4)+lab(off(Q2(a1),[.4,1],18),'a<tspan baseline-shift="sub" font-size="11">1</tspan>',C1,18)+lab(off(Q2(a2),[-1,-.2],20),'a<tspan baseline-shift="sub" font-size="11">2</tspan>',C2,18);
-g+=labels();s.innerHTML=g;an={ext:[Z,Q2(a1),Q2(a2),Q2(s12)]};
+g+=labels();s.innerHTML=g;an={O:Z,X:Q2(Math.abs(d)>1e-9?s12:(Math.hypot(...a1)>=Math.hypot(...a2)?a1:a2)),av:[[Z,Q2(a1)],[Z,Q2(a2)],[Q2(a1),Q2(s12)],[Q2(a2),Q2(s12)]]};
 document.querySelector('#kD .nums').innerHTML=`<span>det <i>A</i> = ${sp('col',f2(A[0][0]))} · ${sp('col2',f2(A[1][1]))} − ${sp('col2',f2(A[0][1]))} · ${sp('col',f2(A[1][0]))} = ${f2(d)}</span>`;
 const c=document.getElementById('cD');c.children[0].innerHTML=Math.abs(d)>1e-9?'area':'area 0';
 c.children[1].innerHTML=Math.abs(d)>1e-9?`${f2(Math.abs(d))} × the unit square`:'the plane is flattened onto a line';
@@ -215,7 +223,7 @@ window.szD=()=>{b.style.minHeight=(s.getBoundingClientRect().height+16)+'px';pla
 /* null: v and v + n land on the same output */
 (function(){const s=document.getElementById('sN'),b=document.getElementById('bN');const A=[[2,1],[1,0.5]],n=[-0.5,1];let v=[1,0.5],an={};
 const clr=presets('null',bt=>{v=bt.dataset.v.split(',').map(Number);draw();});
-const place=cards(b,s,['cN'],(id,w,h,k)=>below(an.ext,w,h,k));
+const place=cards(b,s,['cN'],(id,w,h,k)=>beside(an.O,an.X,w,h,k,360,720));
 function draw(){const O=P2([0,0]),Z=Q2([0,0]),w=[v[0]+n[0],v[1]+n[1]],Av=mul(A,v);let g=grd(P2,2.3,2.6)+grd(Q2,4.2,5.6);
 // null line, and the line through v parallel to it
 const ln=(p,t,c,w2,ex)=>L(P2([p[0]-n[0]*t,p[1]-n[1]*t]),P2([p[0]+n[0]*t,p[1]+n[1]*t]),c,w2,ex);
@@ -229,7 +237,7 @@ if(Math.hypot(...w)>.2)g+=text(off(P2(w),[.7,-.4],24),'<tspan font-weight="700" 
 // column space of A: everything lands on this line
 const c=[A[0][0],A[1][0]],lc=Math.hypot(...c);g+=L(Q2([-c[0]*5/lc,-c[1]*5/lc]),Q2([c[0]*5/lc,c[1]*5/lc]),'var(--col)',1.2,'opacity="0.35"');
 g+=arrow(Z,Q2(Av),'var(--out)',3.2)+`<circle cx="${Q2(Av)[0]}" cy="${Q2(Av)[1]}" r="4" style="fill:var(--out)"/>`;
-g+=labels();s.innerHTML=g;an={ext:[Z,Q2(Av)]};
+g+=labels();s.innerHTML=g;an={O:Z,X:Q2(Av)};
 document.querySelector('#kN .nums').innerHTML=`<span><i>A</i> =</span>${matCols(A)}<span style="width:22px"></span><span><b style="color:var(--dim)">n</b> =</span>${mt([[f2(n[0])],[f2(n[1])]])}<span style="width:22px"></span><span><i>A</i><b style="color:var(--dim)">n</b> =</span>${mt([['0'],['0']])}`;
 const cd=document.getElementById('cN');cd.children[0].innerHTML=`<i>A</i>${V} = <i>A</i>(${V} + <b style="color:var(--dim)">n</b>)`;cd.children[1].innerHTML=mt([[f2(Av[0])],[f2(Av[1])]]);
 place();}
