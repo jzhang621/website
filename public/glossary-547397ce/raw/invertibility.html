@@ -91,7 +91,7 @@ h1{font-size:30px;font-weight:600;margin:0}
 <div class="presetrow" data-for="null"><button data-v="1,0.5" class="on">v₁</button><button data-v="-0.5,1.5">v₂</button><button data-v="0,0">zero</button></div>
 <div class="card fixed" id="kN"><div class="nums"></div></div>
 <div class="board" id="bN"><div class="stage"><svg id="sN" viewBox="0 0 720 440"></svg><div class="pad" id="pN" style="left:0"></div></div>
-<div class="card o" id="cN"><div class="formula"></div><div class="nums"></div></div></div>
+<div class="card v" id="cNv"><div class="formula"></div><div class="nums"></div></div><div class="card o" id="cN"><div class="formula"></div><div class="nums"></div></div></div>
 </section>
 </main>
 <script>(function(){const V='.board,#board,#board2,#board4,.vp';document.querySelectorAll('main section').forEach(sec=>{const ps=sec.querySelector('.presetrow,#presets');if(!ps||ps.closest('.vp'))return;const par=ps.parentElement,u=document.createElement('div');u.className='unit';par.insertBefore(u,ps);let n=ps,seen=false;while(n){const nx=n.nextElementSibling;if(n.matches(V)){seen=true;u.appendChild(n);}else if(seen){if(n.matches('.readout,.card.fixed'))u.appendChild(n);else break;}else u.appendChild(n);n=nx;}});const fit=el=>{const sv=el.querySelector('svg');if(!sv||!sv.viewBox||!sv.viewBox.baseVal.width)return;if(getComputedStyle(el).maxWidth!=='none')return;let w=sv.viewBox.baseVal.width;const m=/min\(100%,(\d+)px\)/.exec(sv.getAttribute('style')||'');if(m)w=+m[1];el.style.maxWidth=w+'px';el.style.marginLeft=el.style.marginRight='auto';};document.querySelectorAll('main .unit,main #board1b,main #board2,main #board4,main #board,main .board:not(.unit .board),main .vp:not(.unit .vp)').forEach(fit);})();</script>
@@ -223,7 +223,7 @@ window.szD=()=>{b.style.minHeight=(s.getBoundingClientRect().height+16)+'px';pla
 /* null: v and v + n land on the same output */
 (function(){const s=document.getElementById('sN'),b=document.getElementById('bN');const A=[[2,1],[1,0.5]],n=[-0.5,1];let v=[1,0.5],an={};
 const clr=presets('null',bt=>{v=bt.dataset.v.split(',').map(Number);draw();});
-const place=cards(b,s,['cN'],(id,w,h,k)=>beside(an.O,an.X,w,h,k,360,720));
+const place=cards(b,s,['cNv','cN'],(id,w,h,k)=>id==='cNv'?beside(an.vO,an.vX,w,h,k,0,360,an.vav):beside(an.O,an.X,w,h,k,360,720));
 function draw(){const O=P2([0,0]),Z=Q2([0,0]),w=[v[0]+n[0],v[1]+n[1]],Av=mul(A,v);let g=grd(P2,2.3,2.6)+grd(Q2,4.2,5.6);
 // null line, and the line through v parallel to it
 const ln=(p,t,c,w2,ex)=>L(P2([p[0]-n[0]*t,p[1]-n[1]*t]),P2([p[0]+n[0]*t,p[1]+n[1]*t]),c,w2,ex);
@@ -237,7 +237,8 @@ if(Math.hypot(...w)>.2)g+=text(off(P2(w),[.7,-.4],24),'<tspan font-weight="700" 
 // column space of A: everything lands on this line
 const c=[A[0][0],A[1][0]],lc=Math.hypot(...c);g+=L(Q2([-c[0]*5/lc,-c[1]*5/lc]),Q2([c[0]*5/lc,c[1]*5/lc]),'var(--col)',1.2,'opacity="0.35"');
 g+=arrow(Z,Q2(Av),'var(--out)',3.2)+`<circle cx="${Q2(Av)[0]}" cy="${Q2(Av)[1]}" r="4" style="fill:var(--out)"/>`;
-g+=labels();s.innerHTML=g;an={O:Z,X:Q2(Av)};
+g+=labels();s.innerHTML=g;an={O:Z,X:Q2(Av),vO:O,vX:P2(v),vav:[[O,P2(w)],[O,P2(n)]]};
+const cv=document.getElementById('cNv');cv.children[0].innerHTML=V;cv.children[1].innerHTML=mt([[f2(v[0])],[f2(v[1])]],'v');cv.style.visibility=Math.hypot(...v)>.05?'visible':'hidden';
 document.querySelector('#kN .nums').innerHTML=`<span><i>A</i> =</span>${matCols(A)}<span style="width:22px"></span><span><b style="color:var(--dim)">n</b> =</span>${mt([[f2(n[0])],[f2(n[1])]])}<span style="width:22px"></span><span><i>A</i><b style="color:var(--dim)">n</b> =</span>${mt([['0'],['0']])}`;
 const cd=document.getElementById('cN');cd.children[0].innerHTML=`<i>A</i>${V} = <i>A</i>(${V} + <b style="color:var(--dim)">n</b>)`;cd.children[1].innerHTML=mt([[f2(Av[0])],[f2(Av[1])]]);
 place();}
