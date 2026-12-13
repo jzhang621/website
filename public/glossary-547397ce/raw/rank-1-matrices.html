@@ -117,7 +117,7 @@ header h1{text-align:center}
 <section id="definition" class="wrapsec">
 <p class="def big" data-ek="definition-1">A rank 1 matrix is a non-zero matrix whose rows and columns are all scalar multiples of a single row or column.</p>
 
-<div class="vp"><div class="presetrow" id="expresets"><span class="plabel" data-ek="definition-preset">change the size</span><button data-n="2">2 × 2</button><button data-n="3">3 × 3</button><button data-n="4">4 × 4</button></div><svg id="exsvg" viewBox="0 0 720 280" role="img" aria-label="A rank 1 matrix drawn as the product of a column and a row" style="display:block;width:min(100%,520px);margin:0 auto"></svg></div>
+<div class="vp"><div class="presetrow" id="expresets"><button data-n="2">2 × 2</button><button data-n="3">3 × 3</button><button data-n="4">4 × 4</button></div><svg id="exsvg" viewBox="0 0 720 280" role="img" aria-label="A rank 1 matrix drawn as the product of a column and a row" style="display:block;width:min(100%,520px);margin:0 auto"></svg></div>
 
 <p class="def big" data-ek="definition-2">Any rank 1 matrix <i>A</i> can be written as the <b>outer product</b> of two non-zero vectors, <b><i style="color:var(--col)">c</i></b> and <b><i style="color:var(--row)">r</i></b>:</p>
 <p class="def big eq" data-ek="definition-3" style="text-align:center"><i>A</i> = <b><i style="color:var(--col)">c</i></b><b style="color:var(--row)"><i>r</i><sup style="font-style:normal">T</sup></b></p>
@@ -152,7 +152,7 @@ header h1{text-align:center}
 <div class="subsec">
 <p class="desc wrap" data-ek="one-input-3">Multiplying <b style="color:var(--v)">v</b> by the rank 1 matrix <i>A</i> = <b style="color:var(--col)">c</b><b style="color:var(--row)">r</b><sup>T</sup> computes <i>A</i><b style="color:var(--v)">v</b> = <b style="color:var(--col)">c</b>(<b style="color:var(--row)">r</b><sup>T</sup><b style="color:var(--v)">v</b>): the dot product with <b style="color:var(--row)">r</b> determines the exact multiple of <b style="color:var(--col)">c</b> sent to the output space. Drag <b style="color:var(--v)">v</b>, adjust the slider, or try a preset below.</p>
 
-<div id="presets"><span class="plabel" data-ek="one-input-preset">change <i>v</i></span>
+<div id="presets"><span class="plabel" data-ek="one-input-preset">move <i>v</i></span>
 <button data-v="-0.5,1">perpendicular</button>
 <button data-v="1,0.5">along the row</button>
 <button data-v="-1,-0.5">opposite</button>
@@ -189,7 +189,7 @@ header h1{text-align:center}
 </section>
 <section id="as-image" hidden>
 <p class="desc wrap" data-ek="as-image-1">Viewed as a grid of pixel intensities, a rank 1 matrix <i>A</i> = <b style="color:var(--col)">c</b><b style="color:var(--row)">r</b><sup>T</sup> sets each pixel (<i>i</i>, <i>j</i>) to the product <i>c</i><sub><i>i</i></sub><i>r</i><sub><i>j</i></sub>. Because every row is a scaled copy of <b style="color:var(--row)">r</b><sup>T</sup> and every column is a scaled copy of <b style="color:var(--col)">c</b>, the entire image is determined by just two 1D profiles. Draw directly on <b style="color:var(--row)">r</b> or <b style="color:var(--col)">c</b>, or try a preset below.</p>
-<div id="imgpresets" class="presetrow"><span class="plabel" data-ek="as-image-preset">change the image</span><button data-p="bumps">soft spot</button><button data-p="block">block</button><button data-p="waves">waves</button><button data-p="noise">noise</button></div>
+<div id="imgpresets" class="presetrow"><button data-p="bumps">soft spot</button><button data-p="block">block</button><button data-p="waves">waves</button><button data-p="noise">noise</button></div>
 <div class="vp"><svg id="s3" shape-rendering="crispEdges" viewBox="0 0 720 440" role="img" aria-label="A grayscale image whose pixels are products of the column profile on the left and the row profile on top; draw on either profile to change it" style="display:block;width:100%;touch-action:none;user-select:none;-webkit-user-select:none"></svg></div>
 
 </section>

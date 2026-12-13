@@ -75,7 +75,7 @@ h1{font-size:30px;font-weight:600;margin:0}
 </style>
 <section id="definition" class="wrap">
 <p class="def" data-ek="definition-1">The cross product of two vectors <b style="color:var(--col)">a</b> and <b style="color:var(--row)">b</b> in ℝ<sup>3</sup> is the vector <b style="color:var(--col)">a</b> × <b style="color:var(--row)">b</b> that is perpendicular to both, with length equal to the area of the parallelogram spanned by <b style="color:var(--col)">a</b> and <b style="color:var(--row)">b</b>.</p>
-<div class="presetrow" data-for="def"><span class="plabel" data-ek="definition-preset">change <i>a</i> and <i>b</i></span><button data-a="2,0,0" data-b="0,2,1" class="on">example</button><button data-a="2,0,0" data-b="1,2,0">flat</button><button data-a="1,1,0" data-b="2,2,0">parallel</button></div>
+<div class="presetrow" data-for="def"><span class="plabel" data-ek="definition-preset">move <i>a</i> and <i>b</i></span><button data-a="2,0,0" data-b="0,2,1" class="on">example</button><button data-a="2,0,0" data-b="1,2,0">flat</button><button data-a="1,1,0" data-b="2,2,0">parallel</button></div>
 <div class="card fixed" id="k0"><div class="nums"></div></div>
 <div class="board" id="b0"><div class="stage"><svg id="s0" viewBox="0 0 720 440"></svg><div class="pad" id="p0" style="left:0;width:100%"></div></div>
 <div class="card ca" id="c0a"><div class="formula"></div><div class="nums"></div></div><div class="card cb" id="c0b"><div class="formula"></div><div class="nums"></div></div><div class="card o" id="c0c"><div class="formula"></div><div class="nums"></div></div></div>
@@ -85,21 +85,21 @@ h1{font-size:30px;font-weight:600;margin:0}
 </section>
 <section id="perp" hidden>
 <p class="desc wrap" data-ek="perp-1"><b style="color:var(--col)">a</b> × <b style="color:var(--row)">b</b> is perpendicular to both <b style="color:var(--col)">a</b> and <b style="color:var(--row)">b</b>, so its dot product with each of them is 0. It points straight out of the plane that contains <b style="color:var(--col)">a</b> and <b style="color:var(--row)">b</b>. Drag the picture to turn it, or choose a preset.</p>
-<div class="presetrow" data-for="perp"><span class="plabel" data-ek="perp-preset">change <i>a</i> and <i>b</i></span><button data-a="2,0,0" data-b="0,2,1" class="on">example</button><button data-a="2,0,0" data-b="1,2,0">flat</button><button data-a="1,0,1" data-b="0,2,0">upright</button></div>
+<div class="presetrow" data-for="perp"><span class="plabel" data-ek="perp-preset">move <i>a</i> and <i>b</i></span><button data-a="2,0,0" data-b="0,2,1" class="on">example</button><button data-a="2,0,0" data-b="1,2,0">flat</button><button data-a="1,0,1" data-b="0,2,0">upright</button></div>
 <div class="card fixed" id="k1"><div class="nums"></div></div>
 <div class="board" id="b1"><div class="stage"><svg id="s1" viewBox="0 0 720 440"></svg><div class="pad" id="p1" style="left:0;width:100%"></div></div>
 <div class="card o" id="c1c"><div class="formula"></div><div class="nums"></div></div></div>
 </section>
 <section id="area" hidden>
 <p class="desc wrap" data-ek="area-1">The length of <b style="color:var(--col)">a</b> × <b style="color:var(--row)">b</b> is the area of the parallelogram: ‖<b style="color:var(--col)">a</b> × <b style="color:var(--row)">b</b>‖ = ‖<b style="color:var(--col)">a</b>‖ ‖<b style="color:var(--row)">b</b>‖ sin <i>θ</i>. It is largest when <b style="color:var(--col)">a</b> and <b style="color:var(--row)">b</b> are perpendicular and 0 when they are parallel. Drag <b style="color:var(--row)">b</b> on the floor, or choose an angle.</p>
-<div class="presetrow" data-for="area"><span class="plabel" data-ek="area-preset">change the angle</span><button data-t="90" class="on">90°</button><button data-t="45">45°</button><button data-t="150">150°</button><button data-t="0">0°</button></div>
+<div class="presetrow" data-for="area"><span class="plabel" data-ek="area-preset">move <i>b</i></span><button data-t="90" class="on">90°</button><button data-t="45">45°</button><button data-t="150">150°</button><button data-t="0">0°</button></div>
 <div class="card fixed" id="k2"><div class="nums"></div></div>
 <div class="board" id="b2"><div class="stage"><svg id="s2" viewBox="0 0 720 440"></svg><div class="pad" id="p2" style="left:0;width:100%"></div></div>
 <div class="card" id="c2p"><div class="formula"></div><div class="nums"></div></div><div class="card o" id="c2c"><div class="formula"></div><div class="nums"></div></div></div>
 </section>
 <section id="order" hidden>
 <p class="desc wrap" data-ek="order-1">Swapping the order reverses the direction: <b style="color:var(--row)">b</b> × <b style="color:var(--col)">a</b> = −(<b style="color:var(--col)">a</b> × <b style="color:var(--row)">b</b>). With the right hand, curl the fingers from the first vector to the second. The thumb points along the product. Drag the picture to turn it.</p>
-<div class="presetrow" data-for="order"><span class="plabel" data-ek="order-preset">change the order</span><button data-o="ab" class="on">a × b</button><button data-o="ba">b × a</button></div>
+<div class="presetrow" data-for="order"><button data-o="ab" class="on">a × b</button><button data-o="ba">b × a</button></div>
 <div class="card fixed" id="k3"><div class="nums"></div></div>
 <div class="board" id="b3"><div class="stage"><svg id="s3" viewBox="0 0 720 440"></svg><div class="pad" id="p3" style="left:0;width:100%"></div></div>
 <div class="card o" id="c3c"><div class="formula"></div><div class="nums"></div></div></div>
