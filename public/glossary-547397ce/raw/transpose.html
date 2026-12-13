@@ -12,6 +12,15 @@ main{max-width:820px;margin:0 auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 a.home{display:inline-block;color:#8a8274;font-size:16px;text-decoration:none;margin:0 0 16px}a.home:hover{color:#1f6f63;text-decoration:underline}
 </style>
+<style id="plabel-css">
+.presetrow button:first-of-type,#presets button:first-of-type{border-radius:7px 0 0 7px!important;margin-left:0!important}
+.presetrow button:last-of-type,#presets button:last-of-type{border-radius:0 7px 7px 0!important}
+.presetrow button:not(:first-of-type):not(:last-of-type),#presets button:not(:first-of-type):not(:last-of-type){border-radius:0!important}
+.presetrow button:only-of-type,#presets button:only-of-type{border-radius:7px!important}
+.presetrow,#presets{align-items:center}
+.plabel{font-size:12px;line-height:1;color:var(--dim);margin-right:12px;white-space:nowrap;font-style:normal}
+.plabel i{font-style:italic}
+</style>
 </head>
 <body>
 <main>
@@ -74,27 +83,27 @@ h1{font-size:30px;font-weight:600;margin:0}
 </section>
 <section id="flip" hidden>
 <p class="desc wrap" data-ek="flip-1">Taking the transpose reflects every entry across the dashed main diagonal, sending row <i>i</i> of <i>A</i> into column <i>i</i> of <i>A</i><sup>T</sup> while diagonal entries remain fixed. For a non-square <i>m</i> × <i>n</i> matrix, this swaps the dimensions to <i>n</i> × <i>m</i>. Click any entry to highlight its row, then use the slider or Flip button to track where it lands.</p>
-<div class="presetrow" id="shapes"><button data-s="2,3">2 × 3</button><button data-s="3,3">3 × 3</button><button data-s="3,2">3 × 2</button></div>
+<div class="presetrow" id="shapes"><span class="plabel" data-ek="flip-preset">change the shape</span><button data-s="2,3">2 × 3</button><button data-s="3,3">3 × 3</button><button data-s="3,2">3 × 2</button></div>
 <div class="scrub"><span><i>A</i></span><input id="tt" type="range" min="0" max="1" step="0.01" value="0" aria-label="Amount of flip"><span><i>A</i><sup>T</sup></span><button id="flipbtn" style="font:inherit;font-style:normal;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--axis);border-radius:6px;min-height:44px;padding:0 16px;cursor:pointer">Flip</button></div>
 <div class="vp"><svg id="sf" viewBox="0 0 720 360" role="img" aria-label="A matrix whose entries slide across the diagonal into its transpose" style="display:block;width:100%;touch-action:manipulation;user-select:none;-webkit-user-select:none"></svg></div>
 <div class="readout" id="fread"></div>
 </section>
 <section id="vectors" hidden>
 <p class="desc wrap" data-ek="vectors-1">Transposing a vector leaves its geometry unchanged and only flips its orientation between a column <b style="color:var(--v)">v</b> and a row <b style="color:var(--v)">v</b><sup>T</sup>. Writing one vector as a row and the other as a column expresses their dot product as matrix multiplication, which is symmetric: <b style="color:var(--row)">r</b><sup>T</sup><b style="color:var(--v)">v</b> = <b style="color:var(--v)">v</b><sup>T</sup><b style="color:var(--row)">r</b>. Drag <b style="color:var(--row)">r</b> or <b style="color:var(--v)">v</b> by its tip, or try a preset.</p>
-<div class="presetrow"><button data-v="1,0.5">along</button><button data-v="-0.5,1">perpendicular</button><button data-v="-1,-0.5">opposite</button></div>
+<div class="presetrow"><span class="plabel" data-ek="vectors-preset">change <i>v</i></span><button data-v="1,0.5">along</button><button data-v="-0.5,1">perpendicular</button><button data-v="-1,-0.5">opposite</button></div>
 <div class="board" data-tab="vectors"><svg viewBox="0 0 720 420" role="img" aria-label="r and v on a grid, each written as both a column and a row"></svg>
 <div class="card v" data-card="v"><div class="nums"></div></div><div class="card r" data-card="r"><div class="nums"></div></div><div class="card" data-card="main"><div class="formula"></div><div class="nums"></div></div></div>
 </section>
 <section id="rank1" hidden>
 <p class="desc wrap" data-ek="rank1-1">Transposing a rank 1 matrix <i>A</i> = <b style="color:var(--col)">c</b><b style="color:var(--row)">r</b><sup>T</sup> reverses the order of the factors to give <i>A</i><sup>T</sup> = <b style="color:var(--row)">r</b><b style="color:var(--col)">c</b><sup>T</sup>. Geometrically, the two vectors trade roles: <i>A</i> projects along <b style="color:var(--row)">r</b> and scales <b style="color:var(--col)">c</b>, whereas <i>A</i><sup>T</sup> projects along <b style="color:var(--col)">c</b> and scales <b style="color:var(--row)">r</b>. Toggle between <i>A</i> and <i>A</i><sup>T</sup> and drag <b style="color:var(--v)">v</b> to compare their effects.</p>
-<div class="presetrow" id="which"><button data-w="A" class="on"><i>A</i> = <b>c</b><b>r</b><sup>T</sup></button><button data-w="AT"><i>A</i><sup>T</sup> = <b>r</b><b>c</b><sup>T</sup></button></div>
+<div class="presetrow" id="which"><span class="plabel" data-ek="rank1-preset">change the matrix</span><button data-w="A" class="on"><i>A</i> = <b>c</b><b>r</b><sup>T</sup></button><button data-w="AT"><i>A</i><sup>T</sup> = <b>r</b><b>c</b><sup>T</sup></button></div>
 <div class="card fixed" id="kA"><div class="formula"></div><div class="nums"></div></div>
 <div class="board" id="b5"><div style="position:relative"><svg id="s5" viewBox="0 0 720 420" role="img" aria-label="Input space with the measuring vector and output space with the output vector"></svg><div class="pad" id="pad5"></div></div>
 <div class="card o" id="k5"><div class="formula"></div><div class="nums"></div></div></div>
 </section>
 <section id="ata" hidden>
 <p class="desc wrap" data-ek="ata-1">The product <i>A</i><sup>T</sup><i>A</i> records all pairwise dot products between the columns of <i>A</i>, placing <b>a</b><sub><i>i</i></sub><sup>T</sup><b>a</b><sub><i>j</i></sub> in row <i>i</i>, column <i>j</i>. Its diagonal entries hold the squared lengths of each column, while the matching off-diagonal entries make <i>A</i><sup>T</sup><i>A</i> symmetric for any matrix <i>A</i>. Drag <b style="color:var(--col)">a</b><sub>1</sub> or <b style="color:var(--col2)">a</b><sub>2</sub>, or try a preset to see how orthogonality simplifies the result.</p>
-<div class="presetrow" id="atapre"><button data-a="2,0.5,1,1.5">our A</button><button data-a="2,0,0,1.5">perpendicular</button><button data-a="1,0,0,1">unit and perpendicular</button><button data-a="2,1,1,0.5">same direction</button></div>
+<div class="presetrow" id="atapre"><span class="plabel" data-ek="ata-preset">change <i>A</i></span><button data-a="2,0.5,1,1.5">our A</button><button data-a="2,0,0,1.5">perpendicular</button><button data-a="1,0,0,1">unit and perpendicular</button><button data-a="2,1,1,0.5">same direction</button></div>
 <div class="card fixed" id="kG1"><div class="formula"></div><div class="nums"></div></div>
 <div class="vp"><svg id="s6" viewBox="0 0 720 400" role="img" aria-label="The two columns of A drawn as arrows, with the shadow of one on the other" style="display:block;width:100%;touch-action:manipulation;user-select:none;-webkit-user-select:none"></svg></div>
 <div class="card fixed" id="kG2" style="margin-top:12px"><div class="formula"></div><div class="nums"></div></div>

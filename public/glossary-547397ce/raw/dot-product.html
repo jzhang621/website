@@ -12,6 +12,15 @@ main{max-width:820px;margin:0 auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 a.home{display:inline-block;color:#8a8274;font-size:16px;text-decoration:none;margin:0 0 16px}a.home:hover{color:#1f6f63;text-decoration:underline}
 </style>
+<style id="plabel-css">
+.presetrow button:first-of-type,#presets button:first-of-type{border-radius:7px 0 0 7px!important;margin-left:0!important}
+.presetrow button:last-of-type,#presets button:last-of-type{border-radius:0 7px 7px 0!important}
+.presetrow button:not(:first-of-type):not(:last-of-type),#presets button:not(:first-of-type):not(:last-of-type){border-radius:0!important}
+.presetrow button:only-of-type,#presets button:only-of-type{border-radius:7px!important}
+.presetrow,#presets{align-items:center}
+.plabel{font-size:12px;line-height:1;color:var(--dim);margin-right:12px;white-space:nowrap;font-style:normal}
+.plabel i{font-style:italic}
+</style>
 </head>
 <body>
 <main>
@@ -65,21 +74,21 @@ h1{font-size:30px;font-weight:600;margin:0}
 </section>
 <section id="sum" hidden>
 <p class="desc wrap" data-ek="sum-1">Algebraically, each coordinate of <b style="color:var(--row)">r</b> weights the matching coordinate of <b style="color:var(--v)">v</b>, and the two products sum to the scalar <b style="color:var(--row)">r</b><sup>T</sup><b style="color:var(--v)">v</b> shown on the number line. Positive contributions from one axis can reinforce or cancel negative contributions from the other. Drag <b style="color:var(--row)">r</b> or <b style="color:var(--v)">v</b> by its tip, or try a preset.</p>
-<div class="presetrow"><button data-v="1,0.5">along</button><button data-v="-0.5,1">perpendicular</button><button data-v="-1,-0.5">opposite</button><button data-r="1,0">r = [1 0]</button></div>
+<div class="presetrow"><span class="plabel" data-ek="sum-preset">change <i>v</i> or <i>r</i></span><button data-v="1,0.5">along</button><button data-v="-0.5,1">perpendicular</button><button data-v="-1,-0.5">opposite</button><button data-r="1,0">r = [1 0]</button></div>
 <div class="board" data-tab="sum"><svg viewBox="0 0 720 420" role="img" aria-label="r and v on a grid with a strip stacking the two products"></svg>
 <div class="card v" data-card="v"><div class="nums"></div></div><div class="card r" data-card="r"><div class="nums"></div></div><div class="card" data-card="main"><div class="formula"></div><div class="nums"></div></div></div>
 
 </section>
 <section id="shadow" hidden>
 <p class="desc wrap" data-ek="shadow-1">Geometrically, <b style="color:var(--row)">r</b><sup>T</sup><b style="color:var(--v)">v</b> equals the signed length of <b style="color:var(--v)">v</b>'s orthogonal projection onto the line spanned by <b style="color:var(--row)">r</b>, multiplied by the length of <b style="color:var(--row)">r</b>. When <b style="color:var(--row)">r</b> is a unit vector, the dot product gives the signed projection length directly. Drag <b style="color:var(--row)">r</b> or <b style="color:var(--v)">v</b>, or select <i>unit r</i> to see this relationship.</p>
-<div class="presetrow"><button data-v="1,0.5">along</button><button data-v="-0.5,1">perpendicular</button><button data-v="-1,-0.5">opposite</button><button data-r="0.6,0.8">unit r</button></div>
+<div class="presetrow"><span class="plabel" data-ek="shadow-preset">change <i>v</i> or <i>r</i></span><button data-v="1,0.5">along</button><button data-v="-0.5,1">perpendicular</button><button data-v="-1,-0.5">opposite</button><button data-r="0.6,0.8">unit r</button></div>
 <div class="board" data-tab="shadow"><svg viewBox="0 0 720 420" role="img" aria-label="v projected onto the line through r with its shadow length"></svg>
 <div class="card v" data-card="v"><div class="nums"></div></div><div class="card r" data-card="r"><div class="nums"></div></div><div class="card" data-card="main"><div class="formula"></div><div class="nums"></div></div></div>
 
 </section>
 <section id="same" hidden>
 <p class="desc wrap" data-ek="same-1">All input vectors whose tips lie on the same line perpendicular to <b style="color:var(--row)">r</b> share the exact same projection along <b style="color:var(--row)">r</b>, and therefore produce the same dot product <b style="color:var(--row)">r</b><sup>T</sup><b style="color:var(--v)">v</b>. These parallel level lines are evenly spaced along <b style="color:var(--row)">r</b>, with the zero line containing every vector orthogonal to <b style="color:var(--row)">r</b>. Drag <b style="color:var(--v)">v</b> along a line or try a preset to see the value stay constant.</p>
-<div class="presetrow"><button data-v="-0.5,1">on the 0 line</button><button data-v="0.75,0.25">on the 1.75 line</button></div>
+<div class="presetrow"><span class="plabel" data-ek="same-preset">change <i>v</i></span><button data-v="-0.5,1">on the 0 line</button><button data-v="0.75,0.25">on the 1.75 line</button></div>
 <div class="board" data-tab="same"><svg viewBox="0 0 720 420" role="img" aria-label="Level lines perpendicular to r labeled with their measurement"></svg>
 <div class="card v" data-card="v"><div class="nums"></div></div><div class="card r" data-card="r"><div class="nums"></div></div><div class="card" data-card="main"><div class="formula"></div><div class="nums"></div></div></div>
 

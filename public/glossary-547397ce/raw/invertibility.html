@@ -12,6 +12,15 @@ main{max-width:820px;margin:0 auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 a.home{display:inline-block;color:#8a8274;font-size:16px;text-decoration:none;margin:0 0 16px}a.home:hover{color:#1f6f63;text-decoration:underline}
 </style>
+<style id="plabel-css">
+.presetrow button:first-of-type,#presets button:first-of-type{border-radius:7px 0 0 7px!important;margin-left:0!important}
+.presetrow button:last-of-type,#presets button:last-of-type{border-radius:0 7px 7px 0!important}
+.presetrow button:not(:first-of-type):not(:last-of-type),#presets button:not(:first-of-type):not(:last-of-type){border-radius:0!important}
+.presetrow button:only-of-type,#presets button:only-of-type{border-radius:7px!important}
+.presetrow,#presets{align-items:center}
+.plabel{font-size:12px;line-height:1;color:var(--dim);margin-right:12px;white-space:nowrap;font-style:normal}
+.plabel i{font-style:italic}
+</style>
 </head>
 <body>
 <main>
@@ -66,7 +75,7 @@ h1{font-size:30px;font-weight:600;margin:0}
 </style>
 <section id="definition" class="wrap">
 <p class="def" data-ek="definition-1">A square matrix <i>A</i> is invertible if there is a matrix <i>A</i><sup>−1</sup>, called its inverse, such that <span style="white-space:nowrap"><i>A</i><sup>−1</sup><i>A</i> = <i>AA</i><sup>−1</sup> = <i>I</i></span>.</p>
-<div class="presetrow" data-for="def"><button data-a="2,1,1,1" class="on">our A</button><button data-a="2,0,0,0.5">stretch</button><button data-a="1,1,0,1">shear</button><button data-a="0,-1,1,0">rotate</button></div>
+<div class="presetrow" data-for="def"><span class="plabel" data-ek="definition-preset">change <i>A</i></span><button data-a="2,1,1,1" class="on">our A</button><button data-a="2,0,0,0.5">stretch</button><button data-a="1,1,0,1">shear</button><button data-a="0,-1,1,0">rotate</button></div>
 <div class="board" id="b0"><svg id="s0" viewBox="0 0 560 210" style="width:min(100%,560px);display:block;margin:0 auto"></svg></div>
 <p class="desc" data-ek="definition-2">Multiplying by <i>A</i><sup>−1</sup> undoes the action of <i>A</i>. A square matrix with no inverse is called singular. For a 2 × 2 matrix, the inverse is</p>
 <div class="example" id="exinv"></div>
@@ -74,21 +83,21 @@ h1{font-size:30px;font-weight:600;margin:0}
 </section>
 <section id="undo" hidden>
 <p class="desc wrap" data-ek="undo-1"><i>A</i> sends <b style="color:var(--v)">v</b> to <i>A</i><b style="color:var(--v)">v</b>. <i>A</i><sup>−1</sup> sends <i>A</i><b style="color:var(--v)">v</b> back to <b style="color:var(--v)">v</b>. Drag <b style="color:var(--v)">v</b> or choose a matrix.</p>
-<div class="presetrow" data-for="undo"><button data-a="2,1,1,1" class="on">our A</button><button data-a="2,0,0,0.5">stretch</button><button data-a="1,1,0,1">shear</button><button data-a="0,-1,1,0">rotate</button></div>
+<div class="presetrow" data-for="undo"><span class="plabel" data-ek="undo-preset">change <i>A</i></span><button data-a="2,1,1,1" class="on">our A</button><button data-a="2,0,0,0.5">stretch</button><button data-a="1,1,0,1">shear</button><button data-a="0,-1,1,0">rotate</button></div>
 <div class="card fixed" id="kU"><div class="nums"></div></div>
 <div class="board" id="bU"><div class="stage"><svg id="sU" viewBox="0 0 720 340"></svg><div class="pad" id="pU" style="left:0;width:33.4%"></div></div>
 <div class="card v" id="cU1"><div class="formula"></div><div class="nums"></div></div><div class="card o" id="cU2"><div class="formula"></div><div class="nums"></div></div><div class="card v" id="cU3"><div class="formula"></div><div class="nums"></div></div></div>
 </section>
 <section id="det" hidden>
 <p class="desc wrap" data-ek="det-1">The determinant det <i>A</i> is the factor by which <i>A</i> scales area. The unit square becomes a parallelogram with area |det <i>A</i>|. <i>A</i> is invertible exactly when det <i>A</i> ≠ 0. Drag <b style="color:var(--col)">a</b><sub>1</sub> or <b style="color:var(--col2)">a</b><sub>2</sub>, or choose a preset.</p>
-<div class="presetrow" data-for="det"><button data-a="2,1,1,1" class="on">our A</button><button data-a="2,0,0,0.5">stretch</button><button data-a="1,1,0,1">shear</button><button data-a="2,1,1,0.5">flat</button></div>
+<div class="presetrow" data-for="det"><span class="plabel" data-ek="det-preset">change <i>A</i></span><button data-a="2,1,1,1" class="on">our A</button><button data-a="2,0,0,0.5">stretch</button><button data-a="1,1,0,1">shear</button><button data-a="2,1,1,0.5">flat</button></div>
 <div class="card fixed" id="kD"><div class="nums"></div></div>
 <div class="board" id="bD"><div class="stage"><svg id="sD" viewBox="0 0 720 440"></svg><div class="pad" id="pD" style="left:50%"></div></div>
 <div class="card o" id="cD"><div class="formula"></div><div class="nums"></div></div></div>
 </section>
 <section id="null" hidden>
 <p class="desc wrap" data-ek="null-1">When det <i>A</i> = 0, there is a non-zero vector <b style="color:var(--dim)">n</b> with <i>A</i><b style="color:var(--dim)">n</b> = <b>0</b>. Then <b style="color:var(--v)">v</b> and <b style="color:var(--v)">v</b> + <b style="color:var(--dim)">n</b> have the same output, so no matrix can recover <b style="color:var(--v)">v</b> from <i>A</i><b style="color:var(--v)">v</b>. <i>A</i> is invertible exactly when <b>0</b> is the only input sent to <b>0</b>. Drag <b style="color:var(--v)">v</b> or choose a preset.</p>
-<div class="presetrow" data-for="null"><button data-v="1,0.5" class="on">v₁</button><button data-v="-0.5,1.5">v₂</button><button data-v="0,0">zero</button></div>
+<div class="presetrow" data-for="null"><span class="plabel" data-ek="null-preset">change <i>v</i></span><button data-v="1,0.5" class="on">v₁</button><button data-v="-0.5,1.5">v₂</button><button data-v="0,0">zero</button></div>
 <div class="card fixed" id="kN"><div class="nums"></div></div>
 <div class="board" id="bN"><div class="stage"><svg id="sN" viewBox="0 0 720 440"></svg><div class="pad" id="pN" style="left:0"></div></div>
 <div class="card v" id="cNv"><div class="formula"></div><div class="nums"></div></div><div class="card o" id="cN"><div class="formula"></div><div class="nums"></div></div></div>
