@@ -225,10 +225,10 @@ addEventListener('hashchange',route);addEventListener('resize',route);route();
 :root{--s2:12px;--s3:24px;--s4:32px;--s5:48px}
 header{margin:4px auto var(--s2)}
 .wrapsec{max-width:none;margin:0}
-.def,.def.big,.next{max-width:620px;margin-left:max(0px,calc((100% - 760px)/2))}
+.def,.def.big,.next{max-width:620px;margin-left:auto;margin-right:auto}
 .next{text-align:left}
 .def.eq{max-width:none;margin-left:0;text-align:center}
-.wrap,.desc.wrap{margin:0 0 var(--s4) max(0px,calc((100% - 760px)/2))!important;max-width:620px}
+.wrap,.desc.wrap{margin:0 auto var(--s4)!important;max-width:620px}
 .def,.def.big{margin:0}
 .def+.def,.def+.example,.example+.desc,.example+.def{margin-top:var(--s3)}
 .def.eq{margin-top:var(--s2)}
@@ -236,7 +236,7 @@ header{margin:4px auto var(--s2)}
 .def+.example,.def.eq+.example{margin-top:var(--s3)}
 .next{margin-top:var(--s3);font-size:17px}
 #hero{width:min(100%,520px)}
-main .def,main .def.big,main .next{margin-left:max(0px,calc((100% - 760px)/2))}
+main .def,main .def.big,main .next{margin-left:auto;margin-right:auto}
 main .def.eq{margin-left:0}
 header h1{text-align:center}
 /* type scale: title 30, body 16, card 14 */
