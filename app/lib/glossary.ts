@@ -6,7 +6,7 @@ import { statsRedis } from "./lessonStats";
 // Text edits are stored per key in Redis, so the masters and the edits never collide.
 
 export const GLOSSARY_SLUG = "glossary-547397ce";
-export const GLOSSARY_PAGES = ["index", "rank-1-matrices", "dot-product", "transpose", "matrix", "change-of-basis", "invertibility"] as const;
+export const GLOSSARY_PAGES = ["index", "rank-1-matrices", "dot-product", "transpose", "matrix", "change-of-basis", "invertibility", "cross-product"] as const;
 export type GlossaryPage = (typeof GLOSSARY_PAGES)[number];
 export type Edits = Record<string, string>;
 
