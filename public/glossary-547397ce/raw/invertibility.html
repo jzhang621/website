@@ -325,6 +325,8 @@ main .unit,main #board,main #board1,main #board1b,main #board2,main #board4,main
 </style>
 <style id="outc">.card.o .formula,.card.o .nums,#c4o .formula,#c4o .nums,#c2o .formula,#c2o .nums,#cO .formula,#cO .nums,#cO2 .formula,#cO2 .nums{color:var(--out)}</style>
 <style id="wide">@media(min-width:1100px){:root{--zk:1.5;--zmax:1040px}main{max-width:1100px!important}header{max-width:1100px!important}#board1{max-width:742px!important}main section.wrap{max-width:none!important}main section.wrap>:not(.unit):not(.board):not(.vp):not(.presetrow):not([id^=board]){max-width:620px;margin-left:auto!important;margin-right:auto!important}#hero{width:min(100%,840px)!important}nav.tabs{min-width:min(100%,1040px)!important}}</style>
+<style id="narrowcss">@media(max-width:560px){:root{--t-card:11px}.card{font-size:var(--t-card)!important;padding:3px 7px 5px!important;border-radius:8px!important}.card .nums{gap:3px!important}.card .formula{margin-bottom:2px!important}}</style>
+
 
 <script>(function(){function k(){var n=document.querySelector('nav.tabs'),a=n&&n.querySelector('a.on');if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2}addEventListener('hashchange',function(){setTimeout(k,0)});addEventListener('load',function(){setTimeout(k,150)})})();</script>
 
@@ -336,5 +338,41 @@ let mt=0,mb=0;for(let k=0;k<3;k++){const i=ink();mt+=32-(i[0]-h1.getBoundingClie
 const sc=document.querySelector('section:not([hidden])'),fc=sc&&sc.firstElementChild;if(fc){t.style.marginBottom='26px';const g=fc.getBoundingClientRect().top-t.getBoundingClientRect().bottom;if(Math.abs(g-26)>.5)t.style.marginBottom=(26+26-g)+'px'}}
 setTimeout(space,60);addEventListener('load',()=>setTimeout(space,120));addEventListener('resize',space);addEventListener('hashchange',()=>setTimeout(space,30));})();</script>
 <script src="/glossary-547397ce/loader.js" defer></script>
+<script id="narrowjs">(function(){
+/* Phones: boards scale down to fit, so their SVG labels shrink too. Grow the labels back to a readable size. */
+const MIN=9.5,CAP=1.6;
+function boost(svg){if(svg.id==='hero'||!svg.viewBox||!svg.viewBox.baseVal||!svg.viewBox.baseVal.width)return;
+ const k=svg.getBoundingClientRect().width/svg.viewBox.baseVal.width;if(!k)return;
+ svg.querySelectorAll('text,tspan[font-size],tspan[style*="font-size"]').forEach(t=>{
+  if(t.dataset.fs===undefined)t.dataset.fs=parseFloat(getComputedStyle(t).fontSize)||12;
+  const fs=+t.dataset.fs,f=Math.min(CAP,Math.max(1,MIN/(fs*k)));
+  t.style.setProperty('font-size',(fs*f).toFixed(2)+'px')})}
+function all(){document.querySelectorAll('main svg').forEach(boost)}
+const mo=new MutationObserver(ms=>{const s=new Set();ms.forEach(m=>{const v=m.target.closest&&m.target.closest('svg')||(m.target.tagName==='svg'?m.target:null);if(v)s.add(v)});s.forEach(boost)});
+function go(){all();mo.observe(document.querySelector('main'),{childList:true,subtree:true})}
+if(document.readyState==='complete')go();else addEventListener('load',go);
+addEventListener('resize',()=>{document.querySelectorAll('main svg text[data-fs],main svg tspan[data-fs]').forEach(t=>t.style.removeProperty('font-size'));all()});
+addEventListener('hashchange',()=>setTimeout(all,50));
+
+/* Phones: keep callouts from covering each other. After the page places them, push any overlapping card down (or across) inside its board. */
+let busy=false,drag=false;
+addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.card'))drag=true},true);
+addEventListener('pointerup',()=>{drag=false},true);addEventListener('pointercancel',()=>{drag=false},true);
+function sep(){if(busy||drag)return;busy=true;
+ const groups=new Map();document.querySelectorAll('main section:not([hidden]) .card').forEach(c=>{if(!c.offsetWidth||getComputedStyle(c).position!=='absolute')return;const b=c.offsetParent;if(!b)return;if(!groups.has(b))groups.set(b,[]);groups.get(b).push(c)});
+ groups.forEach((cs,b)=>{const W=b.clientWidth,H=b.clientHeight,G=6;
+  const R=cs.map(c=>({c,l:c.offsetLeft,t:c.offsetTop,w:c.offsetWidth,h:c.offsetHeight})).sort((a,b)=>a.t-b.t||a.l-b.l);
+  const hit=(a,b)=>a.l<b.l+b.w+G&&b.l<a.l+a.w+G&&a.t<b.t+b.h+G&&b.t<a.t+a.h+G;
+  for(let i=0;i<R.length;i++){const r=R[i];r.l=Math.min(Math.max(0,r.l),Math.max(0,W-r.w));
+   for(let pass=0;pass<4;pass++){const o=R.slice(0,i).find(q=>hit(q,r));if(!o)break;
+    const down=o.t+o.h+G,right=o.l+o.w+G,left=o.l-r.w-G;
+    if(right+r.w<=W)r.l=right;else if(left>=0)r.l=left;else if(down+r.h<=H)r.t=down;else r.t=down;}
+   r.c.style.left=r.l+'px';r.c.style.top=r.t+'px'}});
+ cmo.takeRecords();busy=false}
+const cmo=new MutationObserver(()=>{if(!busy)requestAnimationFrame(sep)});
+function watch(){document.querySelectorAll('main .card').forEach(c=>cmo.observe(c,{attributes:true,attributeFilter:['style']}));sep()}
+if(document.readyState==='complete')watch();else addEventListener('load',watch);
+addEventListener('hashchange',()=>setTimeout(sep,80));addEventListener('resize',()=>setTimeout(sep,80));
+})();</script>
 </body>
 </html>
