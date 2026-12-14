@@ -117,7 +117,7 @@ header h1{text-align:center}
 <section id="definition" class="wrapsec">
 <p class="def big" data-ek="definition-1">A rank 1 matrix is a non-zero matrix whose rows and columns are all scalar multiples of a single row or column.</p>
 
-<div class="vp"><div class="presetrow" id="expresets"><button data-n="2">2 × 2</button><button data-n="3">3 × 3</button><button data-n="4">4 × 4</button></div><svg id="exsvg" viewBox="0 0 720 280" role="img" aria-label="A rank 1 matrix drawn as the product of a column and a row" style="display:block;width:min(100%,520px);margin:0 auto"></svg></div>
+<div class="vp"><div class="presetrow" id="expresets"><button data-n="2">2 × 2</button><button data-n="3">3 × 3</button><button data-n="4">4 × 4</button></div><svg id="exsvg" viewBox="0 0 720 280" role="img" aria-label="A rank 1 matrix drawn as the product of a column and a row" style="display:block;width:min(100%,520px * var(--zk,1));margin:0 auto"></svg></div>
 
 <p class="def big" data-ek="definition-2">Any rank 1 matrix <i>A</i> can be written as the <b>outer product</b> of two non-zero vectors, <b><i style="color:var(--col)">c</i></b> and <b><i style="color:var(--row)">r</i></b>:</p>
 <p class="def big eq" data-ek="definition-3" style="text-align:center"><i>A</i> = <b><i style="color:var(--col)">c</i></b><b style="color:var(--row)"><i>r</i><sup style="font-style:normal">T</sup></b></p>
@@ -196,7 +196,7 @@ header h1{text-align:center}
 
 </section>
 </main>
-<script>(function(){const V='.board,#board,#board2,#board4,.vp';document.querySelectorAll('main section').forEach(sec=>{const ps=sec.querySelector('.presetrow,#presets');if(!ps||ps.closest('.vp'))return;const par=ps.parentElement,u=document.createElement('div');u.className='unit';par.insertBefore(u,ps);let n=ps,seen=false;while(n){const nx=n.nextElementSibling;if(n.matches(V)){seen=true;u.appendChild(n);}else if(seen){if(n.matches('.readout,.card.fixed'))u.appendChild(n);else break;}else u.appendChild(n);n=nx;}});const fit=el=>{const sv=el.querySelector('svg');if(!sv||!sv.viewBox||!sv.viewBox.baseVal.width)return;if(getComputedStyle(el).maxWidth!=='none')return;let w=sv.viewBox.baseVal.width;const m=/min\(100%,(\d+)px\)/.exec(sv.getAttribute('style')||'');if(m)w=+m[1];el.style.maxWidth=w+'px';el.style.marginLeft=el.style.marginRight='auto';};document.querySelectorAll('main .unit,main #board1b,main #board2,main #board4,main #board,main .board:not(.unit .board),main .vp:not(.unit .vp)').forEach(fit);})();</script>
+<script>(function(){const V='.board,#board,#board2,#board4,.vp';document.querySelectorAll('main section').forEach(sec=>{const ps=sec.querySelector('.presetrow,#presets');if(!ps||ps.closest('.vp'))return;const par=ps.parentElement,u=document.createElement('div');u.className='unit';par.insertBefore(u,ps);let n=ps,seen=false;while(n){const nx=n.nextElementSibling;if(n.matches(V)){seen=true;u.appendChild(n);}else if(seen){if(n.matches('.readout,.card.fixed'))u.appendChild(n);else break;}else u.appendChild(n);n=nx;}});const fit=el=>{const sv=el.querySelector('svg');if(!sv||!sv.viewBox||!sv.viewBox.baseVal.width)return;if(getComputedStyle(el).maxWidth!=='none')return;let w=sv.viewBox.baseVal.width;const m=/min\(100%,(\d+)px/.exec(sv.getAttribute('style')||'');if(m)w=+m[1];el.style.maxWidth='min('+w+'px * var(--zk,1), var(--zmax,100000px))';el.style.marginLeft=el.style.marginRight='auto';};document.querySelectorAll('main .unit,main #board1b,main #board2,main #board4,main #board,main .board:not(.unit .board),main .vp:not(.unit .vp)').forEach(fit);})();</script>
 <script>
 let x=[0.25,1.25],ANCH=null;
 const s=document.getElementById('s'),pad=document.getElementById('pad'),board=document.getElementById('board');
@@ -587,6 +587,8 @@ nav.tabs a.on{color:var(--ink);background:#fff;box-shadow:inset 0 -2px 0 var(--i
 main .unit,main #board,main #board1,main #board1b,main #board2,main #board4,main .board:not(.unit .board),main .vp:not(.unit .vp){margin-top:62px!important;margin-bottom:62px!important}
 </style>
 <style id="outc">.card.o .formula,.card.o .nums,#c4o .formula,#c4o .nums,#c2o .formula,#c2o .nums,#cO .formula,#cO .nums,#cO2 .formula,#cO2 .nums{color:var(--out)}</style>
+<style id="wide">@media(min-width:1100px){:root{--zk:1.5;--zmax:1040px}main{max-width:1100px!important}header{max-width:1100px!important}#board1{max-width:742px!important}main section.wrap{max-width:none!important}main section.wrap>:not(.unit):not(.board):not(.vp):not(.presetrow):not([id^=board]){max-width:620px;margin-left:auto!important;margin-right:auto!important}#hero{width:min(100%,840px)!important}nav.tabs{min-width:min(100%,1040px)!important}}</style>
+
 <script>(function(){function k(){var n=document.querySelector('nav.tabs'),a=n&&n.querySelector('a.on');if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2}addEventListener('hashchange',function(){setTimeout(k,0)});addEventListener('load',function(){setTimeout(k,150)})})();</script>
 
 <script>(function(){function space(){const h=document.getElementById('hero'),t=document.querySelector('nav.tabs'),h1=document.querySelector('header h1');if(!h||!t||!h1)return;
