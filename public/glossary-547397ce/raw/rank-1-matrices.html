@@ -114,6 +114,13 @@ header h1{text-align:center}
 <svg id="hero" viewBox="0 0 720 286" role="img" aria-label="A column of orange cells and a row of teal cells framing a grid of faint gray cells"></svg>
 <nav class="tabs"><a href="#definition" data-ek="tab-definition">Definition</a><a href="#one-input" data-ek="tab-one-input">Effect on one input</a><a href="#null-space" data-ek="tab-null-space">Null space</a><a href="#whole-plane" data-ek="tab-whole-plane">As a transformation</a><a href="#as-image" data-ek="tab-as-image">As an image</a></nav>
 </header>
+<script id="stickyjs">(function(){
+/* The tab row sits inside the header, which scrolls away. Move it out so it can stay pinned to the top. */
+const nv=document.querySelector('nav.tabs'),mn=document.querySelector('main');
+if(nv&&mn&&nv.closest('header')){const h=nv.closest('header');h.parentNode.insertBefore(nv,h.nextSibling)}
+const st=()=>nv.classList.toggle('stuck',nv.getBoundingClientRect().top<=0.5&&scrollY>0);addEventListener('scroll',st,{passive:true});st();
+})();</script>
+
 <section id="definition" class="wrapsec">
 <p class="def big" data-ek="definition-1">A rank 1 matrix is a non-zero matrix whose rows and columns are all scalar multiples of a single row or column.</p>
 
@@ -590,6 +597,8 @@ main .unit,main #board,main #board1,main #board1b,main #board2,main #board4,main
 <style id="wide">@media(min-width:1100px){:root{--zk:1.5;--zmax:1040px}main{max-width:1100px!important}header{max-width:1100px!important}#board1{max-width:742px!important}main section.wrap{max-width:none!important}main section.wrap>:not(.unit):not(.board):not(.vp):not(.presetrow):not([id^=board]){max-width:620px;margin-left:auto!important;margin-right:auto!important}#hero{width:min(100%,840px)!important}nav.tabs{min-width:min(100%,1040px)!important}}</style>
 <style id="narrowcss">@media(max-width:560px){:root{--t-card:10px}.card{font-size:var(--t-card)!important;padding:3px 7px 5px!important;border-radius:8px!important}.card .nums{gap:3px!important}.card .formula{margin-bottom:2px!important}}</style>
 <style id="capcss">svg text.cap{font-variant:small-caps;letter-spacing:.08em;font-style:normal!important}</style>
+<style id="stickycss">nav.tabs{position:sticky!important;top:0;z-index:40;background:#fbf9f4!important}nav.tabs.stuck{box-shadow:0 2px 6px rgba(60,45,20,.10)}main section{scroll-margin-top:64px}</style>
+
 
 
 
