@@ -320,7 +320,7 @@ main .def,main .def.big,main .next{margin-left:auto;margin-right:auto}
 main .def.eq{margin-left:0}
 header h1{text-align:center}
 /* type scale: title 30, body 16, card 14 */
-:root{--t-body:16px;--t-card:14px}
+:root{--t-body:16px;--t-card:13px}
 .def,.def.big,.desc,.desc.wrap,.next,.exnote{font-size:var(--t-body);line-height:1.6}
 .example,.exl,.readout,.scrub{font-size:var(--t-body)}
 .card{font-size:var(--t-card)}
@@ -367,7 +367,7 @@ main .unit,main #board,main #board1,main #board1b,main #board2,main #board4,main
 </style>
 <style id="outc">.card.o .formula,.card.o .nums,#c4o .formula,#c4o .nums,#c2o .formula,#c2o .nums,#cO .formula,#cO .nums,#cO2 .formula,#cO2 .nums{color:var(--out)}</style>
 <style id="wide">@media(min-width:1100px){:root{--zk:1.5;--zmax:1040px}main{max-width:1100px!important}header{max-width:1100px!important}#board1{max-width:742px!important}main section.wrap{max-width:none!important}main section.wrap>:not(.unit):not(.board):not(.vp):not(.presetrow):not([id^=board]){max-width:620px;margin-left:auto!important;margin-right:auto!important}#hero{width:min(100%,840px)!important}nav.tabs{min-width:min(100%,1040px)!important}}</style>
-<style id="narrowcss">@media(max-width:560px){:root{--t-card:11px}.card{font-size:var(--t-card)!important;padding:3px 7px 5px!important;border-radius:8px!important}.card .nums{gap:3px!important}.card .formula{margin-bottom:2px!important}}</style>
+<style id="narrowcss">@media(max-width:560px){:root{--t-card:10px}.card{font-size:var(--t-card)!important;padding:3px 7px 5px!important;border-radius:8px!important}.card .nums{gap:3px!important}.card .formula{margin-bottom:2px!important}}</style>
 
 
 <script>(function(){function k(){var n=document.querySelector('nav.tabs'),a=n&&n.querySelector('a.on');if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2}addEventListener('hashchange',function(){setTimeout(k,0)});addEventListener('load',function(){setTimeout(k,150)})})();</script>
