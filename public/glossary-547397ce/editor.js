@@ -25,7 +25,7 @@
     ["row2", "var(--row2,#5fa89b)", "Row, light"],
     ["col2", "var(--col2,#dc9067)", "Column, light"],
     ["v", "var(--v,#5a43a8)", "Input v"],
-    ["out", "var(--out,#1d1a15)", "Output"],
+    ["out", "var(--out,#2563a8)", "Output"],
     ["dim", "var(--dim,#8a8274)", "Gray"],
   ];
 
