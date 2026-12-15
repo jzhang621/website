@@ -36,3 +36,14 @@ python3 scripts/glossary/glossary.py bake public/glossary-547397ce/edits.json /t
 
 This writes artifact copies with the edits applied and the links pointed back at the
 artifact URLs. Publish each file to its artifact.
+
+## Visual sizing
+
+Every visual card (`.vp`, `.unit`, `#board*`) is sized by one rule:
+
+1. Width: the svg viewBox width, times `--zk` (1.5 at 1100px and wider), capped by `--vcap`.
+2. Height: the whole card (picker, picture, slider) is at most `--v-maxh` percent of the viewport height (67). The card is narrowed until it fits, but never below `--v-minw` px (280).
+3. Margin: the drawing inside a `.vp` card keeps at least `--v-padx` px (28) from the left and right edge. The script adds side padding to the card when the drawing is closer. The same holds at the top and bottom, counted from the edge of the drawn card (the card background reaches 14px beyond its box). Draggable boards are excluded.
+4. A card can use another limit with `data-vmax="<percent>"`.
+
+A new visual only supplies its viewBox. The script `#vsize-js` applies the rule on load, resize, tab change and click. A visual that sets its own height from a resize handler must also be called from `relayout()` there (as `size4` is).

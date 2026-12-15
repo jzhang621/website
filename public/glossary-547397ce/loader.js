@@ -2,6 +2,6 @@
 (function () {
   if (!/[?&]edit\b/.test(location.search)) return;
   var s = document.createElement("script");
-  s.src = "/glossary-547397ce/editor.js?v=1";
+  s.src = "/glossary-547397ce/editor.js?v=2";
   document.head.appendChild(s);
 })();

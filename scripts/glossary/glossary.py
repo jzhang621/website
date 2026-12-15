@@ -23,6 +23,8 @@ PAGES = {
     "transpose": "https://claude.ai/artifact/4rj3KamaQ8W3xGcpSLyjd1",
     "matrix": "https://claude.ai/artifact/XhJT1FZzb1E6tXEY9ydQor",
     "change-of-basis": "https://claude.ai/artifact/UDQGsD7EtP3LpRFippGdNE",
+    "invertibility": "https://claude.ai/artifact/41nirADHoq9WxT5yF294ST",
+    "cross-product": "https://claude.ai/artifact/ErJxNdiGEFGCXEEoLk7Hqa",
 }
 SITE = {p: (f"/{SLUG}" if p == "index" else f"/{SLUG}/{p}") for p in PAGES}
 

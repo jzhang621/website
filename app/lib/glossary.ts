@@ -1,4 +1,6 @@
 import { createHash, timingSafeEqual } from "crypto";
+import { readFile } from "fs/promises";
+import path from "path";
 import { statsRedis } from "./lessonStats";
 
 // Visual linear algebra glossary (unlisted, at /glossary-547397ce).
@@ -6,7 +8,7 @@ import { statsRedis } from "./lessonStats";
 // Text edits are stored per key in Redis, so the masters and the edits never collide.
 
 export const GLOSSARY_SLUG = "glossary-547397ce";
-export const GLOSSARY_PAGES = ["index", "rank-1-matrices", "dot-product", "transpose", "matrix", "change-of-basis"] as const;
+export const GLOSSARY_PAGES = ["index", "rank-1-matrices", "dot-product", "transpose", "matrix", "change-of-basis", "invertibility", "cross-product"] as const;
 export type GlossaryPage = (typeof GLOSSARY_PAGES)[number];
 export type Edits = Record<string, string>;
 
@@ -69,9 +71,16 @@ export function applyEdits(html: string, edits: Edits): string {
 }
 
 export async function servePage(req: Request, page: GlossaryPage): Promise<Response> {
-  const raw = await fetch(new URL(`/${GLOSSARY_SLUG}/raw/${page}.html`, req.url), { cache: "no-store" });
-  if (!raw.ok) return new Response("Not found", { status: 404 });
-  let html = await raw.text();
+  let html: string;
+  try {
+    // Read the master from the deployment's own files. A request back to the same site fails on
+    // protected preview deployments, because the server's own request carries no sign-in.
+    html = await readFile(path.join(process.cwd(), "public", GLOSSARY_SLUG, "raw", `${page}.html`), "utf8");
+  } catch {
+    const raw = await fetch(new URL(`/${GLOSSARY_SLUG}/raw/${page}.html`, req.url), { cache: "no-store" });
+    if (!raw.ok) return new Response("Not found", { status: 404 });
+    html = await raw.text();
+  }
   try {
     html = applyEdits(html, await readEdits(page));
   } catch {
