@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rookie PRA League · 2026–27</title>
+  <link rel="preconnect" href="https://sports.core.api.espn.com" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>🏀 Rookie PRA League</h1>
+    <p class="subtitle">2026–27 season · top 50 games per rookie · best 5 of 6 count</p>
+    <div class="actions">
+      <button id="refreshBtn">↻ Refresh stats</button>
+      <span id="status" class="status"></span>
+    </div>
+  </header>
+
+  <main>
+    <section class="scoreboard" id="scoreboard">
+      <!-- team summary cards injected here -->
+    </section>
+
+    <section class="teams" id="teams">
+      <!-- per-team rookie breakdowns injected here -->
+    </section>
+
+    <footer class="rules">
+      <h3>Scoring</h3>
+      <ul>
+        <li>Each rookie's score = sum of <strong>PRA</strong> (points + rebounds + assists) over their <strong>top 50 games</strong>.</li>
+        <li>Each team's total = sum of its <strong>best 5 of 6</strong> rookies (lowest rookie is dropped, shown struck through).</li>
+        <li>Stats from <a href="https://www.espn.com/nba/" target="_blank" rel="noopener">ESPN</a>, refreshed automatically every night.</li>
+      </ul>
+    </footer>
+
+    <section class="leaders" id="leaders">
+      <!-- league-wide top-15 rookie leaderboard injected here -->
+    </section>
+  </main>
+
+  <div id="modal" class="modal"><div class="modal-card"></div></div>
+
+  <!-- Bump ?v= on each change so browsers don't serve a cached old script. -->
+  <script src="config.js?v=2026121401"></script>
+  <script src="app.js?v=2026121401"></script>
+</body>
+</html>
