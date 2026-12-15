@@ -115,12 +115,12 @@ header h1{text-align:center}
 <nav class="tabs"><a href="#definition" data-ek="tab-definition">Definition</a><a href="#one-input" data-ek="tab-one-input">Effect on one input</a><a href="#null-space" data-ek="tab-null-space">Null space</a><a href="#whole-plane" data-ek="tab-whole-plane">As a transformation</a></nav>
 </header>
 <script id="stickyjs">(function(){
-/* A fixed copy of the tab row appears while the real row is scrolled out of view. The real row never moves. */
+/* A fixed copy of the tab row takes over at the top of the screen the moment the real row reaches it. The real row never moves. */
 const nv=document.querySelector('nav.tabs');if(!nv)return;
 const cl=nv.cloneNode(true);cl.classList.add('pinned');cl.setAttribute('aria-hidden','true');
 cl.querySelectorAll('[data-ek]').forEach(e=>e.removeAttribute('data-ek'));cl.querySelectorAll('a').forEach(a=>a.tabIndex=-1);
 nv.parentNode.insertBefore(cl,nv.nextSibling);
-const upd=()=>{const r=nv.getBoundingClientRect(),on=r.bottom<=0;
+const upd=()=>{const r=nv.getBoundingClientRect(),on=r.top<=0.5&&scrollY>0;
  cl.style.left=r.left+'px';cl.style.width=r.width+'px';cl.style.minWidth='0';cl.style.maxWidth='none';cl.classList.toggle('show',on);
  if(on){const a=cl.querySelector('a.on');if(a&&cl.scrollWidth>cl.clientWidth){const t=a.offsetLeft-(cl.clientWidth-a.offsetWidth)/2;if(Math.abs(cl.scrollLeft-t)>2)cl.scrollLeft=t}}};
 addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);addEventListener('hashchange',()=>setTimeout(upd,0));upd();
