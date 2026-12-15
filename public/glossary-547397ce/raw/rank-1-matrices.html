@@ -221,7 +221,7 @@ const Cc=document.getElementById('pxC');if(Cc){const S2=28,G=6,W=300,x0=(W-(N*S2
 </div>
 </section>
 <section id="whole-plane" hidden>
-<p class="desc wrap" data-ek="whole-plane-1">Matrices describe linear transformations. The simple structure of rank 1 matrices means it is straightforward to visualize and reason about the transformations they describe. Let’s use a few visual examples to explore two geometric properties of rank 1 matrices.<br><br><b>All outputs lie on a single line</b><br>As an example, here's how a 2 × 2 rank 1 matrix <span style="color:var(--out,#2563a8)"><b><i>A</i></b></span> collapses various shapes onto the same line passing through the origin.</p>
+<p class="desc wrap" data-ek="whole-plane-1">Matrices describe linear transformations. The simple structure of rank 1 matrices means it is straightforward to visualize and reason about the transformations they describe. Let’s first explore two geometric properties of rank 1 matrices. We'll then relate each property to the vectors <span style="color:var(--col,#b0481f)"><b><i>c</i></b></span> and <span style="color:var(--row,#1f6f63)"><b><i>r</i></b><i><sup>T</sup></i></span> that define the matrix. <br><br><b>All outputs lie on a single line</b><br>As an example, here's how a 2 × 2 rank 1 matrix <span style="color:var(--out,#2563a8)"><b><i>A</i></b></span> collapses various shapes onto the same line passing through the origin.</p>
 <div class="eqline" aria-label="A equals c times r transpose"><i style="color:var(--out)">A</i><span>=</span><span class="mat" style="grid-template-columns:repeat(2,auto);color:var(--out)"><span>1</span><span>0</span><span>2</span><span>0</span></span><span>=</span><span class="mat" style="grid-template-columns:repeat(1,auto);color:var(--col)"><span>1</span><span>2</span></span><span class="mat" style="grid-template-columns:repeat(2,auto);color:var(--row)"><span>1</span><span>0</span></span></div>
 <div class="vp" id="sq2d"><div class="presetrow" id="shapepick"><button data-s="F" class="on">F</button><button data-s="A">Arrow</button><button data-s="B">Bolt</button></div><svg id="s2sq" viewBox="0 0 440 370" role="img" aria-label="A shape made of input points that the slider flattens onto a single line through the origin along c" style="width:100%;height:auto;display:block;font-family:var(--font)"></svg><div class="scrub"><span>input</span><input type="range" id="c2sl" min="0" max="1" step="0.01" value="0" aria-label="Amount of the transformation applied"><span>output</span></div></div>
 <script>(function(){
@@ -243,7 +243,7 @@ function draw(){
  svg.innerHTML=g}
 sl.addEventListener('input',draw);document.addEventListener('gshape2',()=>{setF();draw()});draw();
 })();</script>
-<p class="desc wrap" data-ek="whole-plane-3d">This is true regardless of the dimension of the starting vector space (<i>3d</i>, <i>4d</i>, <i>5d</i>, etc). Here's an example of a 3 × 3 rank 1 matrix <span style="color: var(--out,#2563a8);"><b><i>A</i></b></span> sending every point in space to a single line.</p>
+<p class="desc wrap" data-ek="whole-plane-3d">This is true regardless of the dimensions of the input vector space (<i>3d</i>, <i>4d</i>, <i>5d</i>, etc). Here's an example of a 3 × 3 rank 1 matrix <span style="color: var(--out,#2563a8);"><b><i>A</i></b></span> sending every point in space to a single line.</p>
 <div class="eqline" aria-label="A equals c times r transpose"><i style="color:var(--out)">A</i><span>=</span><span class="mat" style="grid-template-columns:repeat(3,auto);color:var(--out)"><span>½</span><span>½</span><span>0</span><span>1</span><span>1</span><span>0</span><span>1</span><span>1</span><span>0</span></span><span>=</span><span class="mat" style="grid-template-columns:repeat(1,auto);color:var(--col)"><span>½</span><span>1</span><span>1</span></span><span class="mat" style="grid-template-columns:repeat(3,auto);color:var(--row)"><span>1</span><span>1</span><span>0</span></span></div>
 <div class="vp" id="cube3d"><div class="presetrow" id="shapepick3"><button data-s="F" class="on">F</button><button data-s="A">Arrow</button><button data-s="B">Bolt</button></div><svg id="s3d" viewBox="0 0 440 370" role="img" aria-label="An extruded shape made of input points that the slider flattens onto a single line through the origin along c" style="width:100%;height:auto;display:block;font-family:var(--font)"></svg><div class="scrub"><span>input</span><input type="range" id="c3s" min="0" max="1" step="0.01" value="0" aria-label="Amount of the transformation applied"><span>output</span></div></div>
 <script>(function(){
@@ -273,7 +273,7 @@ function draw(){
 sl.addEventListener('input',draw);document.addEventListener('gshape3',()=>{build();draw()});if(window.ResizeObserver)new ResizeObserver(draw).observe(svg);draw();
 })();</script>
 <p class="desc wrap" data-ek="whole-plane-head2" style="margin-bottom:var(--s2)!important"><b>Multiple inputs can map to the same output point</b></p>
-<p class="desc wrap" data-ek="whole-plane-lines" id="wpl2">The example below shows <span style="color:var(--out,#2563a8)"><b><i>A</i></b></span> sending every point on one of the <span style="color:var(--v)">lines of the input</span> to the <span style="color:var(--out)">same point on the output</span>.</p>
+<p class="desc wrap" data-ek="whole-plane-lines" id="wpl2">The example below shows <span style="color:var(--out,#2563a8)"><b><i>A</i></b></span> sending multiple points on the <span style="color:var(--v,#5a43a8)">same</span> <span style="color:var(--v)">lines of the input</span> to the <span style="color:var(--out)">same points on the output</span>.</p>
 <p class="desc wrap" data-ek="whole-plane-slice" id="wpl3" hidden>The example below shows <span style="color:var(--out,#2563a8)"><b><i>A</i></b></span> sending multiple points on the <span style="color:var(--v)">plane of the input</span> to the <span style="color:var(--out)">same point on the output</span>.</p>
 <div class="vp" id="lines2d"><div class="presetrow" id="lnpresets"><button data-m="2" class="on">2D</button><button data-m="3">3D</button></div><svg id="s2ln" viewBox="0 0 600 300" role="img" aria-label="Input points on the left and, on the right, the single point on the output line where all the points on one line or slice land" style="width:100%;height:auto;display:block;font-family:var(--font)"></svg></div>
 <script>(function(){
@@ -783,7 +783,7 @@ addEventListener('resize',()=>{if(!busy)setTimeout(cap,0)});
 addEventListener('hashchange',()=>setTimeout(cap,80));
 addEventListener('load',()=>setTimeout(cap,150));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(cap,0));
-setTimeout(cap,200);setTimeout(cap,700);addEventListener('click',()=>setTimeout(cap,120));
+setTimeout(cap,200);setTimeout(cap,700);
 })();</script>
 
 </body>
