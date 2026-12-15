@@ -105,7 +105,7 @@ header h1{text-align:center}
 .plabel{font-size:12px;line-height:1;color:var(--dim);margin-right:12px;white-space:nowrap;font-style:normal}
 .plabel i{font-style:italic}
 </style>
-<style id="sechcss">h2.sechead{font-family:inherit;font-size:20px;font-weight:700;line-height:1.6;text-align:left;max-width:620px;margin:var(--s5) auto var(--s2)!important}</style><style id="paircss">.pair{display:flex;gap:28px;width:min(100%,560px * var(--zk,1));margin:62px auto 0}#pixpair .vp{flex:1 1 0;min-width:0;margin:0!important;max-width:none!important}@media(max-width:560px){.pair{gap:20px}}</style><style id="wp1head">[data-ek="whole-plane-1"] b:has(+br){display:block;margin-bottom:var(--s2)}[data-ek="whole-plane-1"] b:has(+br)+br{display:none}</style><style id="eqline">.eqline{display:flex;align-items:center;justify-content:center;gap:12px;font-size:var(--t-body);margin:0 auto}.eqline .mat{gap:2px 9px;padding:3px 9px}@media(max-width:560px){.eqline{gap:8px;font-size:14px}.eqline .mat{gap:2px 7px;padding:3px 7px}}</style></head>
+<style id="sechcss">h2.sechead{font-family:inherit;font-size:20px;font-weight:700;line-height:1.6;text-align:left;max-width:620px;margin:var(--s5) auto var(--s2)!important}</style><style id="paircss">.pair{display:flex;gap:28px;width:min(100%,560px * var(--zk,1));margin:62px auto 0}#pixpair .vp{flex:1 1 0;min-width:0;margin:0!important;max-width:none!important}@media(max-width:560px){.pair{gap:20px}}</style><style id="vsize">:root{--v-maxh:67;--v-minw:280;--v-padx:28}</style><style id="wp1head">[data-ek="whole-plane-1"] b:has(+br){display:block;margin-bottom:var(--s2)}[data-ek="whole-plane-1"] b:has(+br)+br{display:none}</style><style id="eqline">.eqline{display:flex;align-items:center;justify-content:center;gap:12px;font-size:var(--t-body);margin:0 auto}.eqline .mat{gap:2px 9px;padding:3px 9px}@media(max-width:560px){.eqline{gap:8px;font-size:14px}.eqline .mat{gap:2px 7px;padding:3px 7px}}</style></head>
 <body>
 <main>
 <header>
@@ -179,7 +179,7 @@ const Cc=document.getElementById('pxC');if(Cc){const S2=28,G=6,W=300,x0=(W-(N*S2
 })();</script>
 <p class="desc wrap" data-ek="as-image-3">We can think of the row <span style="color:var(--row,#1f6f63)"><b><i>r<sup>T</sup></i></b></span> as defining a “brightness pattern” and the column <i><b><span style="color:var(--col,#b0481f)">c</span></b></i> as applying a “scaling factor” to that pattern. With that framing in mind, here are some other fun examples you can play with.</p>
 <div class="unit"><div id="imgpresets" class="presetrow"><button data-p="copy">copy</button><button data-p="fade">fade</button><button data-p="blinds">blinds</button><button data-p="cutout">cutout</button><button data-p="bumps">soft spot</button></div>
-<div class="vp"><svg id="s3" shape-rendering="crispEdges" viewBox="0 0 720 442" role="img" aria-label="A grayscale image whose pixels are products of the column profile on the left and the row profile on top" style="display:block;width:100%"></svg></div></div>
+<div class="vp"><svg id="s3" shape-rendering="crispEdges" viewBox="0 0 480 478" role="img" aria-label="A grayscale image whose pixels are products of the column profile on the left and the row profile on top" style="display:block;width:100%"></svg></div></div>
 
 </section>
 <section id="one-input" hidden>
@@ -221,7 +221,7 @@ const Cc=document.getElementById('pxC');if(Cc){const S2=28,G=6,W=300,x0=(W-(N*S2
 </div>
 </section>
 <section id="whole-plane" hidden>
-<p class="desc wrap" data-ek="whole-plane-1">Matrices describe linear transformations. The simple structure of rank 1 matrices makes it easy to visualize and reason about the transformations they describe. Let’s use a few visual examples to explore two geometric properties of rank 1 matrices.<br><br><b>All outputs lie on a single line</b><br>As an example, here's how a 2 × 2 rank 1 matrix <span style="color:var(--out,#2563a8)"><b><i>A</i></b></span> collapses various shapes onto the same line passing through the origin.</p>
+<p class="desc wrap" data-ek="whole-plane-1">Matrices describe linear transformations. The simple structure of rank 1 matrices means it is straightforward to visualize and reason about the transformations they describe. Let’s use a few visual examples to explore two geometric properties of rank 1 matrices.<br><br><b>All outputs lie on a single line</b><br>As an example, here's how a 2 × 2 rank 1 matrix <span style="color:var(--out,#2563a8)"><b><i>A</i></b></span> collapses various shapes onto the same line passing through the origin.</p>
 <div class="eqline" aria-label="A equals c times r transpose"><i style="color:var(--out)">A</i><span>=</span><span class="mat" style="grid-template-columns:repeat(2,auto);color:var(--out)"><span>1</span><span>0</span><span>2</span><span>0</span></span><span>=</span><span class="mat" style="grid-template-columns:repeat(1,auto);color:var(--col)"><span>1</span><span>2</span></span><span class="mat" style="grid-template-columns:repeat(2,auto);color:var(--row)"><span>1</span><span>0</span></span></div>
 <div class="vp" id="sq2d"><div class="presetrow" id="shapepick"><button data-s="F" class="on">F</button><button data-s="A">Arrow</button><button data-s="B">Bolt</button></div><svg id="s2sq" viewBox="0 0 440 370" role="img" aria-label="A shape made of input points that the slider flattens onto a single line through the origin along c" style="width:100%;height:auto;display:block;font-family:var(--font)"></svg><div class="scrub"><span>input</span><input type="range" id="c2sl" min="0" max="1" step="0.01" value="0" aria-label="Amount of the transformation applied"><span>output</span></div></div>
 <script>(function(){
@@ -274,7 +274,7 @@ sl.addEventListener('input',draw);document.addEventListener('gshape3',()=>{build
 })();</script>
 <p class="desc wrap" data-ek="whole-plane-head2" style="margin-bottom:var(--s2)!important"><b>Multiple inputs can map to the same output point</b></p>
 <p class="desc wrap" data-ek="whole-plane-lines" id="wpl2">The example below shows <span style="color:var(--out,#2563a8)"><b><i>A</i></b></span> sending every point on one of the <span style="color:var(--v)">lines of the input</span> to the <span style="color:var(--out)">same point on the output</span>.</p>
-<p class="desc wrap" data-ek="whole-plane-slice" id="wpl3" hidden>The example below shows <span style="color:var(--out,#2563a8)"><b><i>A</i></b></span> sending every point on the <span style="color:var(--v)">plane of the input</span> to the <span style="color:var(--out)">same point on the output</span>.</p>
+<p class="desc wrap" data-ek="whole-plane-slice" id="wpl3" hidden>The example below shows <span style="color:var(--out,#2563a8)"><b><i>A</i></b></span> sending multiple points on the <span style="color:var(--v)">plane of the input</span> to the <span style="color:var(--out)">same point on the output</span>.</p>
 <div class="vp" id="lines2d"><div class="presetrow" id="lnpresets"><button data-m="2" class="on">2D</button><button data-m="3">3D</button></div><svg id="s2ln" viewBox="0 0 600 300" role="img" aria-label="Input points on the left and, on the right, the single point on the output line where all the points on one line or slice land" style="width:100%;height:auto;display:block;font-family:var(--font)"></svg></div>
 <script>(function(){
 const svg=document.getElementById('s2ln');if(!svg)return;
@@ -325,15 +325,6 @@ const bs=document.querySelectorAll('#lnpresets button'),p2=document.getElementBy
 bs.forEach(b=>b.addEventListener('click',()=>{mode=+b.dataset.m;bs.forEach(x=>x.classList.toggle('on',x===b));p2.hidden=mode!==2;p3.hidden=mode!==3;draw()}));
 if(window.ResizeObserver)new ResizeObserver(draw).observe(svg);draw();
 })();</script>
-<p class="desc wrap" data-ek="whole-plane-map">Let’s see how these observations map to the rows and columns of a rank 1 matrix.</p>
-<p class="desc wrap" data-ek="whole-plane-2">Each input point is projected along <b style="color:var(--row)">r</b> and placed at that multiple of <b style="color:var(--col)">c</b> in the output space. Drag <b style="color:var(--row)">r</b> on the left or <b style="color:var(--col)">c</b> on the right to reshape the transformation.</p>
-<div class="card fixed" id="c2A"><div class="formula"></div><div class="nums"></div></div>
-<div id="board2">
-<div class="stage"><svg id="s2" viewBox="0 0 720 420" role="img" aria-label="A ring of input points on the left and where they land along the column line on the right; drag r to change the matrix"></svg><div class="pad" id="pad2"></div><div class="pad" id="pad3" style="left:50%"></div></div>
-<div class="card" id="c2r"><div class="nums"></div></div>
-<div class="card" id="c2c"><div class="nums"></div></div>
-<div class="card" id="c2o"><div class="formula"></div><div class="nums"></div></div>
-</div>
 
 </section>
 <section id="null-space" hidden>
@@ -534,86 +525,22 @@ board1b.style.minHeight=s1b.getBoundingClientRect().height+'px';place1b();
 board.style.minHeight=s.getBoundingClientRect().height+'px';place();}
 addEventListener('resize',size);
 (function(){
-const s2=document.getElementById('s2'),pad2=document.getElementById('pad2'),board2=document.getElementById('board2');
-let R=[2,1],CC=[1,2],AN={};
-const N=24,pts=[...Array(N)].map((_,i)=>[Math.cos(2*Math.PI*i/N),Math.sin(2*Math.PI*i/N)]),HI=pts[4];
-function grid(map,nx,ny){let g='';for(let i=-Math.floor(nx);i<=nx;i++)if(i)g+=L(map([i,-ny]),map([i,ny]),'var(--faint)',1);for(let j=-Math.floor(ny);j<=ny;j++)if(j)g+=L(map([-nx,j]),map([nx,j]),'var(--faint)',1);return g+L(map([-nx,0]),map([nx,0]),'var(--axis)',1)+L(map([0,-ny]),map([0,ny]),'var(--axis)',1);}
-const dot=(p,r,op=1)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" style="fill:var(--v)" fill-opacity="${op}"/>`;
-const col2=(c,t)=>`<span style="color:var(--${c})">${t}</span>`;
-const mat2=(rows,c)=>`<span class="mat" style="grid-template-columns:repeat(${rows[0].length},auto)${c?';color:var(--'+c+')':''}">${rows.flat().map(e=>`<span>${e}</span>`).join('')}</span>`;
-function draw2(){let g=grid(P,2.3,2.4)+grid(Q,6.5,7.5);
-const rr=R[0]*R[0]+R[1]*R[1],ms=p=>R[0]*p[0]+R[1]*p[1];
-for(const p of pts)if(p!==HI)g+=dot(P(p),4);
-const m=ms(HI),A=P(HI),F=P([m*R[0]/rr,m*R[1]/rr]),O=P([0,0]),ru=[R[0]/Math.sqrt(rr),-R[1]/Math.sqrt(rr)],nr=[-ru[1],ru[0]];
-g+=L(O,F,'var(--row)',8,'opacity="0.25"')+L(A,F,'var(--dim)',1,'stroke-dasharray="3 4"');
-const side=(A[0]-F[0])*nr[0]+(A[1]-F[1])*nr[1]>0?-1:1;
-const tagL=off(mid(O,F),nr,side*24);g+=text(tagL,f(m),'var(--row)',16,'font-weight="600"');
-g+=dot(A,5.5)+`<circle cx="${A[0]}" cy="${A[1]}" r="10" style="fill:none;stroke:var(--v)" stroke-width="1.5"/>`+text(off(A,[HI[0],-HI[1]],24),'v','var(--v)',20,'font-style="italic" font-weight="700"');
-const T=P(R);g+=arrow(O,T,'var(--row)',2.2)+text(off(T,ru,16),'r','var(--row)',20,'font-style="italic" font-weight="700"');
-const cl=Math.hypot(...CC),cu=[CC[0]/cl,-CC[1]/cl],n2=[-cu[1],cu[0]],sc=Math.min(CC[0]?6.5/Math.abs(CC[0]):99,CC[1]?7.5/Math.abs(CC[1]):99);
-g+=L(Q([-sc*CC[0],-sc*CC[1]]),Q([sc*CC[0],sc*CC[1]]),'var(--col)',1,'opacity="0.3"');
-for(const p of pts)if(p!==HI){const k=ms(p);g+=dot(Q([k*CC[0],k*CC[1]]),3.2,.45);}
-const B=Q([m*CC[0],m*CC[1]]);g+=dot(B,5.5)+`<circle cx="${B[0]}" cy="${B[1]}" r="10" style="fill:none;stroke:var(--v)" stroke-width="1.5"/>`;
-g+=arrow(Q([0,0]),Q(CC),'var(--col)',2.4)+text(off(Q(CC),cu,18),'c','var(--col)',20,'font-style="italic" font-weight="700"');
-const tagR=off(B,n2,36);g+=text(tagR,f(m)+'×','var(--row)',16,'font-weight="600"');
-g+=text([180,14],'input','var(--dim)',10,'class=\"cap\"')+text([540,14],'output','var(--dim)',10,'class=\"cap\"');
-s2.innerHTML=g;AN={T,ru,C:Q(CC),B,tagR,n2,out:m<0?[-cu[0],-cu[1]]:cu,ext:[Q([0,0]),Q(CC),...pts.map(p=>{const k=ms(p);return Q([k*CC[0],k*CC[1]]);})]};
-const r=col2('row','<b>r</b><sup>T</sup>'),c=col2('col','<b>c</b>'),v=col2('v','<b>v</b>');
-const rm=mat2([[f(R[0]),f(R[1])]],'row'),cm=mat2([[f(CC[0])],[f(CC[1])]],'col');
-const put=(id,a,b)=>{const el=document.getElementById(id);if(a!==null)el.children[0].innerHTML=a;el.children[el.children.length-1].innerHTML=b;};
-put('c2A',`<i style="color:var(--out)">A</i> = ${c}${r}`,`${mat2([[f(CC[0]*R[0]),f(CC[0]*R[1])],[f(CC[1]*R[0]),f(CC[1]*R[1])]])}<span>=</span>${cm}${rm}`);
-put('c2r',null,rm);put('c2c',null,cm);
-put('c2o',`<span style="color:var(--out)">A<b>v</b></span> = ${c}(${r}${v})`,`<span class="num">${f(m)}</span>${cm}<span>=</span>${mat2([[f(m*CC[0])],[f(m*CC[1])]])}`);
-place2();}
-const C2={};for(const id of ['c2r','c2c','c2o'])C2[id]={el:document.getElementById(id),dx:0,dy:0};
-function home2(id,w,hh,k){const a=AN;
-if(id==='c2A')return [360*k-w/2,4];
-if(id==='c2r'){const d=Math.hypot(w,hh)/2+30;return [a.T[0]*k+a.ru[0]*d-w/2,a.T[1]*k+a.ru[1]*d-hh/2];}
-const side=(P0,sgn,gap,along=0)=>{const n=[a.n2[0]*sgn,a.n2[1]*sgn],d=Math.abs(n[0])*w/2+Math.abs(n[1])*hh/2+gap;return [P0[0]*k+n[0]*d+a.out[0]*along-w/2,P0[1]*k+n[1]*d+a.out[1]*along-hh/2];};
-if(id==='c2c')return side(a.C,1,18);
-const xs=a.ext.map(p=>p[0]),ys=a.ext.map(p=>p[1]);return [(Math.min(...xs)+Math.max(...xs))/2*k-w/2,(Math.max(...ys)+18)*k];}
-function place2(){if(!AN.T)return;const k=s2.getBoundingClientRect().width/720,W=board2.clientWidth,H=board2.clientHeight;
-const done=[];
-for(const id in C2){const c=C2[id],w=c.el.offsetWidth,hh=c.el.offsetHeight,[l,t]=home2(id,w,hh,k);
-let L0=Math.min(Math.max(0,l+c.dx),W-w),T0=Math.min(Math.max(26,t+c.dy),H-hh);
-if(!c.dx&&!c.dy)for(let n=0;n<6;n++){const hit=done.find(b=>L0<b[0]+b[2]+6&&L0+w+6>b[0]&&T0<b[1]+b[3]+6&&T0+hh+6>b[1]);if(!hit)break;T0=hit[1]+hit[3]+8;if(T0+hh>H)T0=Math.max(0,hit[1]-hh-8);}
-c.el.style.left=L0+'px';c.el.style.top=T0+'px';done.push([L0,T0,w,hh]);}}
-for(const id in C2){const c=C2[id],el=c.el;let sx,sy,ox,oy,on2=false;
-for(const t of ['touchstart','touchmove'])el.addEventListener(t,e=>e.preventDefault(),{passive:false});
-el.addEventListener('pointerdown',e=>{e.preventDefault();on2=true;el.setPointerCapture(e.pointerId);sx=e.clientX;sy=e.clientY;ox=c.dx;oy=c.dy;el.style.zIndex=++z;el.classList.add('drag');});
-el.addEventListener('pointermove',e=>{if(!on2)return;c.dx=ox+e.clientX-sx;c.dy=oy+e.clientY-sy;place2();});
-for(const t of ['pointerup','pointercancel'])el.addEventListener(t,()=>{on2=false;el.classList.remove('drag');});}
-let onR=false;
-const moveR=e=>{const r=s2.getBoundingClientRect(),k=720/r.width;let a=((e.clientX-r.left)*k-180)/70,b=(215-(e.clientY-r.top)*k)/70;const m=Math.hypot(a,b);if(m>2.4){a*=2.4/m;b*=2.4/m;}a=Math.round(a*4)/4;b=Math.round(b*4)/4;if(Math.hypot(a,b)<.25)return;R=[a,b];draw2();};
-for(const t of ['touchstart','touchmove'])pad2.addEventListener(t,e=>e.preventDefault(),{passive:false});
-pad2.addEventListener('pointerdown',e=>{e.preventDefault();onR=true;pad2.setPointerCapture(e.pointerId);moveR(e);});
-pad2.addEventListener('pointermove',e=>{if(onR)moveR(e);});
-for(const t of ['pointerup','pointercancel'])pad2.addEventListener(t,()=>onR=false);
-const pad3=document.getElementById('pad3');let onC=false;
-const moveC=e=>{const r=s2.getBoundingClientRect(),k=720/r.width;let a=((e.clientX-r.left)*k-540)/24,b=(215-(e.clientY-r.top)*k)/24;const m=Math.hypot(a,b);if(m>2.5){a*=2.5/m;b*=2.5/m;}a=Math.round(a*4)/4;b=Math.round(b*4)/4;if(Math.hypot(a,b)<.25)return;CC=[a,b];draw2();};
-for(const t of ['touchstart','touchmove'])pad3.addEventListener(t,e=>e.preventDefault(),{passive:false});
-pad3.addEventListener('pointerdown',e=>{e.preventDefault();onC=true;pad3.setPointerCapture(e.pointerId);moveC(e);});
-pad3.addEventListener('pointermove',e=>{if(onC)moveC(e);});
-for(const t of ['pointerup','pointercancel'])pad3.addEventListener(t,()=>onC=false);
-function size2(){board2.style.minHeight=(s2.getBoundingClientRect().height+document.getElementById('c2o').offsetHeight+14)+'px';place2();}
-addEventListener('resize',size2);
-draw2();
 function route(){const ids=['definition','whole-plane','one-input','null-space'],id=ids.includes(location.hash.slice(1))?location.hash.slice(1):'definition';
 for(const s of document.querySelectorAll('section'))s.hidden=s.id!==id;
 for(const a of document.querySelectorAll('.tabs a'))a.classList.toggle('on',a.getAttribute('href')==='#'+id);
-if(id==='one-input')size();else if(id==='whole-plane')size2();else if(id==='null-space')size4();}
+if(id==='one-input')size();else if(id==='null-space')size4();}
 (function(){
-const s3=document.getElementById('s3'),N=32,X0=215,Y0=74,CS=10,SW=56;
+const s3=document.getElementById('s3'),N=28,X0=72,Y0=70,CS=13,SW=56,K=N/32;
 let cv=[],rv=[];
 const BARS=[[3,4,1],[7,9,.6],[12,12,1],[15,18,.8],[21,22,.4],[25,26,1],[29,29,.7]]; /* one fixed brightness pattern: bars of different widths and heights */
-const pattern=()=>[...Array(N)].map((_,j)=>{let v=.05;for(const [a,b,h] of BARS)if(j>=a&&j<=b)v=h;return v});
+const pattern=()=>[...Array(N)].map((_,j)=>{let v=.05;for(const [a,b,h] of BARS)if(j>=Math.round(a*K)&&j<=Math.round(b*K))v=h;return v});
 const rows=f=>[...Array(N)].map((_,i)=>f(i));
 const presets={
 copy:()=>{rv=pattern();cv=rows(()=>1);},
 fade:()=>{rv=pattern();cv=rows(i=>.04+.96*i/(N-1));},
 blinds:()=>{rv=pattern();cv=rows(i=>i%2?.25:1);},
-cutout:()=>{rv=pattern();cv=rows(i=>(i>=6&&i<12)||(i>=20&&i<26)?0:1);},
-bumps:()=>{const g=(i,m,s)=>Math.exp(-((i-m)**2)/(2*s*s));cv=rows(i=>g(i,13,5));rv=[...Array(N)].map((_,j)=>g(j,19,6));}};
+cutout:()=>{rv=pattern();cv=rows(i=>(i>=Math.round(6*K)&&i<Math.round(12*K))||(i>=Math.round(20*K)&&i<Math.round(26*K))?0:1);},
+bumps:()=>{const g=(i,m,s)=>Math.exp(-((i-m)**2)/(2*s*s));cv=rows(i=>g(i,13*K,5*K));rv=[...Array(N)].map((_,j)=>g(j,19*K,6*K));}};
 function draw3(){let g='';
 g+=`<rect x="${X0}" y="${Y0}" width="${N*CS}" height="${N*CS}" style="fill:#fff;stroke:var(--ink)" stroke-opacity=".4" stroke-width="1"/>`;
 for(let i=0;i<N;i++)for(let j=0;j<N;j++){const v=cv[i]*rv[j];if(v>0.01){const t=Math.min(1,v),m=[42,38,32].map(c=>Math.round(255*(1-t)+c*t));g+=`<rect x="${X0+j*CS}" y="${Y0+i*CS}" width="${CS+.4}" height="${CS+.4}" fill="rgb(${m})"/>`;}}
@@ -802,5 +729,62 @@ addEventListener('hashchange',()=>setTimeout(sep,80));addEventListener('resize',
 <script id="capfit">(function(){/* a caption is never wider than the picture above it (but never narrower than 280px) */
 function fit(){document.querySelectorAll('.capline').forEach(c=>{const v=c.previousElementSibling;c.style.maxWidth='';if(!v)return;const w=v.getBoundingClientRect().width;if(w>0)c.style.maxWidth=Math.max(280,Math.round(w))+'px'})}
 addEventListener('resize',fit);addEventListener('hashchange',()=>setTimeout(fit,60));addEventListener('load',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);setTimeout(fit,300);fit();})();</script>
+<script id="vsize-js">(function(){
+/* Visual sizing convention (see scripts/glossary/README.md, "Visual sizing"):
+   a visual card is as wide as its picture wants (svg viewBox width x --zk, capped by --vcap), and is then
+   narrowed, never below --v-minw px, until the whole card (picker, picture, slider) is at most
+   --v-maxh percent of the viewport height. A card can override the limit with data-vmax="<percent>".
+   Margin: the drawing inside a .vp card keeps at least --v-padx px (28) from the left and right edge of the card;
+   the card gets side padding when the drawing is closer. The same holds top and bottom, counted from the drawn
+   card, which reaches 14px beyond the element box. */
+const SEL='main .unit,main #board1,main #board1b,main #board2,main #board4,main #board,main .board:not(.unit .board),main .vp:not(.unit .vp)';
+let busy=false;
+const relayout=()=>{busy=true;dispatchEvent(new Event('resize'));if(window.size4)try{window.size4()}catch(e){}busy=false};
+function cap(){
+ if(busy)return;
+ const cs=getComputedStyle(document.documentElement),pct=+cs.getPropertyValue('--v-maxh')||67,minw=+cs.getPropertyValue('--v-minw')||280;
+ const els=[...document.querySelectorAll(SEL)].filter(el=>!el.closest('[hidden]'));
+ els.forEach(el=>{if(el.dataset.vbase===undefined)el.dataset.vbase=el.style.maxWidth||'';el.style.maxWidth=el.dataset.vbase;el.style.paddingLeft=el.style.paddingRight=el.style.paddingTop=el.style.paddingBottom='';el.querySelectorAll(':scope>.vp').forEach(v=>{v.style.paddingLeft=v.style.paddingRight=''})});
+ relayout();
+ const padx0=+cs.getPropertyValue('--v-padx')||28;
+ els.forEach(el=>{
+  if(!el.matches('.unit,.vp'))return;
+  const r=el.getBoundingClientRect();if(!r.width)return;
+  let t=1e9,bt=1e9;
+  el.querySelectorAll('svg *,button,input').forEach(n=>{if(n.children.length&&n.tagName!=='BUTTON')return;const q=n.getBoundingClientRect();if(!q.width&&!q.height)return;t=Math.min(t,q.top-r.top);bt=Math.min(bt,r.bottom-q.bottom)});
+  if(t>1e8)return;
+  const top=Math.ceil(padx0-14-t),bot=Math.ceil(padx0-14-bt);
+  if(top>0)el.style.paddingTop=top+'px';if(bot>0)el.style.paddingBottom=bot+'px';
+ });
+ relayout();
+ let changed=false;
+ els.forEach(el=>{
+  const r=el.getBoundingClientRect();if(!r.width)return;
+  const maxH=innerHeight*(+el.dataset.vmax||pct)/100;
+  if(r.height<=maxH)return;
+  let svgH=0;el.querySelectorAll('svg').forEach(v=>{svgH+=v.getBoundingClientRect().height});
+  if(!svgH)return;
+  const chrome=r.height-svgH,w=Math.max(Math.min(minw,r.width),Math.floor(r.width*(maxH-chrome)/svgH));
+  if(w<r.width){el.style.maxWidth=w+'px';el.style.marginLeft=el.style.marginRight='auto';changed=true}
+ });
+ if(changed)relayout();
+ const padx=+cs.getPropertyValue("--v-padx")||28;
+ els.forEach(el=>{
+  const vp=el.matches('.vp')?el:el.querySelector(':scope>.vp');const sv=vp&&vp.querySelector(':scope>svg');if(!sv)return;el=vp;
+  const r=el.getBoundingClientRect();if(!r.width)return;
+  let l=1e9,rt=1e9;
+  sv.querySelectorAll('*').forEach(n=>{if(n.children.length)return;const q=n.getBoundingClientRect();if(!q.width&&!q.height)return;l=Math.min(l,q.left-r.left);rt=Math.min(rt,r.right-q.right)});
+  const inset=Math.min(l,rt);
+  if(inset<padx){const pad=(padx-inset)/(1-2*Math.max(inset,0)/r.width);el.style.paddingLeft=el.style.paddingRight=Math.ceil(pad)+'px'}
+ });
+ relayout();
+}
+addEventListener('resize',()=>{if(!busy)setTimeout(cap,0)});
+addEventListener('hashchange',()=>setTimeout(cap,80));
+addEventListener('load',()=>setTimeout(cap,150));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(cap,0));
+setTimeout(cap,200);setTimeout(cap,700);addEventListener('click',()=>setTimeout(cap,120));
+})();</script>
+
 </body>
 </html>
