@@ -105,7 +105,7 @@ header h1{text-align:center}
 .plabel{font-size:12px;line-height:1;color:var(--dim);margin-right:12px;white-space:nowrap;font-style:normal}
 .plabel i{font-style:italic}
 </style>
-</head>
+<style id="sechcss">h2.sechead{font-size:26px;font-weight:700;line-height:1.25;text-align:center;margin:var(--s5) 0 var(--s3)!important}</style></head>
 <body>
 <main>
 <header>
@@ -127,15 +127,19 @@ const st=()=>nv.classList.toggle('stuck',nv.getBoundingClientRect().top<=0.5&&sc
 <div class="vp"><div class="presetrow" id="expresets"><button data-n="2">2 × 2</button><button data-n="3">3 × 3</button><button data-n="4">4 × 4</button></div><svg id="exsvg" viewBox="195 0 360 280" role="img" aria-label="A rank 1 matrix drawn as the product of a column and a row" style="display:block;width:min(100%,260px * var(--zk,1));margin:0 auto"></svg></div>
 
 <p class="def big" data-ek="definition-2">Any rank 1 matrix <i>A</i> can be written as the <b>outer product</b> of two non-zero vectors, <b><i style="color:var(--col)">c</i></b> and <b><i style="color:var(--row)">r</i></b>:</p>
-<p class="def big eq" data-ek="definition-3" style="text-align:center"><i>A</i> = <b><i style="color:var(--col)">c</i></b><b style="color:var(--row)"><i>r</i><sup style="font-style:normal">T</sup></b></p>
+<p class="def big eq" data-ek="definition-3" style="text-align:center"><b><i style="color:var(--col)">c</i></b><b style="color:var(--row)"><i>r</i><sup style="font-style:normal">T</sup></b> = <i>A</i></p>
 <div class="example" style="justify-content:center">
-<span class="exp"><span class="exl"><i>A</i></span><span class="mat" style="grid-template-columns:repeat(2,auto)"><span>2</span><span>1</span><span>4</span><span>2</span></span></span>
-<span class="exeq">=</span>
 <span class="exp"><span class="exl" style="color:var(--col)"><b><i>c</i></b></span><span class="mat" style="grid-template-columns:repeat(1,auto);color:var(--col)"><span>1</span><span>2</span></span></span>
 <span class="exp"><span class="exl" style="color:var(--row)"><b><i>r</i><sup style="font-style:normal">T</sup></b></span><span class="mat" style="grid-template-columns:repeat(2,auto);color:var(--row);margin-top:12px"><span>2</span><span>1</span></span></span>
+<span class="exeq">=</span>
+<span class="exp"><span class="exl"><i>A</i></span><span class="mat" style="grid-template-columns:repeat(2,auto)"><span>2</span><span>1</span><span>4</span><span>2</span></span></span>
 </div>
 
-<p class="desc wrap" data-ek="as-image-1" style="margin-top:48px!important">Viewed as a grid of pixel intensities, a rank 1 matrix <i>A</i> = <b style="color:var(--col)">c</b><b style="color:var(--row)">r</b><sup>T</sup> sets each pixel (<i>i</i>, <i>j</i>) to the product <i>c</i><sub><i>i</i></sub><i>r</i><sub><i>j</i></sub>. Because every row is a scaled copy of <b style="color:var(--row)">r</b><sup>T</sup> and every column is a scaled copy of <b style="color:var(--col)">c</b>, the entire image is determined by just two 1D profiles. Draw directly on <b style="color:var(--row)">r</b> or <b style="color:var(--col)">c</b>, or try a preset below.</p>
+<p class="def" data-ek="definition-4" style="text-align:center;text-wrap:balance;margin-top:var(--s3)">Notice that the second <b style="color:var(--row)">row</b> is 2× the first <b style="color:var(--row)">row</b>, and the second <b style="color:var(--col)">column</b> is <span style="display:inline-block;vertical-align:middle;text-align:center;line-height:1.1;margin:0 .1em"><span style="display:block;border-bottom:1px solid currentColor;padding:0 .15em">1</span><span style="display:block;padding:0 .15em">2</span></span>× the first <b style="color:var(--col)">column</b>.</p>
+
+<h2 class="sechead" data-ek="images-heading">Rank 1 Images</h2>
+
+<p class="desc wrap" data-ek="as-image-1">Viewed as a grid of pixel intensities, a rank 1 matrix <i>A</i> = <b style="color:var(--col)">c</b><b style="color:var(--row)">r</b><sup>T</sup> sets each pixel (<i>i</i>, <i>j</i>) to the product <i>c</i><sub><i>i</i></sub><i>r</i><sub><i>j</i></sub>. Because every row is a scaled copy of <b style="color:var(--row)">r</b><sup>T</sup> and every column is a scaled copy of <b style="color:var(--col)">c</b>, the entire image is determined by just two 1D profiles. Draw directly on <b style="color:var(--row)">r</b> or <b style="color:var(--col)">c</b>, or try a preset below.</p>
 <div class="unit"><div id="imgpresets" class="presetrow"><button data-p="bumps">soft spot</button><button data-p="block">block</button><button data-p="waves">waves</button><button data-p="noise">noise</button></div>
 <div class="vp"><svg id="s3" shape-rendering="crispEdges" viewBox="0 0 720 480" role="img" aria-label="A grayscale image whose pixels are products of the column profile on the left and the row profile on top; draw on either profile to change it" style="display:block;width:100%;touch-action:none;user-select:none;-webkit-user-select:none"></svg></div></div>
 
