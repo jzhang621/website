@@ -112,7 +112,8 @@
   var history_ = {};
   blocks.forEach(function (b) {
     b.setAttribute("contenteditable", "true");
-    b.setAttribute("spellcheck", "true");
+    b.setAttribute("spellcheck", "false");
+    b.setAttribute("autocorrect", "off");
     history_[b.dataset.ek] = [];
   });
 
@@ -336,9 +337,61 @@
     s.removeAllRanges(); s.addRange(nr2); lastRange = nr2.cloneRange();
     return w;
   }
+  // Is the whole selection (or the caret) inside a <tag>? Works for selections that start or end between elements.
+  function coveredBy(tag) {
+    var s = getSelection();
+    if (!s.rangeCount || !cur) return false;
+    var r = s.getRangeAt(0);
+    if (!cur.contains(r.commonAncestorContainer)) return false;
+    var inTag = function (n) {
+      while (n && n !== cur) { if (n.nodeType === 1 && n.tagName.toLowerCase() === tag) return true; n = n.parentNode; }
+      return false;
+    };
+    if (r.collapsed) return inTag(r.startContainer);
+    var w = document.createTreeWalker(cur, NodeFilter.SHOW_TEXT), n, any = false;
+    while ((n = w.nextNode())) {
+      if (!r.intersectsNode(n)) continue;
+      var a = n === r.startContainer ? r.startOffset : 0, z = n === r.endContainer ? r.endOffset : n.length;
+      if (z <= a || !n.data.slice(a, z).replace(/​/g, "")) continue;
+      any = true;
+      if (!inTag(n)) return false;
+    }
+    return any;
+  }
+  // Take the tag off the selected text only; the text around it keeps the tag. With a caret, typing continues without it.
+  function removeTag(tag) {
+    var s = getSelection(), r = s.getRangeAt(0).cloneRange(), sm, em, z = null;
+    if (r.collapsed) { z = document.createTextNode(ZW); r.insertNode(z); sm = em = z; }
+    else {
+      sm = document.createTextNode(""); em = document.createTextNode("");
+      var e = r.cloneRange(); e.collapse(false); e.insertNode(em);
+      var st = r.cloneRange(); st.collapse(true); st.insertNode(sm);
+    }
+    var span = document.createRange(); span.setStartBefore(sm); span.setEndAfter(em);
+    var els = Array.prototype.slice.call(cur.querySelectorAll(tag)).filter(function (n) { return span.intersectsNode(n); });
+    var keep = function (f) { return f && f.textContent.replace(/​/g, "") !== ""; };
+    els.forEach(function (a) {
+      var pre = null, post = null;
+      if (a.contains(sm)) { pre = document.createRange(); pre.setStart(a, 0); pre.setEndBefore(sm); }
+      if (a.contains(em)) { post = document.createRange(); post.setStartAfter(em); post.setEnd(a, a.childNodes.length); }
+      var pf = post ? post.extractContents() : null, bf = pre ? pre.extractContents() : null;
+      if (keep(bf)) { var h1 = a.cloneNode(false); h1.appendChild(bf); a.parentNode.insertBefore(h1, a); }
+      if (keep(pf)) { var h2 = a.cloneNode(false); h2.appendChild(pf); a.parentNode.insertBefore(h2, a.nextSibling); }
+      unwrap(a);
+    });
+    var nr = document.createRange();
+    if (z) { nr.setStart(z, 1); nr.collapse(true); }
+    else { nr.setStartAfter(sm); nr.setEndBefore(em); }
+    s.removeAllRanges(); s.addRange(nr);
+    if (!z) { sm.parentNode.removeChild(sm); em.parentNode.removeChild(em); }
+    lastRange = s.getRangeAt(0).cloneRange();
+  }
   function toggle(tag) {
-    var a = ancestor(function (n) { return n.tagName.toLowerCase() === tag; });
-    if (a) unwrap(a); else wrap(tag);
+    restore();
+    var s = getSelection();
+    if (!s.rangeCount || !cur || !cur.contains(s.getRangeAt(0).commonAncestorContainer)) return;
+    if (coveredBy(tag)) removeTag(tag);
+    else { var w = wrap(tag); if (w) Array.prototype.slice.call(w.querySelectorAll(tag)).forEach(unwrap); }
   }
   function stepOut() {
     restore();
@@ -517,7 +570,7 @@
   function refreshState() {
     if (!cur) return;
     var has = function (t) { return !!ancestor(function (n) { return n.tagName.toLowerCase() === t; }); };
-    ["b", "i", "sup", "sub"].forEach(function (t) { fmt[t].classList.toggle("ge-sel", has(t)); });
+    ["b", "i", "sup", "sub"].forEach(function (t) { fmt[t].classList.toggle("ge-sel", coveredBy(t)); });
     var styled = ancestor(function (n) { return /color\s*:/.test(n.getAttribute("style") || ""); });
     var vn = function (x) { var mm = /--([\w-]+)/.exec(x || ""); return mm ? mm[1] : ""; };
     var cv = styled ? vn(styled.getAttribute("style")) : "";
