@@ -760,7 +760,7 @@ function cap(){
  let changed=false;
  els.forEach(el=>{
   const r=el.getBoundingClientRect();if(!r.width)return;
-  const maxH=innerHeight*(+el.dataset.vmax||pct)/100;
+  const maxH=lh*(+el.dataset.vmax||pct)/100;
   if(r.height<=maxH)return;
   let svgH=0;el.querySelectorAll('svg').forEach(v=>{svgH+=v.getBoundingClientRect().height});
   if(!svgH)return;
@@ -779,7 +779,10 @@ function cap(){
  });
  relayout();
 }
-addEventListener('resize',()=>{if(!busy)setTimeout(cap,0)});
+let lw=innerWidth,lh=innerHeight;
+/* iPad Safari and Chrome change innerHeight while the toolbar slides in and out during a drag-scroll.
+   Only a real width change or a large height change (rotation, split view) re-runs the sizing. */
+addEventListener('resize',()=>{if(busy)return;if(Math.abs(innerWidth-lw)<2&&Math.abs(innerHeight-lh)<150)return;lw=innerWidth;lh=innerHeight;setTimeout(cap,0)});
 addEventListener('hashchange',()=>setTimeout(cap,80));
 addEventListener('load',()=>setTimeout(cap,150));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(cap,0));
