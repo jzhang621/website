@@ -170,7 +170,6 @@ table.games th { background: var(--panel); }
 .ch-grid { stroke: var(--line); stroke-width: 1; }
 .ch-axis { stroke: #3a4150; stroke-width: 1; }
 .ch-tick { fill: var(--muted); font-size: 12px; }
-.ch-title { fill: var(--muted); font-size: 12px; }
 .ch-line { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .ch-cursor { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
 .ch-dot { stroke: var(--panel); stroke-width: 2; }

@@ -282,7 +282,7 @@ function renderChart(teams) {
   const { dates, series } = teamSeries(teams);
   if (dates.length < 2) { chartEl.innerHTML = ""; return; }
 
-  const W = 720, H = 340, L = 58, R = 16, T = 12, B = 50;
+  const W = 720, H = 320, L = 48, R = 16, T = 12, B = 28;
   const x0 = dayNum(dates[0]), x1 = dayNum(dates[dates.length - 1]);
   const ymax = Math.max(...series.flatMap((s) => s.vals), 1);
   const yStep = [50, 100, 200, 250, 500, 1000, 2000, 5000].find((s) => ymax / s <= 6) || 5000;
@@ -315,8 +315,6 @@ function renderChart(teams) {
         ${lines}
         <line class="ch-cursor" id="chCursor" y1="${T}" y2="${H - B}" style="display:none"/>
         <g id="chDots"></g>
-        <text class="ch-title" x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">Date</text>
-        <text class="ch-title" transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">Cumulative team PRA</text>
         <rect id="chHit" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/>
       </svg>
       <div class="chart-tip" id="chTip" style="display:none"></div>
