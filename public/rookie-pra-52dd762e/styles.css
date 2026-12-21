@@ -160,3 +160,20 @@ table.games th { background: var(--panel); }
   .scoreboard, .teams { grid-template-columns: 1fr; }
   .big-total { font-size: 2.4rem; }
 }
+
+/* Team PRA over time */
+.chart { margin: 28px 0; }
+.chart-legend { display: flex; gap: 16px; justify-content: center; margin-bottom: 8px; font-size: 0.85rem; color: var(--muted); }
+.chart-legend i, .chart-tip i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+.chart-wrap { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
+.chart-wrap svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.ch-grid { stroke: var(--line); stroke-width: 1; }
+.ch-axis { stroke: #3a4150; stroke-width: 1; }
+.ch-tick { fill: var(--muted); font-size: 12px; }
+.ch-title { fill: var(--muted); font-size: 12px; }
+.ch-line { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.ch-cursor { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.ch-dot { stroke: var(--panel); stroke-width: 2; }
+.chart-tip { position: absolute; top: 12px; transform: translateX(-50%); pointer-events: none;
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px;
+  padding: 6px 10px; font-size: 0.8rem; white-space: nowrap; }

@@ -4,6 +4,7 @@ const statusEl = document.getElementById("status");
 const scoreboardEl = document.getElementById("scoreboard");
 const teamsEl = document.getElementById("teams");
 const leadersEl = document.getElementById("leaders");
+const chartEl = document.getElementById("chart");
 
 function setStatus(msg) { statusEl.textContent = msg; }
 
@@ -246,9 +247,99 @@ function render(teams) {
     </div>`;
   }).join("");
 
+  renderChart(teams);
+
   teamsEl.querySelectorAll("tr.clickable").forEach((tr) => {
     tr.addEventListener("click", () => openModal(+tr.dataset.team, +tr.dataset.rk));
   });
+}
+
+// ── Team PRA over time ───────────────────────────────────────────
+// For each game date, a team's total is computed the same way as the scoreboard
+// (each rookie's best TOP_GAMES_PER_ROOKIE games so far, best ROOKIES_COUNTED
+// rookies), so the last point always equals the team's current total.
+function teamSeries(teams) {
+  const dates = [...new Set(teams.flatMap((t) =>
+    t.rookies.flatMap((r) => (r.games || []).map((g) => g.date).filter(Boolean))))].sort();
+  const series = teams.map((t) => ({
+    owner: t.owner, color: t.color,
+    vals: dates.map((d) => {
+      const totals = t.rookies.map((r) => (r.games || [])
+        .filter((g) => g.date && g.date <= d).map(praOf)
+        .sort((a, b) => b - a).slice(0, TOP_GAMES_PER_ROOKIE)
+        .reduce((s, x) => s + x, 0)).sort((a, b) => b - a);
+      return totals.slice(0, ROOKIES_COUNTED).reduce((s, x) => s + x, 0);
+    }),
+  }));
+  return { dates, series };
+}
+
+const dayNum = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5;
+const dayLabel = (n) => new Date(n * 864e5).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
+function renderChart(teams) {
+  if (!chartEl) return;
+  const { dates, series } = teamSeries(teams);
+  if (dates.length < 2) { chartEl.innerHTML = ""; return; }
+
+  const W = 720, H = 340, L = 58, R = 16, T = 12, B = 50;
+  const x0 = dayNum(dates[0]), x1 = dayNum(dates[dates.length - 1]);
+  const ymax = Math.max(...series.flatMap((s) => s.vals), 1);
+  const yStep = [50, 100, 200, 250, 500, 1000, 2000, 5000].find((s) => ymax / s <= 6) || 5000;
+  const yTop = Math.ceil(ymax / yStep) * yStep;
+  const X = (d) => L + ((d - x0) / (x1 - x0)) * (W - L - R);
+  const Y = (v) => H - B - (v / yTop) * (H - T - B);
+
+  const span = x1 - x0;
+  const xStep = span > 140 ? 28 : span > 70 ? 14 : 7;
+  let grid = "";
+  for (let v = 0; v <= yTop; v += yStep)
+    grid += `<line class="ch-grid" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/>` +
+            `<text class="ch-tick" x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v.toLocaleString()}</text>`;
+  for (let d = x0; d <= x1; d += xStep)
+    grid += `<text class="ch-tick" x="${X(d)}" y="${H - B + 18}" text-anchor="middle">${dayLabel(d)}</text>`;
+
+  const lines = series.map((s) => {
+    const pts = dates.map((d, i) => `${X(dayNum(d)).toFixed(1)},${Y(s.vals[i]).toFixed(1)}`).join(" ");
+    return `<polyline class="ch-line" points="${pts}" stroke="${s.color}"/>`;
+  }).join("");
+
+  chartEl.innerHTML = `
+    <div class="chart-legend">${series.map((s) =>
+      `<span><i style="background:${s.color}"></i>${s.owner}</span>`).join("")}</div>
+    <div class="chart-wrap">
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cumulative team PRA by date. ${series.map((s) =>
+        `${s.owner} ends at ${s.vals[s.vals.length - 1].toLocaleString()}`).join(", ")}.">
+        ${grid}
+        <line class="ch-axis" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/>
+        ${lines}
+        <line class="ch-cursor" id="chCursor" y1="${T}" y2="${H - B}" style="display:none"/>
+        <g id="chDots"></g>
+        <text class="ch-title" x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">Date</text>
+        <text class="ch-title" transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">Cumulative team PRA</text>
+        <rect id="chHit" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/>
+      </svg>
+      <div class="chart-tip" id="chTip" style="display:none"></div>
+    </div>`;
+
+  const svg = chartEl.querySelector("svg"), tip = chartEl.querySelector("#chTip");
+  const cursor = chartEl.querySelector("#chCursor"), dots = chartEl.querySelector("#chDots");
+  const hide = () => { cursor.style.display = "none"; tip.style.display = "none"; dots.innerHTML = ""; };
+  chartEl.querySelector("#chHit").addEventListener("pointermove", (e) => {
+    const box = svg.getBoundingClientRect();
+    const vx = ((e.clientX - box.left) / box.width) * W;
+    let k = 0, best = Infinity;
+    dates.forEach((d, i) => { const dist = Math.abs(X(dayNum(d)) - vx); if (dist < best) { best = dist; k = i; } });
+    const cx = X(dayNum(dates[k]));
+    cursor.setAttribute("x1", cx); cursor.setAttribute("x2", cx); cursor.style.display = "";
+    dots.innerHTML = series.map((s) => `<circle class="ch-dot" cx="${cx}" cy="${Y(s.vals[k])}" r="4" fill="${s.color}"/>`).join("");
+    tip.innerHTML = `<b>${dayLabel(dayNum(dates[k]))}</b>` + series.map((s) =>
+      `<div><i style="background:${s.color}"></i>${s.owner}: ${s.vals[k].toLocaleString()}</div>`).join("");
+    tip.style.display = "";
+    const left = (cx / W) * box.width;
+    tip.style.left = Math.min(Math.max(left, 60), box.width - 60) + "px";
+  });
+  chartEl.querySelector("#chHit").addEventListener("pointerleave", hide);
 }
 
 // ── League-wide rookie leaderboard ───────────────────────────────
